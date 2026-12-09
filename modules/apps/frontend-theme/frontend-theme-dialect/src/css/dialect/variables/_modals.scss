@@ -1,0 +1,42 @@
+$header-close: (
+	color: var(--color-action-neutral-default),
+	disabled-color: var(--color-action-neutral-disabled),
+	focus-color: var(--color-action-neutral-active),
+	hover-color: var(--color-action-neutral-hover),
+);
+
+// Modal Success
+
+$modal-success: (
+	header-bg: $success-l2,
+	header-border-color: $success,
+	header-close: $header-close,
+	header-color: $success,
+);
+
+// Modal Info
+
+$modal-info: (
+	header-bg: $info-l2,
+	header-border-color: $info,
+	header-close: $header-close,
+	header-color: $info,
+);
+
+// Modal Warning
+
+$modal-warning: (
+	header-bg: $warning-l2,
+	header-border-color: $warning,
+	header-close: $header-close,
+	header-color: $warning,
+);
+
+// Modal Danger
+
+$modal-danger: (
+	header-bg: $danger-l2,
+	header-border-color: $danger,
+	header-close: $header-close,
+	header-color: $danger,
+);
