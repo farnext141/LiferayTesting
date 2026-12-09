@@ -1,0 +1,27 @@
+{
+	"dependencies": {
+		"@clayui/button": "^3.167.0",
+		"@clayui/core": "^3.167.0",
+		"@clayui/drop-down": "^3.167.0",
+		"@clayui/empty-state": "^3.167.0",
+		"@clayui/icon": "^3.167.0",
+		"@clayui/label": "^3.167.0",
+		"@clayui/link": "^3.167.0",
+		"@clayui/loading-indicator": "^3.167.0",
+		"@liferay/layout-js-components-web": "*",
+		"classnames": "2.3.1",
+		"frontend-js-components-web": "*",
+		"frontend-js-web": "*",
+		"prop-types": "15.7.2",
+		"react": "18.2.0"
+	},
+	"main": "js/index.js",
+	"name": "product-navigation-control-menu-web",
+	"scripts": {
+		"build": "node-scripts build",
+		"checkFormat": "node-scripts format --check",
+		"format": "node-scripts format",
+		"test": "node-scripts test"
+	},
+	"version": "6.0.146"
+}

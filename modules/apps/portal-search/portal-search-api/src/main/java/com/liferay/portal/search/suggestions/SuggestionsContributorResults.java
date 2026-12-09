@@ -1,0 +1,80 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.portal.search.suggestions;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @author Petteri Karttunen
+ */
+public class SuggestionsContributorResults {
+
+	public Map<String, Object> getAttributes() {
+		if (_attributes == null) {
+			return Collections.emptyMap();
+		}
+
+		return _attributes;
+	}
+
+	public String getDisplayGroupName() {
+		return _displayGroupName;
+	}
+
+	public List<Suggestion> getSuggestions() {
+		if (_suggestions == null) {
+			return Collections.emptyList();
+		}
+
+		return _suggestions;
+	}
+
+	public static class Builder {
+
+		public Builder(String displayGroupName) {
+			_displayGroupName = displayGroupName;
+		}
+
+		public Builder attribute(String name, Object value) {
+			if (_attributes == null) {
+				_attributes = new HashMap<>();
+			}
+
+			_attributes.put(name, value);
+
+			return this;
+		}
+
+		public SuggestionsContributorResults build() {
+			return new SuggestionsContributorResults(this);
+		}
+
+		public Builder suggestions(List<Suggestion> suggestions) {
+			_suggestions = suggestions;
+
+			return this;
+		}
+
+		private Map<String, Object> _attributes;
+		private final String _displayGroupName;
+		private List<Suggestion> _suggestions;
+
+	}
+
+	private SuggestionsContributorResults(Builder builder) {
+		_attributes = builder._attributes;
+		_displayGroupName = builder._displayGroupName;
+		_suggestions = builder._suggestions;
+	}
+
+	private final Map<String, Object> _attributes;
+	private final String _displayGroupName;
+	private final List<Suggestion> _suggestions;
+
+}

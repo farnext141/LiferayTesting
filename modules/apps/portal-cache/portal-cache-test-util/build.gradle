@@ -1,0 +1,13 @@
+dependencies {
+	compileOnly group: "com.liferay.portal", name: "com.liferay.portal.kernel", version: "default"
+	compileOnly group: "junit", name: "junit", version: "4.13.1"
+	compileOnly project(":apps:portal-cache:portal-cache-api")
+	compileOnly project(":core:petra:petra-lang")
+	compileOnly project(":core:petra:petra-string")
+	testImplementation project(":core:petra:petra-function")
+	testImplementation project(":core:petra:petra-reflect")
+}
+
+liferay {
+	deployDir = file("${liferayHome}/osgi/test")
+}

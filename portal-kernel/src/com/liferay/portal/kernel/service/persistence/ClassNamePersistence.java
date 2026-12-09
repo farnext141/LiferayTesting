@@ -1,0 +1,116 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.portal.kernel.service.persistence;
+
+import com.liferay.portal.kernel.exception.NoSuchClassNameException;
+import com.liferay.portal.kernel.model.ClassName;
+
+import org.osgi.annotation.versioning.ProviderType;
+
+/**
+ * The persistence interface for the class name service.
+ *
+ * <p>
+ * Caching information and settings can be found in <code>portal.properties</code>
+ * </p>
+ *
+ * @author Brian Wing Shun Chan
+ * @see ClassNameUtil
+ * @generated
+ */
+@ProviderType
+public interface ClassNamePersistence extends BasePersistence<ClassName> {
+
+	/*
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never modify or reference this interface directly. Always use {@link ClassNameUtil} to access the class name persistence. Modify <code>service.xml</code> and rerun ServiceBuilder to regenerate this interface.
+	 */
+
+	/**
+	 * Returns the class name where value = &#63; or throws a <code>NoSuchClassNameException</code> if it could not be found.
+	 *
+	 * @param value the value
+	 * @return the matching class name
+	 * @throws NoSuchClassNameException if a matching class name could not be found
+	 */
+	public ClassName findByValue(String value) throws NoSuchClassNameException;
+
+	/**
+	 * Returns the class name where value = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 *
+	 * @param value the value
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the matching class name, or <code>null</code> if a matching class name could not be found
+	 */
+	public ClassName fetchByValue(String value, boolean useFinderCache);
+
+	/**
+	 * Removes the class name where value = &#63; from the database.
+	 *
+	 * @param value the value
+	 * @return the class name that was removed
+	 */
+	public ClassName removeByValue(String value)
+		throws NoSuchClassNameException;
+
+	/**
+	 * Returns the number of class names where value = &#63;.
+	 *
+	 * @param value the value
+	 * @return the number of matching class names
+	 */
+	public int countByValue(String value);
+
+	/**
+	 * Creates a new class name with the primary key. Does not add the class name to the database.
+	 *
+	 * @param classNameId the primary key for the new class name
+	 * @return the new class name
+	 */
+	public ClassName create(long classNameId);
+
+	/**
+	 * Removes the class name with the primary key from the database. Also notifies the appropriate model listeners.
+	 *
+	 * @param classNameId the primary key of the class name
+	 * @return the class name that was removed
+	 * @throws NoSuchClassNameException if a class name with the primary key could not be found
+	 */
+	public ClassName remove(long classNameId) throws NoSuchClassNameException;
+
+	public ClassName updateImpl(ClassName className);
+
+	/**
+	 * Returns the class name with the primary key or throws a <code>NoSuchClassNameException</code> if it could not be found.
+	 *
+	 * @param classNameId the primary key of the class name
+	 * @return the class name
+	 * @throws NoSuchClassNameException if a class name with the primary key could not be found
+	 */
+	public ClassName findByPrimaryKey(long classNameId)
+		throws NoSuchClassNameException;
+
+	/**
+	 * Returns the class name with the primary key or returns <code>null</code> if it could not be found.
+	 *
+	 * @param classNameId the primary key of the class name
+	 * @return the class name, or <code>null</code> if a class name with the primary key could not be found
+	 */
+	public ClassName fetchByPrimaryKey(long classNameId);
+
+	/**
+	 * Returns the class name where value = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 *
+	 * @param value the value
+	 * @return the matching class name, or <code>null</code> if a matching class name could not be found
+	 */
+	public default ClassName fetchByValue(String value) {
+		return fetchByValue(value, true);
+	}
+
+}
+// LIFERAY-SERVICE-BUILDER-HASH:1500179597

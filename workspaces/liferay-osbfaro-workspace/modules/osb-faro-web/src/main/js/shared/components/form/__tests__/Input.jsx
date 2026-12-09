@@ -1,0 +1,102 @@
+import Input from '../Input';
+import mockStore from 'test/mock-store';
+import React from 'react';
+import {Field, Form, Formik} from 'formik';
+import {InMemoryCache} from '@apollo/client';
+import {MockedProvider} from '@apollo/client/testing';
+import {Provider} from 'react-redux';
+import {render} from '@testing-library/react';
+import {waitForLoadingToBeRemoved} from 'test/helpers';
+
+const DefaultComponent = props => (
+	<Formik initialValues={{foo: ''}} onSubmit={jest.fn()}>
+		<Form>
+			<Field
+				component={Input}
+				label='Input label'
+				mask={[]}
+				name='foo'
+				{...props}
+			/>
+		</Form>
+	</Formik>
+);
+
+describe('Input', () => {
+	it('should render', async () => {
+		const {container} = render(
+			<Provider store={mockStore()}>
+				
+						<MockedProvider
+							cache={
+								new InMemoryCache({
+									addTypename: false
+								})
+							}
+						>
+							<Formik
+								initialValues={{foo: ''}}
+								onSubmit={jest.fn()}
+							>
+								<Form>
+									<Field
+										component={Input}
+										inline
+										name='foo'
+									/>
+								</Form>
+							</Formik>
+						</MockedProvider>
+					
+			</Provider>
+		);
+
+		await waitForLoadingToBeRemoved(container);
+
+		expect(container).toMatchSnapshot();
+	});
+
+	it('should render a labelled input', async () => {
+		const {container, getByText} = render(
+			<Provider store={mockStore()}>
+				
+						<MockedProvider
+							cache={
+								new InMemoryCache({
+									addTypename: false
+								})
+							}
+						>
+							<DefaultComponent />
+						</MockedProvider>
+					
+			</Provider>
+		);
+
+		await waitForLoadingToBeRemoved(container);
+
+		expect(getByText('Input label')).toBeInTheDocument();
+	});
+
+	it('should render a required input', async () => {
+		const {container, getByLabelText} = render(
+			<Provider store={mockStore()}>
+				
+						<MockedProvider
+							cache={
+								new InMemoryCache({
+									addTypename: false
+								})
+							}
+						>
+							<DefaultComponent required />
+						</MockedProvider>
+					
+			</Provider>
+		);
+
+		await waitForLoadingToBeRemoved(container);
+
+		expect(getByLabelText('Input label', {exact: false})).toBeRequired();
+	});
+});

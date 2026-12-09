@@ -1,0 +1,233 @@
+<?xml version="1.0"?>
+
+<project basedir="./" name="portal-test-batch" xmlns:antelope="antlib:ise.antelope.tasks" xmlns:if="ant:if" xmlns:unless="ant:unless">
+	<import file="./build-test-batch.xml" />
+
+	<target name="build-jsf-artifacts" unless="liferay.faces.skip.build">
+		<execute dir="${liferay.faces.util.dir}">
+			mvn clean install -P liferay,thin -U -Dbnd.baseline.skip=true
+		</execute>
+
+		<execute dir="${liferay.faces.bridge.api.dir}/bridge-api">
+			mvn clean install -P liferay,thin -U -Dbnd.baseline.skip=true
+		</execute>
+
+		<execute dir="${liferay.faces.bridge.ext.dir}/bridge-ext">
+			mvn clean install -U -Dbnd.baseline.skip=true
+		</execute>
+
+		<execute dir="${liferay.faces.showcase.dir}">
+			mvn clean install -P liferay,thin -U -Dbnd.baseline.skip=true
+		</execute>
+
+		<execute dir="${liferay.faces.alloy.dir}">
+			mvn clean install -P liferay,thin -U -Dbnd.baseline.skip=true
+		</execute>
+
+		<execute dir="${liferay.faces.bridge.impl.dir}">
+			mvn clean install -P liferay,thin -U -Dbnd.baseline.skip=true
+		</execute>
+
+		<execute dir="${liferay.faces.portal.dir}">
+			mvn clean install -P liferay,thin -U -Dbnd.baseline.skip=true
+		</execute>
+	</target>
+
+	<target name="copy-jsf-artifacts">
+		<copy
+			flatten="true"
+			todir="${liferay.home}/osgi/modules"
+		>
+			<fileset
+				dir="${liferay.faces.util.dir}"
+				excludes="**/*-javadoc.jar,**/*-sources.jar,**/*-tests.jar"
+				includes="**/target/com.liferay.faces.util-*.jar"
+			/>
+			<fileset
+				dir="${liferay.faces.bridge.api.dir}"
+				excludes="**/*-javadoc.jar,**/*-sources.jar,**/*-tests.jar"
+				includes="**/target/com.liferay.faces.bridge.api-*.jar"
+			/>
+			<fileset
+				dir="${liferay.faces.bridge.ext.dir}"
+				excludes="**/*-javadoc.jar,**/*-sources.jar,**/*-tests.jar"
+				includes="**/target/com.liferay.faces.bridge.ext-*.jar"
+			/>
+			<fileset
+				dir="${liferay.faces.bridge.impl.dir}"
+				excludes="**/*-javadoc.jar,**/*-sources.jar,**/*-tests.jar"
+				includes="**/target/com.liferay.faces.bridge.impl-*.jar"
+			/>
+			<fileset
+				dir="${liferay.faces.portal.dir}"
+				excludes="**/*-javadoc.jar,**/*-sources.jar,**/*-tests.jar"
+				includes="**/target/com.liferay.faces.portal-*.jar"
+			/>
+			<fileset
+				dir="${liferay.faces.alloy.dir}"
+				excludes="**/*-javadoc.jar,**/*-sources.jar,**/*-tests.jar"
+				includes="**/target/com.liferay.faces.alloy-*.jar"
+			/>
+		</copy>
+
+		<mirrors-get
+			dest="${liferay.home}/osgi/modules/jakarta.faces.jar"
+			src="https://repository-cdn.liferay.com/nexus/content/groups/public/com/liferay/jakarta.faces/2.3.21.LIFERAY-PATCHED-4.JAKARTA-LIFERAY-PATCHED-1/jakarta.faces-2.3.21.LIFERAY-PATCHED-4.JAKARTA-LIFERAY-PATCHED-1.jar"
+		/>
+
+		<mirrors-get
+			dest="${liferay.home}/osgi/modules/org.primefaces.jar"
+			src="https://repository-cdn.liferay.com/nexus/content/groups/public/com/liferay/org.primefaces/15.0.6.LIFERAY-PATCHED-1.JAKARTA-LIFERAY-PATCHED-1/org.primefaces-15.0.6.LIFERAY-PATCHED-1.JAKARTA-LIFERAY-PATCHED-1.jar"
+		/>
+	</target>
+
+	<target name="deploy-jsf-war">
+		<get-testcase-property property.name="liferay.faces.war.file.names" />
+
+		<if>
+			<isset property="liferay.faces.war.file.names" />
+			<then>
+				<for list="${liferay.faces.war.file.names}" param="war.file.name">
+					<sequential>
+						<copy
+							flatten="true"
+							todir="${liferay.home}/osgi/war"
+						>
+							<fileset
+								dir="${liferay.faces.alloy.dir}"
+								erroronmissingdir="false"
+								includes="**/target/@{war.file.name}-*.war"
+							/>
+							<fileset
+								dir="${liferay.faces.bridge.api.dir}"
+								erroronmissingdir="false"
+								includes="**/target/@{war.file.name}-*.war"
+							/>
+							<fileset
+								dir="${liferay.faces.bridge.ext.dir}"
+								erroronmissingdir="false"
+								includes="**/target/@{war.file.name}-*.war"
+							/>
+							<fileset
+								dir="${liferay.faces.bridge.impl.dir}"
+								erroronmissingdir="false"
+								includes="**/target/@{war.file.name}-*.war"
+							/>
+							<fileset
+								dir="${liferay.faces.portal.dir}"
+								erroronmissingdir="false"
+								includes="**/target/@{war.file.name}-*.war"
+							/>
+							<fileset
+								dir="${liferay.faces.showcase.dir}"
+								erroronmissingdir="false"
+								includes="**/target/@{war.file.name}-*.war"
+							/>
+							<fileset
+								dir="${liferay.faces.util.dir}"
+								erroronmissingdir="false"
+								includes="**/target/@{war.file.name}-*.war"
+							/>
+							<mapper
+								from="^.*@{war.file.name}-.*\.war$"
+								to="@{war.file.name}.war"
+								type="regexp"
+							/>
+						</copy>
+					</sequential>
+				</for>
+			</then>
+		</if>
+	</target>
+
+	<target name="prepare-jsf-app-server">
+		<property name="max.metaspace.size" value="-XX:MaxMetaspaceSize=1024m" />
+
+		<propertycopy from="app.server.${app.server.type}.bin.dir" name="test.app.server.bin.dir" />
+
+		<replaceregexp
+			file="${test.app.server.bin.dir}/setenv.sh"
+			flags="gi"
+			match="-XX:MaxMetaspaceSize=[0-9]+[a-zA-Z]+"
+			replace="${max.metaspace.size}"
+		/>
+
+		<replaceregexp
+			file="${test.app.server.bin.dir}/setenv.bat"
+			flags="gi"
+			match="-XX:MaxMetaspaceSize=[0-9]+[a-zA-Z]+"
+			replace="${max.metaspace.size}"
+		/>
+
+		<if>
+			<not>
+				<or>
+					<resourcecontains
+						resource="${test.app.server.bin.dir}/setenv.sh"
+						substring="${max.metaspace.size}"
+					/>
+					<resourcecontains
+						resource="${test.app.server.bin.dir}/setenv.bat"
+						substring="${max.metaspace.size}"
+					/>
+				</or>
+			</not>
+			<then>
+				<fail message="Unable to set custom max metaspace of &quot;${max.metaspace.size}&quot; for ${test.app.server.bin.dir}/setenv.sh and setenv.bat." />
+			</then>
+		</if>
+
+		<propertycopy from="app.server.${app.server.type}.classes.portal.dir" name="app.server.classes.portal.dir" override="true" />
+
+		<echo append="true" file="${app.server.classes.portal.dir}/portal-ext.properties"><![CDATA[
+			terms.of.use.required=false
+			users.reminder.queries.enabled=false
+			users.reminder.queries.custom.question.enabled=false]]></echo>
+
+		<local name="portal.ext.properties" />
+
+		<loadfile
+			property="portal.ext.properties"
+			srcFile="${app.server.classes.portal.dir}/portal-ext.properties"
+		>
+			<filterchain>
+				<tokenfilter>
+					<replacestring from="captcha.max.challenges=-1" to="" />
+				</tokenfilter>
+				<trim />
+				<ignoreblank />
+			</filterchain>
+		</loadfile>
+
+		<echo file="${app.server.classes.portal.dir}/portal-ext.properties">${portal.ext.properties}</echo>
+
+		<gradle-execute dir="modules/test/portlet-tck-bridge" task="deploy" />
+
+		<antcall target="build-jsf-artifacts" />
+		<antcall target="copy-jsf-artifacts" />
+	</target>
+
+	<target name="run-jsf-tests">
+		<antcall target="prepare-jsf-app-server" />
+
+		<propertycopy from="browser.firefox.bin.file[${liferay.faces.test.browser.version}]" name="browser.firefox.bin.file" silent="true" />
+
+		<get-testcase-property property.name="liferay.faces.war.auto.deploy" />
+		<get-testcase-property property.name="liferay.faces.war.file.names" />
+
+		<if>
+			<and>
+				<isset property="liferay.faces.war.auto.deploy" />
+				<isfalse value="${liferay.faces.war.auto.deploy}" />
+			</and>
+			<then>
+				<echo>
+Skip deploying war file from ${liferay.faces.war.file.names}
+				</echo>
+			</then>
+			<else>
+				<antcall target="deploy-jsf-war" />
+			</else>
+		</if>
+	</target>
+</project>

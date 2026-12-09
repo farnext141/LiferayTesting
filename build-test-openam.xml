@@ -1,0 +1,89 @@
+<?xml version="1.0"?>
+
+<project basedir="." name="portal-test-openam" xmlns:antelope="antlib:ise.antelope.tasks">
+	<import file="build-test.xml" />
+
+	<macrodef name="deploy-openam">
+		<sequential>
+			<delete dir="${app.server.deploy.dir}/openam" />
+
+			<if>
+				<not>
+					<available file="${app.server.dir}/openam.war" />
+				</not>
+				<then>
+					<mirrors-get
+						dest="${app.server.dir}/${openam.war.name}"
+						src="http://files.liferay.com/private/apps/forgerock/openam/${openam.war.name}"
+						verbose="true"
+					/>
+
+					<move
+						file="${app.server.dir}/${openam.war.name}"
+						tofile="${app.server.deploy.dir}/openam.war"
+					/>
+				</then>
+			</if>
+		</sequential>
+	</macrodef>
+
+	<macrodef name="unzip-openam-admin-tools">
+		<sequential>
+			<delete dir="${openam.admin.tools.dir}" />
+
+			<if>
+				<not>
+					<available file="${app.server.parent.dir}/${openam.admin.tools.zip.name}" />
+				</not>
+				<then>
+					<mirrors-get
+						dest="${app.server.parent.dir}/${openam.admin.tools.zip.name}"
+						src="http://files.liferay.com/private/apps/forgerock/openam/${openam.admin.tools.zip.name}"
+						verbose="true"
+					/>
+				</then>
+			</if>
+
+			<unzip
+				dest="${openam.admin.tools.dir}"
+				src="${app.server.parent.dir}/${openam.admin.tools.zip.name}"
+			/>
+		</sequential>
+	</macrodef>
+
+	<macrodef name="unzip-openam-configurator-tools">
+		<sequential>
+			<delete dir="${openam.configurator.tools.dir}" />
+
+			<if>
+				<not>
+					<available file="${app.server.parent.dir}/${openam.configurator.tools.zip.name}" />
+				</not>
+				<then>
+					<mirrors-get
+						dest="${app.server.parent.dir}/${openam.configurator.tools.zip.name}"
+						src="http://files.liferay.com/private/apps/forgerock/openam/${openam.configurator.tools.zip.name}"
+						verbose="true"
+					/>
+				</then>
+			</if>
+
+			<unzip
+				dest="${openam.configurator.tools.dir}"
+				src="${app.server.parent.dir}/${openam.configurator.tools.zip.name}"
+			/>
+		</sequential>
+	</macrodef>
+
+	<target name="delete-openam-config">
+		<delete dir="${openam.config.dir}" />
+	</target>
+
+	<target name="setup-openam">
+		<deploy-openam />
+
+		<unzip-openam-admin-tools />
+
+		<unzip-openam-configurator-tools />
+	</target>
+</project>

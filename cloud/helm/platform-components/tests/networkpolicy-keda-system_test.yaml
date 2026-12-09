@@ -1,0 +1,45 @@
+release:
+    name: my-release
+    namespace: argocd-system
+set:
+    gitops.repository.url: https://git.example.com/gitops.git
+    keda.enabled: true
+    networkPolicy.apiServerSources:
+        kubernetes-endpoints:
+            -   ipBlock:
+                    cidr: 10.0.0.0/16
+suite: KEDA System NetworkPolicies
+templates:
+    -   templates/networkpolicy-keda-system.yaml
+tests:
+    -   asserts:
+            -   documentSelector:
+                    path: metadata.name
+                    value: keda-admission-webhooks-ingress
+                equal:
+                    path: spec.ingress[0].from
+                    value:
+                        -   ipBlock:
+                                cidr: 10.0.0.0/16
+            -   documentSelector:
+                    path: metadata.name
+                    value: keda-operator-metrics-apiserver-ingress
+                equal:
+                    path: spec.ingress[0].from
+                    value:
+                        -   ipBlock:
+                                cidr: 10.0.0.0/16
+        it: Admits the API server sources to the admission webhooks and the metrics API server
+    -   asserts:
+            -   equal:
+                    path: metadata.namespace
+                    value: autoscaling
+        it: Follows the KEDA application's namespace
+        set:
+            keda.namespace: autoscaling
+    -   asserts:
+            -   hasDocuments:
+                    count: 0
+        it: Omits every NetworkPolicy when KEDA is disabled
+        set:
+            keda.enabled: false

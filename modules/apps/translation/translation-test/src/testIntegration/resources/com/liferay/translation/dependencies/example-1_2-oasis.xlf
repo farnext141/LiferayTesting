@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file
+		datatype="photoshop"
+		original="com.liferay.journal.model.JournalArticle:122"
+		source-language="en-US"
+		target-language="ja-JP"
+		tool="Rainbow"
+	>
+		<header>
+			<skl>
+				<external-file href="Graphic Example.psd.skl" uid="3BB236513BB24732" />
+			</skl>
+			<phase-group>
+				<phase
+					company-name="NeverLand Inc."
+					contact-email="ppan@example.com"
+					contact-name="Peter Pan"
+					date="20010926T152258Z"
+					job-id="123"
+					phase-name="extract"
+					process-name="extraction"
+					tool="Rainbow"
+				>
+					<note>Make sure to use the glossary I sent you yesterday.
+						Thanks.</note>
+				</phase>
+			</phase-group>
+		</header>
+		<body>
+			<trans-unit id="JournalArticle_title" maxbytes="14">
+				<source xml:lang="en-US">Quetzal</source>
+				<target xml:lang="ja-JP">Quetzal</target>
+			</trans-unit>
+			<trans-unit id="JournalArticle_description" maxbytes="36">
+				<source xml:lang="en-US"><![CDATA[XLIFF Data Manager]]></source>
+				<target xml:lang="ja-JP"><![CDATA[XLIFF データ・マネージャ]]></target>
+			</trans-unit>
+			<trans-unit id="JournalArticle_name" maxbytes="114">
+				<source xml:lang="en-US"><![CDATA[An application to manipulate and
+					process XLIFF documents]]></source>
+				<target xml:lang="ja-JP"><![CDATA[<p>XLIFF 文書を編集、または処理 するアプリケーションです。</p>]]></target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

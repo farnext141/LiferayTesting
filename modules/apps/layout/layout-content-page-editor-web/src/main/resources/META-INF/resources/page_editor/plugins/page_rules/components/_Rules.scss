@@ -1,0 +1,65 @@
+html#{$cadmin-selector} .cadmin {
+	.page-editor__rule {
+		&:focus-visible,
+		&:hover {
+			background: $cadmin-list-group-active-bg;
+		}
+
+		&:focus-visible {
+			box-shadow: 0 0 0 2px $cadmin-primary-l0;
+			outline: 0;
+			z-index: 1;
+		}
+
+		input {
+			&:active,
+			&:focus {
+				outline-color: $cadmin-primary-l1;
+			}
+		}
+
+		.text-muted .label {
+			color: $cadmin-secondary-l1;
+		}
+	}
+
+	.layout__row-builder-item.page-editor__rule-builder-item--action {
+		border-left: 4px solid $cadmin-purple;
+	}
+
+	.page-editor__rule-builder-date-picker,
+	.page-editor__rule-builder-select {
+		max-width: 180px;
+	}
+
+	.page-editor__rule-builder-date-picker .form-feedback-item {
+		white-space: nowrap;
+	}
+
+	.page-editor__rule-builder-multi-select {
+		min-width: 180px;
+	}
+
+	.page-editor__rule-builder-section {
+		.lexicon-icon {
+			margin-top: 0;
+		}
+
+		.page-editor__rule-builder-section-title {
+			background-color: $cadmin-gray-100;
+			border-bottom: 1px solid $cadmin-gray-300;
+			border-top-left-radius: 4px;
+			border-top-right-radius: 4px;
+			height: 64px;
+
+			.arrow-icon {
+				color: $cadmin-warning-l1;
+				transform: rotate(-90deg);
+			}
+		}
+
+		.lfr-objects__code-editor {
+			height: 60vh;
+		}
+	}
+}

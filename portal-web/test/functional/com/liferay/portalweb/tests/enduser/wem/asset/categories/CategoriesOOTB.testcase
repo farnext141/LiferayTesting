@@ -1,0 +1,109 @@
+@component-name = "portal-content-management"
+definition {
+
+	property ci.retries.disabled = "true";
+	property portal.release = "true";
+	property portal.upstream = "true";
+	property testray.main.component.name = "Content Dashboard";
+
+	setUp {
+		TestCase.setUpPortalInstance();
+
+		User.firstLoginPG();
+
+		HeadlessSite.addSite(siteName = "Test Site Name");
+
+		JSONLayout.addPublicLayout(
+			groupName = "Test Site Name",
+			layoutName = "Test Page");
+	}
+
+	tearDown {
+		var testLiferayVirtualInstance = PropsUtil.get("test.liferay.virtual.instance");
+
+		if (${testLiferayVirtualInstance} == "true") {
+			PortalInstances.tearDownCP();
+		}
+		else {
+			JSONGroup.deleteGroupByName(groupName = "Test Site Name");
+		}
+
+		for (var vocabulary : list "Topic,Audience,Stage") {
+			JSONCategory.tearDownCategories(
+				groupName = "Global",
+				vocabularyName = ${vocabulary});
+		}
+	}
+
+	@description = ""
+	@priority = 4
+	test AddCategoryFromDMWithoutPermission {
+		task ("Create new user") {
+			JSONUser.addUser(
+				userEmailAddress = "userea@liferay.com",
+				userFirstName = "userfn",
+				userLastName = "userln",
+				userScreenName = "usersn");
+
+			JSONUser.setFirstPassword(
+				agreeToTermsAndAnswerReminderQuery = "true",
+				requireReset = "false",
+				userEmailAddress = "userea@liferay.com");
+		}
+
+		task ("Create role, its permissions and assign to user") {
+			JSONRole.addRegularRole(
+				roleKey = "DocumentCreatorRole",
+				roleTitle = "DocumentCreatorRole");
+
+			Permissions.definePermissionViaJSONAPI(
+				resourceAction = "ADD_DOCUMENT",
+				resourceName = "com.liferay.document.library",
+				roleTitle = "DocumentCreatorRole");
+
+			Permissions.definePermissionViaJSONAPI(
+				resourceAction = "ACCESS_IN_CONTROL_PANEL",
+				resourceName = "com_liferay_document_library_web_portlet_DLAdminPortlet",
+				roleTitle = "DocumentCreatorRole");
+
+			JSONRole.assignRoleToUser(
+				roleTitle = "DocumentCreatorRole",
+				userEmailAddress = "userea@liferay.com");
+		}
+
+		task ("Login in new user") {
+			User.logoutAndLoginPG(
+				userLoginEmailAddress = "userea@liferay.com",
+				userLoginFullName = "userfn userln");
+		}
+
+		task ("Go to add Basic Document page in Global") {
+			DMNavigator.openToAddEntry(
+				groupName = "Global",
+				siteURLKey = "global");
+		}
+
+		task ("Assert if not possible to ADD cateory") {
+			AssetCategorization.viewNoAddPermissions(vocabularyName = "Topic");
+		}
+	}
+
+	@description = "The user could add category via select category modal."
+	@priority = 4
+	test AddCategoryFromDMWithPermission {
+		property portal.acceptance = "true";
+
+		task ("Go to add Basic Document page in Global") {
+			DMNavigator.openToAddEntry(
+				groupName = "Global",
+				siteURLKey = "global");
+		}
+
+		task ("Add category via DM page") {
+			AssetCategorization.addCategoryViaSelect(
+				categoryName = "New Category",
+				vocabularyName = "Topic");
+		}
+	}
+
+}

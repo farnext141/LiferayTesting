@@ -1,0 +1,14 @@
+definition {
+
+	@summary = "Default summary"
+	macro viewDefaultPG(tagNameList = null) {
+		for (var tagName : list ${tagNameList}) {
+			var key_tagName = ${tagName};
+
+			AssertTextEquals(
+				locator1 = "TagsNavigation#TAG_NAME",
+				value1 = ${tagName});
+		}
+	}
+
+}

@@ -1,0 +1,208 @@
+definition {
+
+	@summary = "Default summary"
+	macro _createBlogPosting(articleBody = null, headline = null) {
+		Variables.assertDefined(parameterList = "${headline},${articleBody}");
+
+		var portalURL = JSONCompany.getPortalURL();
+		var siteId = JSONGroupAPI._getGroupIdByNameNoSelenium(
+			groupName = "Guest",
+			site = "true");
+		var userPassword = PropsUtil.get("default.admin.password");
+
+		if (!(isSet(externalReferenceCode))) {
+			var externalReferenceCode = "";
+		}
+
+		var curl = '''
+			${portalURL}/o/headless-delivery/v1.0/sites/${siteId}/blog-postings \
+				-u test@liferay.com:${userPassword} \
+				-H Content-Type: application/json \
+				-d {
+					"headline": "${headline}",
+					"externalReferenceCode": "${externalReferenceCode}",
+					"articleBody": "${articleBody}"
+				}
+		''';
+
+		var curl = JSONCurlUtil.post(${curl});
+
+		return ${curl};
+	}
+
+	@summary = "Default summary"
+	macro _deleteBlogPostingsBatch(body = null) {
+		Variables.assertDefined(parameterList = ${body});
+
+		var portalURL = JSONCompany.getPortalURL();
+		var siteId = JSONGroupAPI._getGroupIdByNameNoSelenium(
+			groupName = "Guest",
+			site = "true");
+		var userPassword = PropsUtil.get("default.admin.password");
+
+		var curl = '''
+			${portalURL}/o/headless-delivery/v1.0/blog-postings/batch \
+				-u test@liferay.com:${userPassword} \
+				-H Content-Type: application/json \
+				-d ${body}
+		''';
+
+		var curl = JSONCurlUtil.delete(${curl});
+
+		return ${curl};
+	}
+
+	@summary = "Default summary"
+	macro _getFieldValueOfExistingBlogPosting(fieldName = null, response = null) {
+		Variables.assertDefined(parameterList = "${response},${fieldName}");
+
+		var fieldValue = JSONUtil.getWithJSONPath(${response}, "$.items.[0].${fieldName}");
+
+		return ${fieldValue};
+	}
+
+	@summary = "Default summary"
+	macro assertResponseHasIdFieldValueOnly(responseToParse = null, expectedValue = null) {
+		var actualValue = JSONUtil.getWithJSONPath(${responseToParse}, "$.items");
+
+		TestUtils.assertEquals(
+			actual = ${actualValue},
+			expected = ${expectedValue});
+	}
+
+	@summary = "Default summary"
+	macro deleteAllBlogPostings() {
+		var numberOfItems = BlogPostingAPI.getNumberOfBlogPostingsCreated();
+
+		if (${numberOfItems} != 0) {
+			var blogPostingIdsList = BlogPostingAPI.getBlogPostingsIdList();
+			var body = ListUtil.newList();
+
+			for (var blogPostingId : list ${blogPostingIdsList}) {
+				var value = '''{"id":${blogPostingId}}''';
+
+				ListUtil.add(${body}, ${value});
+			}
+
+			BlogPostingAPI._deleteBlogPostingsBatch(body = ${body});
+
+			var actualNumberOfBlogPostings = BlogPostingAPI.getNumberOfBlogPostingsCreated();
+
+			TestUtils.assertEquals(
+				actual = ${actualNumberOfBlogPostings},
+				expected = 0);
+		}
+	}
+
+	@summary = "Default summary"
+	macro getBlogPostingDataToString() {
+		if (!(isSet(response))) {
+			var response = BlogPostingAPI.getBlogPostings();
+		}
+
+		var headline = BlogPostingAPI._getFieldValueOfExistingBlogPosting(
+			fieldName = "headline",
+			response = ${response});
+		var articleBody = BlogPostingAPI._getFieldValueOfExistingBlogPosting(
+			fieldName = "articleBody",
+			response = ${response});
+		var externalReferenceCode = BlogPostingAPI._getFieldValueOfExistingBlogPosting(
+			fieldName = "externalReferenceCode",
+			response = ${response});
+
+		var blogPostingData = "${headline},${articleBody},${externalReferenceCode}";
+
+		return ${blogPostingData};
+	}
+
+	@summary = "Default summary"
+	macro getBlogPostings(restrictFieldsValue = null, parameter = null, token = null) {
+		var portalURL = JSONCompany.getPortalURL();
+		var siteId = JSONGroupAPI._getGroupIdByNameNoSelenium(
+			groupName = "Guest",
+			site = "true");
+		var api = "blog-postings";
+		var userPassword = PropsUtil.get("default.admin.password");
+
+		if (isSet(parameter)) {
+			var api = StringUtil.add(${api}, "?${parameter}=${restrictFieldsValue}", "");
+		}
+
+		var curl = '''
+			${portalURL}/o/headless-delivery/v1.0/sites/${siteId}/${api} \
+				-u test@liferay.com:${userPassword} \
+				-H Content-Type: application/json
+		''';
+
+		if (isSet(token)) {
+			var curl = StringUtil.add(${curl}, " -H 'Authorization: Bearer ${token}'", "");
+		}
+
+		var curl = JSONCurlUtil.get(${curl});
+
+		return ${curl};
+	}
+
+	@summary = "Default summary"
+	macro getBlogPostingsIdList() {
+		var response = BlogPostingAPI.getBlogPostings();
+
+		var idList = JSONUtil.getWithJSONPath(${response}, "$.items.[*].id");
+
+		return ${idList};
+	}
+
+	@summary = "Default summary"
+	macro getIdOfCreatedBlogPosting(articleBody = null, headline = null, externalReferenceCode = null) {
+		var response = BlogPostingAPI._createBlogPosting(
+			articleBody = ${articleBody},
+			externalReferenceCode = ${externalReferenceCode},
+			headline = ${headline});
+
+		var blogPostingId = JSONPathUtil.getIdValue(response = ${response});
+
+		return ${blogPostingId};
+	}
+
+	@summary = "Default summary"
+	macro getIdOfSiteBlogPostingsExportBatch() {
+		var portalURL = JSONCompany.getPortalURL();
+		var siteId = JSONGroupAPI._getGroupIdByNameNoSelenium(
+			groupName = "Guest",
+			site = "true");
+		var userPassword = PropsUtil.get("default.admin.password");
+
+		var curl = '''
+			${portalURL}/o/headless-delivery/v1.0/sites/${siteId}/blog-postings/export-batch \
+				-u test@liferay.com:${userPassword} \
+				-H Content-Type: application/json
+		''';
+
+		var blogPostingsExportBatchId = JSONCurlUtil.post(${curl}, "$.id");
+
+		return ${blogPostingsExportBatchId};
+	}
+
+	@summary = "Default summary"
+	macro getNumberOfBlogPostingsCreated() {
+		if (!(isSet(response))) {
+			var response = BlogPostingAPI.getBlogPostings();
+		}
+
+		var numberOfBlogPostingsCreated = JSONUtil.getWithJSONPath(${response}, "$.totalCount");
+
+		return ${numberOfBlogPostingsCreated};
+	}
+
+	@summary = "Default summary"
+	macro setUpGlobalIdOfCreatedBlogPosting(articleBody = null, headline = null) {
+		var blogPostingId = BlogPostingAPI.getIdOfCreatedBlogPosting(
+			articleBody = ${articleBody},
+			headline = ${headline});
+
+		static var staticBlogPostingId = ${blogPostingId};
+
+		return ${staticBlogPostingId};
+	}
+
+}

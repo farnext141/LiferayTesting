@@ -1,0 +1,222 @@
+$c: '.workflow-process-tabs';
+
+#{$c} {
+	.alert-dismissible {
+		margin-top: 1.5rem;
+	}
+
+	.tabs-panel-header {
+		color: $gray-900;
+		font-size: 18px;
+		font-weight: 700;
+		margin-top: 10px;
+	}
+
+	.panel {
+		position: relative;
+
+		.management-bar {
+			min-height: auto;
+
+			.dropdown-toggle {
+				margin: 0 !important;
+			}
+		}
+
+		.panel-footer {
+			&.fixed-bottom {
+				bottom: 0;
+				position: absolute;
+				right: 0;
+			}
+		}
+
+		&.tabs-card {
+			height: 504px;
+		}
+	}
+
+	.panel .d-flex {
+		flex-flow: wrap;
+	}
+
+	.process-tabs-summary-card {
+		border: 1px solid $gray-300;
+		border-radius: 0.25rem;
+		box-sizing: border-box;
+		color: $secondary-d2 !important;
+		display: inline-flex;
+		font-size: 0.875rem;
+		margin-bottom: 0.5rem;
+		min-height: 136px;
+		padding: 16px;
+		text-decoration: none;
+		width: 100%;
+
+		.body {
+			font-size: 2.5rem;
+			line-height: 1;
+			margin: 8px 0;
+		}
+
+		.footer {
+			color: $gray-600;
+			min-height: 1.3rem;
+
+			.highlight-hover {
+				color: $primary;
+			}
+		}
+
+		.header {
+			line-height: 2rem;
+		}
+
+		&.disabled {
+			pointer-events: none;
+
+			.header {
+				color: $gray-500;
+
+				.sticker {
+					opacity: 0.4;
+				}
+			}
+		}
+
+		&:hover {
+			border: 2px solid $primary-l1;
+			padding: 15px;
+		}
+
+		&:last-child {
+			margin-right: 0;
+		}
+	}
+
+	@media only screen and (min-width: 341px) and (max-width: 530px) {
+		.process-tabs-summary-card {
+			margin-right: 1.5rem;
+			width: 43%;
+		}
+	}
+
+	@media screen and (min-width: 530px) {
+		.panel .d-flex {
+			flex-flow: nowrap;
+		}
+		.process-tabs-summary-card {
+			margin-right: 1.5rem;
+			width: 25%;
+		}
+	}
+
+	.table-fit-panel {
+		margin-left: -1.25rem;
+		margin-right: -1.25rem;
+
+		tr {
+			td:first-child {
+				padding-left: 1.25rem;
+			}
+
+			td:last-child {
+				padding-right: 1.25rem;
+			}
+		}
+	}
+
+	.table-scrollable {
+		max-height: 22.5rem;
+	}
+
+	.velocity-value,
+	.velocity-unit {
+		color: $secondary-d2;
+	}
+
+	.velocity-value {
+		font-size: 2.5rem;
+		line-height: initial;
+		margin-right: 0.5rem;
+	}
+
+	.velocity-unit {
+		font-size: 0.875rem;
+		text-transform: lowercase;
+	}
+}
+
+.custom-range-wrapper {
+	width: 33rem;
+
+	.custom-range-footer {
+		padding: 1rem 1.5rem;
+		text-align: right;
+	}
+
+	.custom-range-form {
+		padding: 1rem 1.5rem 0.5rem;
+
+		.h4,
+		h4 {
+			margin-bottom: 2rem;
+		}
+	}
+}
+
+.updated-info-container {
+	.metrics-calculated-info {
+		color: $gray-600;
+		font-size: 12px;
+		font-style: normal;
+		font-weight: normal;
+		line-height: 23.38px;
+	}
+}
+
+.workload-by-assignee-card {
+	.assignee-name {
+		font-size: 0.75rem;
+		font-weight: bold;
+		width: auto;
+		word-break: break-all;
+	}
+
+	.empty-message {
+		color: $gray-600;
+		font-size: 0.875rem;
+	}
+
+	.nav-item {
+		cursor: pointer;
+	}
+
+	.task-count-percentage {
+		color: $gray-600;
+		font-size: 0.75rem;
+	}
+
+	.task-count-value {
+		font-size: 0.875rem;
+		font-weight: bold;
+	}
+
+	tr {
+		td:last-child {
+			width: 100px;
+		}
+	}
+
+	.workload-by-assignee-link {
+		color: $black;
+	}
+}
+
+.workload-by-step-link {
+	color: $gray-900;
+
+	&:hover {
+		color: $gray-900;
+	}
+}

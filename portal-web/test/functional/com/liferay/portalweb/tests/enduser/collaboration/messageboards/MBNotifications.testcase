@@ -1,0 +1,228 @@
+@component-name = "portal-content-management"
+definition {
+
+	property browser.chrome.version = "139.0";
+	property portal.acceptance = "true";
+	property portal.release = "true";
+	property portal.upstream = "true";
+	property testray.main.component.name = "Message Boards";
+
+	setUp {
+		TestCase.setUpPortalInstance();
+
+		User.firstLoginPG();
+
+		task ("Enable widget pages") {
+			PagesAdmin.enableWidgetPages();
+		}
+
+		task ("Enable Message Boards") {
+			MessageboardsPortlet.enableMessageBoards();
+		}
+
+		JSONLayout.addPublicLayout(
+			groupName = "Guest",
+			layoutName = "Message Boards Page");
+
+		JSONLayout.addWidgetToPublicLayout(
+			column = 1,
+			groupName = "Guest",
+			layoutName = "Message Boards Page",
+			widgetName = "Message Boards");
+
+		JSONUser.addUser(
+			userEmailAddress = "userea@liferay.com",
+			userFirstName = "userfn",
+			userLastName = "userln",
+			userScreenName = "usersn");
+
+		JSONUser.setFirstPassword(
+			agreeToTermsAndAnswerReminderQuery = "true",
+			requireReset = "false",
+			userEmailAddress = "userea@liferay.com");
+
+		JSONRole.assignRoleToUser(
+			roleTitle = "Administrator",
+			userEmailAddress = "userea@liferay.com");
+	}
+
+	tearDown {
+		var testLiferayVirtualInstance = PropsUtil.get("test.liferay.virtual.instance");
+
+		if (${testLiferayVirtualInstance} == "true") {
+			PortalInstances.tearDownCP();
+		}
+		else {
+			MessageboardsCategory.tearDownCP();
+
+			MessageboardsThread.tearDownCP();
+
+			MessageboardsPortlet.tearDownConfigurationGeneralCP();
+		}
+	}
+
+	@description = "This is a test for LPS-136925. It checks that an email notification can be received in HTML format."
+	@priority = 3
+	test CanReceiveEmailInHTMLFormat {
+		property custom.properties = "jsonws.web.service.paths.excludes=${line.separator}message.boards.email.bulk=false";
+		property portal.acceptance = "false";
+		property test.smtp.server.enabled = "true";
+
+		MessageboardsPortlet.configureMessageFormat(
+			messageFormat = "HTML",
+			siteURLKey = "guest");
+
+		User.logoutAndLoginPG(
+			userLoginEmailAddress = "userea@liferay.com",
+			userLoginFullName = "userfn userln");
+
+		Navigator.gotoPage(pageName = "Message Boards Page");
+
+		MessageboardsPortlet.subscribePG();
+
+		User.logoutAndLoginPG(
+			userLoginEmailAddress = "test@liferay.com",
+			userLoginFullName = "Test Test");
+
+		MessageboardsThread.addPG(
+			groupName = "Guest",
+			layoutName = "message-boards-page",
+			siteURLKey = "guest",
+			source = "true",
+			threadBody = '''<p><a href="http://www.liferay.com">Welcome to LIFERAY</a></p>''',
+			threadSubject = "MB Thread Message HTML Subject");
+
+		MockMock.openMockMock();
+
+		MockMock.clickBodyLink(
+			asset = "MB Thread Message HTML Subject",
+			bodyLink = "Welcome to LIFERAY",
+			recipient = "userfn userln");
+
+		AssertLocation.assertPartialLocation(value1 = "https://www.liferay.com");
+	}
+
+	@description = "This is a test for LPS-136924. It checks that an email notification can be received when a post is flagged."
+	@priority = 3
+	test CanReceiveEmailWhenPostIsFlagged {
+		property custom.properties = "message.boards.email.bulk=false";
+		property portal.acceptance = "false";
+		property test.smtp.server.enabled = "true";
+
+		var siteName = TestCase.getSiteName(siteName = ${siteName});
+
+		JSONMBMessage.addMessage(
+			groupName = "Guest",
+			threadBody = "MB Thread Message Body",
+			threadSubject = "MB Thread Message Subject");
+
+		MessageboardsThread.openToThread(
+			groupName = "Guest",
+			layoutName = "message-boards-page",
+			siteURLKey = "guest",
+			threadSubject = "MB Thread Message Subject");
+
+		MessageboardsThread.flagThread(
+			flagReason = "Spam",
+			siteName = ${siteName});
+
+		MockMock.viewMail(
+			asset = "Inappropriate Content Flagged in ${siteName}",
+			content = "flagged as inappropriate by Test Test",
+			recipient = "Test Test",
+			sender = "Joe Bloggs",
+			subject = "Inappropriate Content Flagged in ${siteName}");
+	}
+
+	@description = "This is a test for LPS-136927. It checks that an email with a localized template can be received."
+	@priority = 3
+	test CanReceiveEmailWithLocalizedTemplate {
+		property custom.properties = "jsonws.web.service.paths.excludes=${line.separator}message.boards.email.bulk=false";
+		property portal.acceptance = "false";
+		property test.smtp.server.enabled = "true";
+
+		MessageboardsPortlet.configureMessageAddedEmail(
+			bodyContent = "[$MESSAGE_BODY$] este es un campo de tablero de mensajes",
+			siteURLKey = "guest");
+
+		User.logoutAndLoginPG(
+			userLoginEmailAddress = "userea@liferay.com",
+			userLoginFullName = "userfn userln");
+
+		Navigator.gotoPage(pageName = "Message Boards Page");
+
+		MessageboardsPortlet.subscribePG();
+
+		User.logoutAndLoginPG(
+			userLoginEmailAddress = "test@liferay.com",
+			userLoginFullName = "Test Test");
+
+		MessageboardsThread.addPG(
+			groupName = "Guest",
+			layoutName = "message-boards-page",
+			siteURLKey = "guest",
+			threadBody = "MB Localized Template Body",
+			threadSubject = "MB Localized Template Subject");
+
+		MockMock.viewUnformattedHTMLText(
+			asset = "MB Localized Template Subject",
+			recipient = "userfn userln",
+			sender = "Test Test",
+			subject = "MB Localized Template Subject",
+			unFormattedContent = "MB Localized Template Body este es un campo de tablero de mensajes");
+	}
+
+	@priority = 4
+	@refactordone
+	test CanViewDefaultEmailFromConfigurationAndSubscriptionEmail {
+		property custom.properties = "jsonws.web.service.paths.excludes=${line.separator}message.boards.email.bulk=false";
+		property test.smtp.server.enabled = "true";
+
+		MessageboardsPortlet.viewDefaultEmailFromCP(
+			emailFromAddress = "testadmin@liferay.com",
+			siteURLKey = "guest");
+
+		JSONMBMessage.addCategory(
+			categoryDescription = "MB Category Description",
+			categoryName = "MB Category Name",
+			userEmailAddress = "test@liferay.com");
+
+		User.logoutAndLoginPG(
+			userLoginEmailAddress = "userea@liferay.com",
+			userLoginFullName = "userfn userln");
+
+		MessageboardsCategory.openToCategory(
+			categoryName = "MB Category Name",
+			groupName = "Guest",
+			layoutName = "message-boards-page",
+			siteURLKey = "guest");
+
+		MessageboardsPortlet.subscribePG();
+
+		User.logoutAndLoginPG(
+			userLoginEmailAddress = "test@liferay.com",
+			userLoginFullName = "Test Test");
+
+		User.openUsersAdmin();
+
+		UserNavigator.gotoUser(userScreenName = "test");
+
+		User.editUserInformation(userEmailAddressEdit = "testadmin@liferay.com");
+
+		Navigator.gotoPage(pageName = "Message Boards Page");
+
+		MessageboardsCategory.gotoPG(categoryName = "MB Category Name");
+
+		MessageboardsThread.addPG(
+			threadBody = "MB Thread Message Body",
+			threadSubject = "MB Thread Message Subject");
+
+		MockMock.viewMail(
+			asset = "MB Category Name",
+			content = "MB Category Name",
+			recipient = "userfn userln",
+			sender = "Test Test",
+			subject = "MB Category Name");
+	}
+
+}

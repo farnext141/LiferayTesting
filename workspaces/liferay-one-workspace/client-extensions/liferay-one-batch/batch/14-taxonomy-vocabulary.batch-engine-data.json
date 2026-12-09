@@ -1,0 +1,205 @@
+{
+	"configuration": {
+		"className": "com.liferay.headless.admin.taxonomy.dto.v1_0.TaxonomyVocabulary",
+		"parameters": {
+			"containsHeaders": "true",
+			"createStrategy": "UPSERT",
+			"onErrorFail": "false",
+			"siteId": "L_GLOBAL",
+			"taskItemDelegateName": "DEFAULT",
+			"updateStrategy": "UPDATE"
+		}
+	},
+	"items": [
+		{
+			"assetTypes": [
+				{
+					"required": false,
+					"subtype": "AllAssetSubtypes",
+					"type": "Product"
+				}
+			],
+			"availableLanguages": [
+				"en-US",
+				"es-ES",
+				"ja-JP",
+				"pt-BR"
+			],
+			"externalReferenceCode": "MARKETPLACE_APP_CATEGORY",
+			"multiValued": true,
+			"name": "marketplace-app-category",
+			"viewableBy": "Anyone"
+		},
+		{
+			"assetTypes": [
+				{
+					"required": false,
+					"subtype": "AllAssetSubtypes",
+					"type": "Product"
+				}
+			],
+			"availableLanguages": [
+				"en-US",
+				"es-ES",
+				"ja-JP",
+				"pt-BR"
+			],
+			"externalReferenceCode": "MARKETPLACE_APP_TAGS",
+			"multiValued": true,
+			"name": "marketplace-app-tags",
+			"viewableBy": "Anyone"
+		},
+		{
+			"assetTypes": [
+				{
+					"required": false,
+					"subtype": "AllAssetSubtypes",
+					"type": "Product"
+				}
+			],
+			"availableLanguages": [
+				"en-US",
+				"es-ES",
+				"ja-JP",
+				"pt-BR"
+			],
+			"externalReferenceCode": "MARKETPLACE_AVAILABILITY",
+			"multiValued": true,
+			"name": "marketplace-availability",
+			"viewableBy": "Anyone"
+		},
+		{
+			"assetTypes": [
+				{
+					"required": false,
+					"subtype": "AllAssetSubtypes",
+					"type": "Product"
+				}
+			],
+			"availableLanguages": [
+				"en-US",
+				"es-ES",
+				"ja-JP",
+				"pt-BR"
+			],
+			"externalReferenceCode": "MARKETPLACE_CATEGORY",
+			"multiValued": true,
+			"name": "marketplace-category",
+			"viewableBy": "Anyone"
+		},
+		{
+			"assetTypes": [
+				{
+					"required": false,
+					"subtype": "AllAssetSubtypes",
+					"type": "Product"
+				}
+			],
+			"availableLanguages": [
+				"en-US",
+				"es-ES",
+				"ja-JP",
+				"pt-BR"
+			],
+			"externalReferenceCode": "MARKETPLACE_LIFERAY_PLATFORM_OFFERING",
+			"multiValued": true,
+			"name": "marketplace-liferay-platform-offering",
+			"viewableBy": "Anyone"
+		},
+		{
+			"assetTypes": [
+				{
+					"required": false,
+					"subtype": "AllAssetSubtypes",
+					"type": "Product"
+				}
+			],
+			"availableLanguages": [
+				"en-US",
+				"es-ES",
+				"ja-JP",
+				"pt-BR"
+			],
+			"externalReferenceCode": "MARKETPLACE_LIFERAY_VERSION",
+			"multiValued": true,
+			"name": "marketplace-liferay-version",
+			"viewableBy": "Anyone"
+		},
+		{
+			"assetTypes": [
+				{
+					"required": false,
+					"subtype": "AllAssetSubtypes",
+					"type": "Product"
+				}
+			],
+			"availableLanguages": [
+				"en-US",
+				"es-ES",
+				"ja-JP",
+				"pt-BR"
+			],
+			"externalReferenceCode": "MARKETPLACE_LISTING",
+			"multiValued": true,
+			"name": "marketplace-listing",
+			"viewableBy": "Anyone"
+		},
+		{
+			"assetTypes": [
+				{
+					"required": false,
+					"subtype": "AllAssetSubtypes",
+					"type": "Product"
+				}
+			],
+			"availableLanguages": [
+				"en-US",
+				"es-ES",
+				"ja-JP",
+				"pt-BR"
+			],
+			"externalReferenceCode": "MARKETPLACE_PRODUCT_TYPE",
+			"multiValued": true,
+			"name": "marketplace-product-type",
+			"viewableBy": "Anyone"
+		},
+		{
+			"assetTypes": [
+				{
+					"required": false,
+					"subtype": "AllAssetSubtypes",
+					"type": "Product"
+				}
+			],
+			"availableLanguages": [
+				"en-US",
+				"es-ES",
+				"ja-JP",
+				"pt-BR"
+			],
+			"externalReferenceCode": "MARKETPLACE_SOLUTION_CATEGORY",
+			"multiValued": true,
+			"name": "marketplace-solution-category",
+			"viewableBy": "Anyone"
+		},
+		{
+			"assetTypes": [
+				{
+					"required": false,
+					"subtype": "AllAssetSubtypes",
+					"type": "Product"
+				}
+			],
+			"availableLanguages": [
+				"en-US",
+				"es-ES",
+				"ja-JP",
+				"pt-BR"
+			],
+			"externalReferenceCode": "MARKETPLACE_SOLUTION_TAGS",
+			"multiValued": true,
+			"name": "marketplace-solution-tags",
+			"viewableBy": "Anyone"
+		}
+	]
+}

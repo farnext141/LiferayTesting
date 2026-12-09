@@ -1,0 +1,111 @@
+@component-name = "portal-core-infra"
+definition {
+
+	property app.server.bundles.size = "1";
+	property cluster.enabled = "true";
+	property minimum.slave.ram = "24";
+	property portal.release = "true";
+	property portal.upstream = "true";
+	property remote.elasticsearch.enabled = "true";
+	property test.assert.warning.exceptions = "true";
+	property testray.main.component.name = "Clustering";
+
+	setUp {
+		TestCase.setUpPortalInstance();
+
+		User.firstLoginPG();
+	}
+
+	tearDown {
+		var testLiferayVirtualInstance = PropsUtil.get("test.liferay.virtual.instance");
+
+		if (${testLiferayVirtualInstance} == "true") {
+			PortalInstances.tearDownCP();
+		}
+		else {
+			User.loginPG(
+				password = PropsUtil.get("default.admin.password"),
+				userEmailAddress = "test@liferay.com");
+
+			PortalInstances.tearDownCP();
+
+			Site.tearDownCP();
+
+			PagesAdmin.tearDownCP();
+
+			BlogsEntry.tearDownCP();
+
+			DMDocument.tearDownCP();
+
+			Vocabulary.tearDownCP();
+		}
+	}
+
+	@priority = 3
+	test CanAccessGogoShellOnAnyClusteredNode {
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "sequential";
+
+		GogoShell.openGogoShellAdmin();
+
+		GogoShell.executeCommand(commandName = "lb | grep Liferay");
+
+		GogoShell.viewOutput(outputContent = "Liferay Portal");
+
+		User.logoutPG();
+
+		User.loginPG(
+			nodePort = 9080,
+			password = PropsUtil.get("default.admin.password"),
+			userEmailAddress = "test@liferay.com");
+
+		GogoShell.openGogoShellAdmin(baseURL = "http://localhost:9080");
+
+		GogoShell.executeCommand(commandName = "lb | grep Liferay");
+
+		GogoShell.viewOutput(outputContent = "Liferay Portal");
+	}
+
+	@priority = 4
+	test ValidateLiveUsers {
+		property custom.properties = "live.users.enabled=true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		Clustering.viewClusterStatusInConsole();
+
+		UserTracker.openMonitoringAdmin();
+
+		Clustering.viewLiveSessionCount(count = 1);
+
+		User.loginPG(
+			nodePort = 9080,
+			password = PropsUtil.get("default.admin.password"),
+			userEmailAddress = "test@liferay.com");
+
+		UserTracker.openMonitoringAdmin(baseURL = "http://localhost:9080");
+
+		Clustering.viewLiveSessionCount(count = 2);
+
+		User.loginPG(
+			nodePort = 8080,
+			password = PropsUtil.get("default.admin.password"),
+			userEmailAddress = "test@liferay.com");
+
+		UserTracker.openMonitoringAdmin();
+
+		Clustering.viewLiveSessionCount(count = 3);
+
+		User.logoutPG();
+
+		User.loginPG(
+			nodePort = 9080,
+			password = PropsUtil.get("default.admin.password"),
+			userEmailAddress = "test@liferay.com");
+
+		UserTracker.openMonitoringAdmin(baseURL = "http://localhost:9080");
+
+		Clustering.viewLiveSessionCount(count = 3);
+	}
+
+}

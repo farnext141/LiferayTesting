@@ -1,0 +1,259 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+import ClayButton, {ClayButtonWithIcon} from '@clayui/button';
+import ClayIcon from '@clayui/icon';
+import ClayLoadingIndicator from '@clayui/loading-indicator';
+import {ClayTooltipProvider} from '@clayui/tooltip';
+import classnames from 'classnames';
+import {openToast} from 'frontend-js-components-web';
+import {escapeHTML, navigate} from 'frontend-js-web';
+import PropTypes from 'prop-types';
+import React, {useCallback, useEffect, useState} from 'react';
+
+import DownloadSpreadsheetModal from './DownloadSpreadsheetModal';
+import {downloadFileFromBlob, fetchFile} from './downloadSpreadsheetUtils';
+
+const initialFeedbackState = {
+	content: null,
+	show: false,
+	type: null,
+};
+
+let fetchController = null;
+
+const FEEDBACK_TIMEOUT_DELAY = 2000;
+
+const DownloadSpreadsheetButton = ({fileURL, total}) => {
+	const [loading, setLoading] = useState(false);
+	const [feedbackStatus, setFeedbackStatus] = useState(initialFeedbackState);
+	const [showPendingRequestModal, setShowPendingRequestModal] =
+		useState(false);
+	const [tentativeNavigationPath, setTentativeNavigationPath] = useState('');
+	const [cancelAndLeaveButtonText, setCancelAndLeaveButtonText] = useState(
+		Liferay.Language.get('cancel-and-leave')
+	);
+	const [disableCancelAndLeaveButton, setDisableCancelAndLeaveButton] =
+		useState(false);
+
+	const buttonTextKey = loading
+		? Liferay.Language.get('generating-xls')
+		: feedbackStatus.show
+			? feedbackStatus.content
+			: Liferay.Language.get('export-xls');
+
+	const clayIconSymbol =
+		feedbackStatus.type === 'success'
+			? 'check-circle'
+			: feedbackStatus.type === 'danger'
+				? 'exclamation-circle'
+				: feedbackStatus.type === 'warning'
+					? 'warning'
+					: 'download';
+
+	const disabledGenerateButton =
+		loading || feedbackStatus.show || !parseInt(total, 10);
+
+	const showResult = ({feedbackStatusContent, toastMessage, type}) => {
+		setFeedbackStatus({
+			content: feedbackStatusContent,
+			show: true,
+			type,
+		});
+
+		openToast({
+			message: escapeHTML(toastMessage),
+			title: '',
+			type,
+		});
+	};
+
+	const handleClick = async () => {
+		setLoading(true);
+
+		try {
+			fetchController = new AbortController();
+			const blob = await fetchFile({
+				controller: fetchController,
+				url: fileURL,
+			});
+
+			downloadFileFromBlob(blob);
+
+			showResult({
+				feedbackStatusContent: Liferay.Language.get('xls-generated'),
+				toastMessage: Liferay.Language.get(
+					'xls-was-successfully-generated'
+				),
+				type: 'success',
+			});
+		}
+		catch (error) {
+			if (error?.name === 'AbortError') {
+				showResult({
+					feedbackStatusContent: Liferay.Language.get(
+						'xls-generation-was-cancelled'
+					),
+					toastMessage: Liferay.Language.get(
+						'xls-generation-was-cancelled'
+					),
+					type: 'warning',
+				});
+			}
+			else {
+				showResult({
+					feedbackStatusContent:
+						Liferay.Language.get('an-error-occurred'),
+					toastMessage: `${Liferay.Language.get(
+						'xls-generation-failed.-try-again'
+					)}. ${error}`,
+					type: 'danger',
+				});
+			}
+		}
+		finally {
+			setLoading(false);
+		}
+	};
+
+	const handleCancelRequest = () => {
+		fetchController.abort();
+	};
+
+	const secondaryClickModalHandler = useCallback(
+		(onClose) => {
+			setCancelAndLeaveButtonText(Liferay.Language.get('cancelling'));
+			setDisableCancelAndLeaveButton(true);
+			handleCancelRequest();
+
+			setTimeout(() => {
+				onClose();
+				navigate(tentativeNavigationPath);
+			}, FEEDBACK_TIMEOUT_DELAY);
+		},
+		[tentativeNavigationPath]
+	);
+
+	const preventHardReloadWhileGenerating = useCallback(
+		(event) => {
+			if (!loading) {
+				return;
+			}
+			event.preventDefault();
+			event.returnValue = '';
+		},
+		[loading]
+	);
+
+	useEffect(() => {
+		const navigationEventHandler = Liferay.on('beforeNavigate', (event) => {
+			if (!loading) {
+				return;
+			}
+
+			Liferay.fire('closeApplicationsMenu');
+			setShowPendingRequestModal(true);
+			setTentativeNavigationPath(event.path);
+			event.originalEvent.preventDefault();
+		});
+
+		window.addEventListener(
+			'beforeunload',
+			preventHardReloadWhileGenerating
+		);
+
+		return () => {
+			navigationEventHandler.detach();
+			window.removeEventListener(
+				'beforeunload',
+				preventHardReloadWhileGenerating
+			);
+		};
+	}, [loading, preventHardReloadWhileGenerating]);
+
+	useEffect(() => {
+		if (!feedbackStatus.show) {
+			return;
+		}
+
+		const timeoutId = setTimeout(() => {
+			setFeedbackStatus(initialFeedbackState);
+		}, FEEDBACK_TIMEOUT_DELAY);
+
+		return () => clearTimeout(timeoutId);
+	}, [feedbackStatus.show]);
+
+	return (
+		<>
+			<ClayTooltipProvider>
+				<ClayButton
+					aria-label={Liferay.Language.get(
+						'download-your-data-as-an-xls-file'
+					)}
+					borderless
+					className={classnames('download-spreadsheet-button', {
+						'download-spreadsheet-button--loading': loading,
+						'text-danger':
+							feedbackStatus.show &&
+							feedbackStatus.type === 'danger',
+						'text-success':
+							feedbackStatus.show &&
+							feedbackStatus.type === 'success',
+						'text-warning':
+							feedbackStatus.show &&
+							feedbackStatus.type === 'warning',
+					})}
+					data-tooltip-align="top"
+					disabled={disabledGenerateButton}
+					displayType="secondary"
+					onClick={handleClick}
+					title={Liferay.Language.get(
+						'download-your-data-as-an-xls-file'
+					)}
+				>
+					<span className="inline-item inline-item-before">
+						{loading ? (
+							<ClayLoadingIndicator small />
+						) : (
+							<ClayIcon symbol={clayIconSymbol} />
+						)}
+					</span>
+
+					{buttonTextKey}
+				</ClayButton>
+			</ClayTooltipProvider>
+
+			{loading && (
+				<ClayTooltipProvider>
+					<ClayButtonWithIcon
+						aria-label={Liferay.Language.get('cancel-export')}
+						borderless
+						className="c-ml-2"
+						data-tooltip-align="top"
+						displayType="secondary"
+						onClick={handleCancelRequest}
+						symbol="times-circle"
+						title={Liferay.Language.get('cancel-export')}
+					/>
+				</ClayTooltipProvider>
+			)}
+
+			<DownloadSpreadsheetModal
+				disableSecondaryButton={disableCancelAndLeaveButton}
+				secondaryButtonClickCallback={secondaryClickModalHandler}
+				secondaryButtonText={cancelAndLeaveButtonText}
+				setVisibilityCallback={setShowPendingRequestModal}
+				show={showPendingRequestModal}
+			/>
+		</>
+	);
+};
+
+DownloadSpreadsheetButton.propTypes = {
+	fileURL: PropTypes.string.isRequired,
+	total: PropTypes.number.isRequired,
+};
+
+export default DownloadSpreadsheetButton;

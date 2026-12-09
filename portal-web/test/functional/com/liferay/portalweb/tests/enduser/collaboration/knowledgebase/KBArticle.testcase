@@ -1,0 +1,140 @@
+@component-name = "portal-content-management"
+definition {
+
+	property portal.release = "true";
+	property portal.upstream = "true";
+	property testray.main.component.name = "Knowledge Base";
+
+	setUp {
+		TestCase.setUpPortalInstance();
+
+		User.firstLoginPG();
+
+		KBAdmin.openKBAdmin(siteURLKey = "guest");
+
+		Refresh();
+	}
+
+	tearDown {
+		var testLiferayVirtualInstance = PropsUtil.get("test.liferay.virtual.instance");
+
+		if (${testLiferayVirtualInstance} == "true") {
+			PortalInstances.tearDownCP();
+		}
+		else {
+			KBFolder.tearDownCP();
+
+			KBArticle.tearDownCP();
+		}
+	}
+
+	@description = "This test ensures that users can restore article from the recycle bin to existing folder."
+	@priority = 5
+	test CanRestoreArticleToExistingFolder {
+		property custom.properties = "feature.flag.LPS-188058=true";
+
+		JSONKnowledgeBase.addkBFolder(
+			groupName = "Guest",
+			kbFolderDescription = "KB Folder Description",
+			kbFolderName = "KB Folder");
+
+		JSONKnowledgeBase.addkBArticle(
+			folderName = "KB Folder",
+			groupName = "Guest",
+			kbArticleContent = "Knowledge Base Article Content",
+			kbArticleTitle = "Knowledge Base Article Title");
+
+		KBAdmin.openKBAdmin(siteURLKey = "guest");
+
+		KBFolder.deleteCP(
+			kbFolderName = "KB Folder",
+			moveToRecycleBin = "true");
+
+		RecycleBin.openRecycleBinAdmin(siteURLKey = "guest");
+
+		RecycleBin.restoreContentFromFolderCP(
+			assetName = "KB Folder",
+			assetRestoreLocation = "Home",
+			assetType = "Knowledge Base Folder",
+			assetType2 = "Knowledge Base Article",
+			breadcrumbName = "Home",
+			documentName = "Knowledge Base Article Title");
+
+		KBAdmin.openKBAdmin(siteURLKey = "guest");
+
+		LexiconList.viewListEntryTitle(listEntry = "Knowledge Base Article Title");
+	}
+
+	@description = "This test ensures that a user is able to embed a video in a KB article."
+	@priority = 4
+	@refactordone
+	test CanViewEmbeddedVideo {
+		PortalSettings.openToConfigInInstanceSettings(portletId = "com.liferay.portal.security.iframe.sanitizer.configuration.IFrameConfiguration");
+
+		SystemSettings.configureSystemSetting(
+			enableSetting = "false",
+			settingFieldName = "Enabled");
+
+		KBAdmin.openKBAdmin(siteURLKey = "guest");
+
+		KBArticle.addCP(
+			embedVideo = "https://www.youtube.com/watch?v=2EPZxIC5ogU",
+			kbArticleContent = "Knowledge Base Video Content",
+			kbArticleTitle = "Knowledge Base Article Title",
+			navTab = "URL");
+
+		KBAdmin.openKBAdmin(siteURLKey = "guest");
+
+		KBArticle.viewCP(
+			embedVideo = "true",
+			kbArticleContent = "Knowledge Base Video Content",
+			kbArticleTitle = "Knowledge Base Article Title");
+	}
+
+	@description = "This ensures that an external video in the KB content field can be rendered correctly after moving it to a folder."
+	@priority = 4
+	test CanViewVideoInKBAfterMovingToFolder {
+		DMNavigator.openDocumentsAndMediaAdmin(siteURLKey = "guest");
+
+		VideoShortcut.addCP(
+			videoShortcutTitle = "Test YouTube Video Name",
+			videoURL = "https://www.youtube.com/watch?v=HOdbzGCI5ME");
+
+		JSONKnowledgeBase.addkBArticle(
+			groupName = "Guest",
+			kbArticleContent = "Knowledge Base Article Content",
+			kbArticleTitle = "Knowledge Base Article Title");
+
+		KBArticle.openToEditKBArticleInSite(
+			groupName = "Guest",
+			kbArticleTitle = "Knowledge Base Article Title",
+			siteURLKey = "guest");
+
+		KBArticle.editCP(
+			embedVideo = "true",
+			kbArticleTitleEdit = "Knowledge Base Article Title Edit",
+			navTab = "Documents and Media",
+			skipNavigation = "true",
+			videoShortcutTitle = "Test YouTube Video Name");
+
+		JSONFolder.addFolder(
+			dmFolderDescription = "DM Folder Description",
+			dmFolderName = "DM Folder Name",
+			groupName = "Guest");
+
+		JSONDocument.moveFileEntryToFolder(
+			dmDocumentTitle = "Test YouTube Video Name",
+			folderName = "DM Folder Name",
+			groupName = "Guest");
+
+		KBArticle.openToKBArticleInSite(
+			groupName = "Guest",
+			kbArticleTitle = "Knowledge Base Article Title Edit",
+			siteURLKey = "guest");
+
+		AssertElementPresent(
+			key_service = "youtube",
+			locator1 = "BlogsEntry#CONTENT_VIDEO");
+	}
+
+}

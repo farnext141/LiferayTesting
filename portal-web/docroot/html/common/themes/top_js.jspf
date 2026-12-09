@@ -1,0 +1,159 @@
+<%--
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+--%>
+
+<liferay-util:dynamic-include key="/html/common/themes/top_js.jspf#resources" />
+
+<%
+Group group = null;
+
+if (layout != null) {
+	group = layout.getGroup();
+}
+%>
+
+<aui:script senna="temporary" type="text/javascript">
+	// <![CDATA[
+		<c:if test="<%= layoutTypePortlet != null %>">
+			<c:choose>
+				<c:when test="<%= layoutTypePortlet.hasStateMax() %>">
+					Liferay.Portlet.register('<%= HtmlUtil.escapeJS(layoutTypePortlet.getStateMaxPortletId()) %>');
+				</c:when>
+				<c:when test="<%= themeDisplay.isStatePopUp() %>">
+					Liferay.Portlet.register('<%= HtmlUtil.escapeJS(themeDisplay.getPpid()) %>');
+				</c:when>
+			</c:choose>
+		</c:if>
+
+		<c:if test="<%= themeDisplay.isSignedIn() %>">
+			<c:choose>
+				<c:when test="<%= (group != null) && group.isControlPanel() && !LayoutPermissionUtil.contains(permissionChecker, layout, ActionKeys.UPDATE) && !(layoutTypePortlet.isCustomizable() && layoutTypePortlet.isCustomizedView() && LayoutPermissionUtil.contains(permissionChecker, layout, ActionKeys.CUSTOMIZE)) %>">
+					Liferay._editControlsState = 'visible';
+				</c:when>
+				<c:otherwise>
+					Liferay._editControlsState = '<%= HtmlUtil.escapeJS(GetterUtil.getString(SessionClicks.get(request, "com.liferay.frontend.js.web_toggleControls", "visible"), "visible")) %>';
+				</c:otherwise>
+			</c:choose>
+		</c:if>
+	// ]]>
+</aui:script>
+
+<%-- Analytics --%>
+
+<%
+UnicodeProperties groupTypeSettingsUnicodeProperties = group.getTypeSettingsProperties();
+
+String[] analyticsTypes = PrefsPropsUtil.getStringArray(company.getCompanyId(), PropsKeys.ADMIN_ANALYTICS_TYPES, StringPool.NEW_LINE);
+
+for (String analyticsType : analyticsTypes) {
+%>
+
+	<c:choose>
+		<c:when test='<%= StringUtil.equalsIgnoreCase(analyticsType, "google") %>'>
+
+			<%
+			String googleAnalyticsId = groupTypeSettingsUnicodeProperties.getProperty("googleAnalyticsId");
+			%>
+
+			<c:if test="<%= Validator.isNotNull(googleAnalyticsId) %>">
+				<aui:script id="googleAnalyticsScript" senna="permanent" type="text/javascript">
+					(function(i, s, o, g, r, a, m) {
+						i['GoogleAnalyticsObject'] = r;
+
+						i[r] = i[r] || function () {
+							var arrayValue = i[r].q || [];
+
+							i[r].q = arrayValue;
+
+							(i[r].q).push(arguments);
+						};
+
+						i[r].l = 1 * new Date();
+
+						a = s.createElement(o);
+						m = s.getElementsByTagName(o)[0];
+						a.async = 1;
+						a.src = g;
+						m.parentNode.insertBefore(a, m);
+					})(window, document, 'script', '//www.google-analytics.com/analytics.js', 'ga');
+
+					<%
+					String googleAnalyticsCreateCustomConfiguration = groupTypeSettingsUnicodeProperties.getProperty("googleAnalyticsCreateCustomConfiguration");
+					%>
+
+					<c:choose>
+						<c:when test="<%= Validator.isNotNull(googleAnalyticsCreateCustomConfiguration) %>">
+							ga('create', '<%= HtmlUtil.escapeJS(googleAnalyticsId) %>', 'auto', <%= googleAnalyticsCreateCustomConfiguration %>);
+						</c:when>
+						<c:otherwise>
+							ga('create', '<%= HtmlUtil.escapeJS(googleAnalyticsId) %>', 'auto');
+						</c:otherwise>
+					</c:choose>
+
+					<%
+					String googleAnalyticsCustomConfiguration = groupTypeSettingsUnicodeProperties.getProperty("googleAnalyticsCustomConfiguration");
+					%>
+
+					<c:if test="<%= Validator.isNotNull(googleAnalyticsCustomConfiguration) %>">
+						(function(ga) {
+							<%= googleAnalyticsCustomConfiguration %>
+						})(ga);
+					</c:if>
+
+					ga('send', 'pageview');
+
+					<c:if test="<%= FrontendSPAUtil.isEnabled(company.getCompanyId()) %>">
+						Liferay.on(
+							'endNavigate',
+							function(event) {
+								ga('set', 'page', Liferay.ThemeDisplay.getLayoutRelativeURL());
+								ga('send', 'pageview');
+							}
+						);
+					</c:if>
+				</aui:script>
+			</c:if>
+		</c:when>
+		<c:when test='<%= StringUtil.equalsIgnoreCase(analyticsType, "googleAnalytics4") %>'>
+
+			<%
+			String googleAnalytics4Id = groupTypeSettingsUnicodeProperties.getProperty("googleAnalytics4Id");
+			%>
+
+			<c:if test="<%= Validator.isNotNull(googleAnalytics4Id) %>">
+				<aui:script async="<%= true %>" src='<%= "https://www.googletagmanager.com/gtag/js?id=" + HtmlUtil.escapeJS(googleAnalytics4Id) %>'></aui:script>
+
+				<aui:script>
+					window.dataLayer = window.dataLayer || [];
+					function gtag(){dataLayer.push(arguments);}
+					gtag('js', new Date());
+					gtag('config', '<%= HtmlUtil.escapeJS(googleAnalytics4Id) %>');
+
+					<%
+					String googleAnalytics4CustomConfiguration = groupTypeSettingsUnicodeProperties.getProperty("googleAnalytics4CustomConfiguration");
+					%>
+
+					<c:if test="<%= Validator.isNotNull(googleAnalytics4CustomConfiguration) %>">
+						<%= googleAnalytics4CustomConfiguration %>
+					</c:if>
+				</aui:script>
+			</c:if>
+		</c:when>
+		<c:otherwise>
+
+			<%
+			String analyticsScript = groupTypeSettingsUnicodeProperties.getProperty(Sites.ANALYTICS_PREFIX + analyticsType);
+			%>
+
+			<c:if test="<%= Validator.isNotNull(analyticsScript) %>">
+				<%= analyticsScript %>
+			</c:if>
+		</c:otherwise>
+	</c:choose>
+
+<%
+}
+%>

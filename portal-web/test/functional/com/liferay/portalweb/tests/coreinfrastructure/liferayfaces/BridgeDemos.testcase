@@ -1,0 +1,153 @@
+@component-name = "portal-core-infra"
+definition {
+
+	property ci.retries.disabled = "true";
+	property custom.properties = "company.default.time.zone=America/Los_Angeles";
+	property liferay.faces = "true";
+	property liferay.faces.war.auto.deploy = "false";
+	property liferay.faces.war.file.names = "com.liferay.faces.demo.jsf.export.pdf.portlet,com.liferay.faces.demo.jsf.flows.portlet";
+	property portal.acceptance = "true";
+	property portal.release = "true";
+	property portal.upstream = "true";
+	property testray.main.component.name = "Liferay Faces";
+
+	setUp {
+		TestCase.setUpPortalInstance();
+
+		User.firstLoginPG();
+
+		task ("Enable widget pages") {
+			PagesAdmin.enableWidgetPages();
+		}
+
+		HeadlessSite.addSite(siteName = "Bridge Demos");
+
+		PagesAdmin.openPagesAdmin(siteURLKey = "Bridge Demos");
+	}
+
+	tearDown {
+		var testLiferayVirtualInstance = PropsUtil.get("test.liferay.virtual.instance");
+
+		if (${testLiferayVirtualInstance} == "true") {
+			PortalInstances.tearDownCP();
+		}
+		else {
+			User.logoutPG();
+		}
+	}
+
+	@priority = 5
+	test JSFExportPDFPortletSmoke {
+		var liferayHome = PropsUtil.get("liferay.home.dir.name");
+
+		AntCommands.runCommand("build-test-jsf.xml", "deploy-jsf-war -DliferayHome=${liferayHome}");
+
+		WaitForConsoleTextPresent(value1 = "1 portlet for com.liferay.faces.demo.jsf.export.pdf.portlet is available for use");
+
+		JSONLayout.addPublicLayout(
+			groupName = "Bridge Demos",
+			layoutName = "jsf-pdf");
+
+		JSONLayout.updateLayoutTemplateOfPublicLayout(
+			groupName = "Bridge Demos",
+			layoutName = "jsf-pdf",
+			layoutTemplate = "1 Column");
+
+		Navigator.openWithAppendToBaseURL(urlAppend = "web/bridge-demos/jsf-pdf");
+
+		Portlet.addPG(portletName = "jsf-export-pdf");
+
+		// Only export files, no verification of file content
+
+		Navigator.openWithAppendToBaseURL(urlAppend = "web/bridge-demos/jsf-pdf");
+
+		BridgeDemos.exportFile(lastName = "Green,Kessler,Shearer");
+	}
+
+	@priority = 5
+	test JSFFlowsPortletSmoke {
+		var liferayHome = PropsUtil.get("liferay.home.dir.name");
+
+		AntCommands.runCommand("build-test-jsf.xml", "deploy-jsf-war -DliferayHome=${liferayHome}");
+
+		WaitForConsoleTextPresent(value1 = "Registered 1 bean portlets and 0 bean filters for com.liferay.faces.demo.jsf.flows.portlet");
+
+		JSONLayout.addPublicLayout(
+			groupName = "Bridge Demos",
+			layoutName = "jsf flows");
+
+		JSONLayout.updateLayoutTemplateOfPublicLayout(
+			groupName = "Bridge Demos",
+			layoutName = "jsf flows",
+			layoutTemplate = "1 Column");
+
+		Navigator.openWithAppendToBaseURL(urlAppend = "web/bridge-demos/jsf-flows");
+
+		Portlet.addPG(portletName = "jsf-flows");
+
+		Navigator.openWithAppendToBaseURL(urlAppend = "web/bridge-demos/jsf-flows");
+
+		BridgeDemos.viewLibraries(libraryName = "Mojarra,Liferay Faces Alloy,Liferay Faces Bridge Impl,Liferay Faces Bridge Ext,CDI API");
+
+		Click(
+			key_buttonName = "Enter Booking Flow",
+			locator1 = "BridgeDemos#JSF_FLOWS_BUTTON");
+
+		AssertElementPresent(
+			key_buttonName = "Exit Booking Flow",
+			locator1 = "BridgeDemos#JSF_FLOWS_BUTTON");
+
+		Click(
+			key_buttonName = "Exit Booking Flow",
+			locator1 = "BridgeDemos#JSF_FLOWS_BUTTON");
+
+		AssertElementPresent(
+			key_buttonName = "Enter Booking Flow",
+			locator1 = "BridgeDemos#JSF_FLOWS_BUTTON");
+
+		BridgeDemos.findFlight(
+			arrival = "Louisville: Louisville International Standiford Field (SDF)",
+			bookAdditionalTravel = "true",
+			bookingType = "Flight",
+			date = "08/12/2015",
+			departure = "Los Angeles: Los Angeles International Airport (LAX)");
+
+		Select(
+			key_item = "bookingType",
+			locator1 = "BridgeDemos#FLIGHT_SELECT",
+			value1 = "Cruise");
+
+		AssertTextEquals(
+			locator1 = "//fieldset[contains(@id,':bookingTypeFieldSet')]/p",
+			value1 = "'Flight' is currently the only type of booking that is implemented in this demo.");
+
+		Navigator.openWithAppendToBaseURL(urlAppend = "web/bridge-demos/jsf-flows");
+
+		BridgeDemos.findFlight(
+			arrival = "Louisville: Louisville International Standiford Field (SDF)",
+			bookingType = "Flight",
+			date = "08/12/2015",
+			departure = "Los Angeles: Los Angeles International Airport (LAX)");
+
+		BridgeDemos.bookFlight(
+			accountNumber = 12345678901234567890,
+			addressLine1 = "123 Gilgod Ave",
+			city = "Hollywood",
+			cvv = 123,
+			emailAddress = "John@Adams.org",
+			expirationMonth = "01/10",
+			firstName = "John",
+			lastName = "Adams",
+			paymentType = "Visa",
+			phoneNumber = 1234567890,
+			province = "California",
+			title = "Mr.");
+
+		BridgeDemos.submitSurvey(
+			question1 = "Liferay",
+			question2 = "Cockpit");
+
+		BridgeDemos.viewLibraries(libraryName = "bookingFlowModelBeanInScope=false,cartModelBeanInScope=false,flightSearchModelBeanInScope=false,surveyFlowModelBeanInScope=false");
+	}
+
+}

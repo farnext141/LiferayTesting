@@ -1,0 +1,44 @@
+import com.liferay.gradle.util.copy.StripPathSegmentsAction
+
+task buildEsModuleShims(type: Copy)
+
+File jsDestinationDir = file("tmp/META-INF/resources")
+File esModuleShimsDestinationDir = new File(jsDestinationDir, "es-module-shims")
+
+buildEsModuleShims {
+	dependsOn npmInstall
+
+	doFirst {
+		delete esModuleShimsDestinationDir
+	}
+
+	eachFile new StripPathSegmentsAction(2)
+
+	from npmInstall.nodeModulesDir
+
+	include "es-module-shims/dist/es-module-shims.js"
+
+	includeEmptyDirs = false
+	into esModuleShimsDestinationDir
+}
+
+classes {
+	dependsOn buildEsModuleShims
+}
+
+clean {
+	delete "tmp"
+}
+
+dependencies {
+	compileOnly group: "com.liferay.jakarta.portlet", name: "com.liferay.jakarta.portlet-api", version: "4.0.0"
+	compileOnly group: "com.liferay.portal", name: "com.liferay.portal.kernel", version: "default"
+	compileOnly group: "jakarta.servlet", name: "jakarta.servlet-api", version: "6.0.0"
+	compileOnly group: "org.osgi", name: "org.osgi.service.component.annotations", version: "1.4.0"
+	compileOnly group: "org.osgi", name: "osgi.core", version: "6.0.0"
+	compileOnly project(":apps:frontend-js:frontend-js-importmaps-extender-api")
+	compileOnly project(":core:petra:petra-function")
+	compileOnly project(":core:petra:petra-io")
+	compileOnly project(":core:petra:petra-string")
+	testImplementation group: "org.skyscreamer", name: "jsonassert", version: "1.2.3"
+}

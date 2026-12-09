@@ -1,0 +1,500 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.account.service.persistence;
+
+import com.liferay.account.exception.NoSuchGroupRelException;
+import com.liferay.account.model.AccountGroupRel;
+import com.liferay.portal.kernel.service.persistence.BasePersistence;
+
+import org.osgi.annotation.versioning.ProviderType;
+
+/**
+ * The persistence interface for the account group rel service.
+ *
+ * <p>
+ * Caching information and settings can be found in <code>portal.properties</code>
+ * </p>
+ *
+ * @author Brian Wing Shun Chan
+ * @see AccountGroupRelUtil
+ * @generated
+ */
+@ProviderType
+public interface AccountGroupRelPersistence
+	extends BasePersistence<AccountGroupRel> {
+
+	/*
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never modify or reference this interface directly. Always use {@link AccountGroupRelUtil} to access the account group rel persistence. Modify <code>service.xml</code> and rerun ServiceBuilder to regenerate this interface.
+	 */
+
+	/**
+	 * Returns an ordered range of all the account group rels where accountGroupId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.account.model.impl.AccountGroupRelModelImpl</code>.
+	 * </p>
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param start the lower bound of the range of account group rels
+	 * @param end the upper bound of the range of account group rels (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching account group rels
+	 */
+	public java.util.List<AccountGroupRel> findByAccountGroupId(
+		long accountGroupId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<AccountGroupRel>
+			orderByComparator,
+		boolean useFinderCache);
+
+	/**
+	 * Returns the first account group rel in the ordered set where accountGroupId = &#63;.
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching account group rel
+	 * @throws NoSuchGroupRelException if a matching account group rel could not be found
+	 */
+	public AccountGroupRel findByAccountGroupId_First(
+			long accountGroupId,
+			com.liferay.portal.kernel.util.OrderByComparator<AccountGroupRel>
+				orderByComparator)
+		throws NoSuchGroupRelException;
+
+	/**
+	 * Returns the first account group rel in the ordered set where accountGroupId = &#63;.
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching account group rel, or <code>null</code> if a matching account group rel could not be found
+	 */
+	public AccountGroupRel fetchByAccountGroupId_First(
+		long accountGroupId,
+		com.liferay.portal.kernel.util.OrderByComparator<AccountGroupRel>
+			orderByComparator);
+
+	/**
+	 * Removes all the account group rels where accountGroupId = &#63; from the database.
+	 *
+	 * @param accountGroupId the account group ID
+	 */
+	public void removeByAccountGroupId(long accountGroupId);
+
+	/**
+	 * Returns the number of account group rels where accountGroupId = &#63;.
+	 *
+	 * @param accountGroupId the account group ID
+	 * @return the number of matching account group rels
+	 */
+	public int countByAccountGroupId(long accountGroupId);
+
+	/**
+	 * Returns an ordered range of all the account group rels where accountGroupId = &#63; and classNameId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.account.model.impl.AccountGroupRelModelImpl</code>.
+	 * </p>
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param classNameId the class name ID
+	 * @param start the lower bound of the range of account group rels
+	 * @param end the upper bound of the range of account group rels (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching account group rels
+	 */
+	public java.util.List<AccountGroupRel> findByA_C(
+		long accountGroupId, long classNameId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<AccountGroupRel>
+			orderByComparator,
+		boolean useFinderCache);
+
+	/**
+	 * Returns the first account group rel in the ordered set where accountGroupId = &#63; and classNameId = &#63;.
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param classNameId the class name ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching account group rel
+	 * @throws NoSuchGroupRelException if a matching account group rel could not be found
+	 */
+	public AccountGroupRel findByA_C_First(
+			long accountGroupId, long classNameId,
+			com.liferay.portal.kernel.util.OrderByComparator<AccountGroupRel>
+				orderByComparator)
+		throws NoSuchGroupRelException;
+
+	/**
+	 * Returns the first account group rel in the ordered set where accountGroupId = &#63; and classNameId = &#63;.
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param classNameId the class name ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching account group rel, or <code>null</code> if a matching account group rel could not be found
+	 */
+	public AccountGroupRel fetchByA_C_First(
+		long accountGroupId, long classNameId,
+		com.liferay.portal.kernel.util.OrderByComparator<AccountGroupRel>
+			orderByComparator);
+
+	/**
+	 * Removes all the account group rels where accountGroupId = &#63; and classNameId = &#63; from the database.
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param classNameId the class name ID
+	 */
+	public void removeByA_C(long accountGroupId, long classNameId);
+
+	/**
+	 * Returns the number of account group rels where accountGroupId = &#63; and classNameId = &#63;.
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param classNameId the class name ID
+	 * @return the number of matching account group rels
+	 */
+	public int countByA_C(long accountGroupId, long classNameId);
+
+	/**
+	 * Returns an ordered range of all the account group rels where classNameId = &#63; and classPK = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.account.model.impl.AccountGroupRelModelImpl</code>.
+	 * </p>
+	 *
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param start the lower bound of the range of account group rels
+	 * @param end the upper bound of the range of account group rels (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching account group rels
+	 */
+	public java.util.List<AccountGroupRel> findByC_C(
+		long classNameId, long classPK, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<AccountGroupRel>
+			orderByComparator,
+		boolean useFinderCache);
+
+	/**
+	 * Returns the first account group rel in the ordered set where classNameId = &#63; and classPK = &#63;.
+	 *
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching account group rel
+	 * @throws NoSuchGroupRelException if a matching account group rel could not be found
+	 */
+	public AccountGroupRel findByC_C_First(
+			long classNameId, long classPK,
+			com.liferay.portal.kernel.util.OrderByComparator<AccountGroupRel>
+				orderByComparator)
+		throws NoSuchGroupRelException;
+
+	/**
+	 * Returns the first account group rel in the ordered set where classNameId = &#63; and classPK = &#63;.
+	 *
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching account group rel, or <code>null</code> if a matching account group rel could not be found
+	 */
+	public AccountGroupRel fetchByC_C_First(
+		long classNameId, long classPK,
+		com.liferay.portal.kernel.util.OrderByComparator<AccountGroupRel>
+			orderByComparator);
+
+	/**
+	 * Removes all the account group rels where classNameId = &#63; and classPK = &#63; from the database.
+	 *
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 */
+	public void removeByC_C(long classNameId, long classPK);
+
+	/**
+	 * Returns the number of account group rels where classNameId = &#63; and classPK = &#63;.
+	 *
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @return the number of matching account group rels
+	 */
+	public int countByC_C(long classNameId, long classPK);
+
+	/**
+	 * Returns the account group rel where accountGroupId = &#63; and classNameId = &#63; and classPK = &#63; or throws a <code>NoSuchGroupRelException</code> if it could not be found.
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @return the matching account group rel
+	 * @throws NoSuchGroupRelException if a matching account group rel could not be found
+	 */
+	public AccountGroupRel findByA_C_C(
+			long accountGroupId, long classNameId, long classPK)
+		throws NoSuchGroupRelException;
+
+	/**
+	 * Returns the account group rel where accountGroupId = &#63; and classNameId = &#63; and classPK = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the matching account group rel, or <code>null</code> if a matching account group rel could not be found
+	 */
+	public AccountGroupRel fetchByA_C_C(
+		long accountGroupId, long classNameId, long classPK,
+		boolean useFinderCache);
+
+	/**
+	 * Removes the account group rel where accountGroupId = &#63; and classNameId = &#63; and classPK = &#63; from the database.
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @return the account group rel that was removed
+	 */
+	public AccountGroupRel removeByA_C_C(
+			long accountGroupId, long classNameId, long classPK)
+		throws NoSuchGroupRelException;
+
+	/**
+	 * Returns the number of account group rels where accountGroupId = &#63; and classNameId = &#63; and classPK = &#63;.
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @return the number of matching account group rels
+	 */
+	public int countByA_C_C(
+		long accountGroupId, long classNameId, long classPK);
+
+	/**
+	 * Creates a new account group rel with the primary key. Does not add the account group rel to the database.
+	 *
+	 * @param accountGroupRelId the primary key for the new account group rel
+	 * @return the new account group rel
+	 */
+	public AccountGroupRel create(long accountGroupRelId);
+
+	/**
+	 * Removes the account group rel with the primary key from the database. Also notifies the appropriate model listeners.
+	 *
+	 * @param accountGroupRelId the primary key of the account group rel
+	 * @return the account group rel that was removed
+	 * @throws NoSuchGroupRelException if a account group rel with the primary key could not be found
+	 */
+	public AccountGroupRel remove(long accountGroupRelId)
+		throws NoSuchGroupRelException;
+
+	public AccountGroupRel updateImpl(AccountGroupRel accountGroupRel);
+
+	/**
+	 * Returns the account group rel with the primary key or throws a <code>NoSuchGroupRelException</code> if it could not be found.
+	 *
+	 * @param accountGroupRelId the primary key of the account group rel
+	 * @return the account group rel
+	 * @throws NoSuchGroupRelException if a account group rel with the primary key could not be found
+	 */
+	public AccountGroupRel findByPrimaryKey(long accountGroupRelId)
+		throws NoSuchGroupRelException;
+
+	/**
+	 * Returns the account group rel with the primary key or returns <code>null</code> if it could not be found.
+	 *
+	 * @param accountGroupRelId the primary key of the account group rel
+	 * @return the account group rel, or <code>null</code> if a account group rel with the primary key could not be found
+	 */
+	public AccountGroupRel fetchByPrimaryKey(long accountGroupRelId);
+
+	/**
+	 * Returns the account group rel where accountGroupId = &#63; and classNameId = &#63; and classPK = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @return the matching account group rel, or <code>null</code> if a matching account group rel could not be found
+	 */
+	public default AccountGroupRel fetchByA_C_C(
+		long accountGroupId, long classNameId, long classPK) {
+
+		return fetchByA_C_C(accountGroupId, classNameId, classPK, true);
+	}
+
+	/**
+	 * Returns all the account group rels where accountGroupId = &#63;.
+	 *
+	 * @param accountGroupId the account group ID
+	 * @return the matching account group rels
+	 */
+	public default java.util.List<AccountGroupRel> findByAccountGroupId(
+		long accountGroupId) {
+
+		return findByAccountGroupId(
+			accountGroupId, com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS, null, true);
+	}
+
+	/**
+	 * Returns a range of all the account group rels where accountGroupId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.account.model.impl.AccountGroupRelModelImpl</code>.
+	 * </p>
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param start the lower bound of the range of account group rels
+	 * @param end the upper bound of the range of account group rels (not inclusive)
+	 * @return the range of matching account group rels
+	 */
+	public default java.util.List<AccountGroupRel> findByAccountGroupId(
+		long accountGroupId, int start, int end) {
+
+		return findByAccountGroupId(accountGroupId, start, end, null, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the account group rels where accountGroupId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.account.model.impl.AccountGroupRelModelImpl</code>.
+	 * </p>
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param start the lower bound of the range of account group rels
+	 * @param end the upper bound of the range of account group rels (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching account group rels
+	 */
+	public default java.util.List<AccountGroupRel> findByAccountGroupId(
+		long accountGroupId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<AccountGroupRel>
+			orderByComparator) {
+
+		return findByAccountGroupId(
+			accountGroupId, start, end, orderByComparator, true);
+	}
+
+	/**
+	 * Returns all the account group rels where accountGroupId = &#63; and classNameId = &#63;.
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param classNameId the class name ID
+	 * @return the matching account group rels
+	 */
+	public default java.util.List<AccountGroupRel> findByA_C(
+		long accountGroupId, long classNameId) {
+
+		return findByA_C(
+			accountGroupId, classNameId,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS, null, true);
+	}
+
+	/**
+	 * Returns a range of all the account group rels where accountGroupId = &#63; and classNameId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.account.model.impl.AccountGroupRelModelImpl</code>.
+	 * </p>
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param classNameId the class name ID
+	 * @param start the lower bound of the range of account group rels
+	 * @param end the upper bound of the range of account group rels (not inclusive)
+	 * @return the range of matching account group rels
+	 */
+	public default java.util.List<AccountGroupRel> findByA_C(
+		long accountGroupId, long classNameId, int start, int end) {
+
+		return findByA_C(accountGroupId, classNameId, start, end, null, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the account group rels where accountGroupId = &#63; and classNameId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.account.model.impl.AccountGroupRelModelImpl</code>.
+	 * </p>
+	 *
+	 * @param accountGroupId the account group ID
+	 * @param classNameId the class name ID
+	 * @param start the lower bound of the range of account group rels
+	 * @param end the upper bound of the range of account group rels (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching account group rels
+	 */
+	public default java.util.List<AccountGroupRel> findByA_C(
+		long accountGroupId, long classNameId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<AccountGroupRel>
+			orderByComparator) {
+
+		return findByA_C(
+			accountGroupId, classNameId, start, end, orderByComparator, true);
+	}
+
+	/**
+	 * Returns all the account group rels where classNameId = &#63; and classPK = &#63;.
+	 *
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @return the matching account group rels
+	 */
+	public default java.util.List<AccountGroupRel> findByC_C(
+		long classNameId, long classPK) {
+
+		return findByC_C(
+			classNameId, classPK,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS, null, true);
+	}
+
+	/**
+	 * Returns a range of all the account group rels where classNameId = &#63; and classPK = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.account.model.impl.AccountGroupRelModelImpl</code>.
+	 * </p>
+	 *
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param start the lower bound of the range of account group rels
+	 * @param end the upper bound of the range of account group rels (not inclusive)
+	 * @return the range of matching account group rels
+	 */
+	public default java.util.List<AccountGroupRel> findByC_C(
+		long classNameId, long classPK, int start, int end) {
+
+		return findByC_C(classNameId, classPK, start, end, null, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the account group rels where classNameId = &#63; and classPK = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.account.model.impl.AccountGroupRelModelImpl</code>.
+	 * </p>
+	 *
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param start the lower bound of the range of account group rels
+	 * @param end the upper bound of the range of account group rels (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching account group rels
+	 */
+	public default java.util.List<AccountGroupRel> findByC_C(
+		long classNameId, long classPK, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<AccountGroupRel>
+			orderByComparator) {
+
+		return findByC_C(
+			classNameId, classPK, start, end, orderByComparator, true);
+	}
+
+}
+// LIFERAY-SERVICE-BUILDER-HASH:-655539458

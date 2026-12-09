@@ -1,0 +1,108 @@
+@component-name = "portal-content-management"
+definition {
+
+	property browser.chrome.version = "139.0";
+	property portal.acceptance = "true";
+	property portal.release = "true";
+	property portal.upstream = "true";
+	property testray.main.component.name = "Message Boards";
+
+	var pageName = "Message Boards Page";
+	var portletName = "Message Boards";
+
+	setUp {
+		TestCase.setUpPortalInstance();
+
+		User.firstLoginPG();
+
+		task ("Enable Message Boards") {
+			MessageboardsPortlet.enableMessageBoards();
+		}
+
+		JSONLayout.addPublicLayout(
+			groupName = "Guest",
+			layoutName = "Message Boards Page");
+
+		JSONLayout.addWidgetToPublicLayout(
+			column = 2,
+			groupName = "Guest",
+			layoutName = "Message Boards Page",
+			widgetName = "Message Boards");
+	}
+
+	tearDown {
+		var testLiferayVirtualInstance = PropsUtil.get("test.liferay.virtual.instance");
+
+		if (${testLiferayVirtualInstance} == "true") {
+			PortalInstances.tearDownCP();
+		}
+		else {
+			MessageboardsCategory.tearDownCP();
+
+			MessageboardsThread.tearDownCP();
+
+			PagesAdmin.tearDownCP();
+
+			ServerAdministration.tearDownDMFileUploadSettings();
+		}
+	}
+
+	@description = "This ensures that users can view subcategory subscription Via My Subscriptions, also covers LPS-127707."
+	@priority = 3
+	@refactordone
+	test CanViewSubcategorySubscriptionViaMySubscriptionsPage {
+		property database.types = "oracle";
+		property portal.acceptance = "false";
+
+		JSONMBMessage.addCategory(
+			categoryDescription = "MB Category Description",
+			categoryName = "MB Category Name",
+			userEmailAddress = "test@liferay.com");
+
+		var parentCategoryId = JSONMBMessage.getCategoryIdByName(
+			categoryName = "MB Category Name",
+			groupName = "Guest");
+
+		JSONMBMessage.addCategory(
+			categoryDescription = "MB Subcategory Description",
+			categoryName = "MB Subcategory Name",
+			groupName = "Guest",
+			parentCategoryId = ${parentCategoryId},
+			userEmailAddress = "test@liferay.com");
+
+		var parentCategoryId = JSONMBMessage.getCategoryIdByName(
+			categoryName = "MB Subcategory Name",
+			groupName = "Guest");
+
+		JSONMBMessage.addCategory(
+			categoryDescription = "MB Subcategory 2 Description",
+			categoryName = "MB Subcategory Name 2",
+			groupName = "Guest",
+			parentCategoryId = ${parentCategoryId},
+			userEmailAddress = "test@liferay.com");
+
+		Navigator.gotoPage(pageName = "Message Boards Page");
+
+		MessageboardsCategory.viewPG(
+			categoryName = "MB Category Name",
+			subCategoryDescription = "MB Subcategory Description",
+			subCategoryName = "MB Subcategory Name",
+			threadCount = 0);
+
+		MessageboardsCategory.openToCategory(
+			categoryName = "MB Subcategory Name",
+			groupName = "Guest",
+			layoutName = "message-boards-page",
+			siteURLKey = "guest");
+
+		MessageboardsCategory.subscribePG(categoryName = "MB Subcategory Name 2");
+
+		Navigator.gotoPage(pageName = "Message Boards Page");
+
+		MessageboardsCategory.viewMySubscriptionsPG(
+			parentcategory1 = "MB Category Name",
+			parentcategory2 = "MB Subcategory Name",
+			subscribedThread = "MB Subcategory Name 2");
+	}
+
+}

@@ -1,0 +1,42 @@
+import ClayModal from '@clayui/modal';
+import mockStore from 'test/mock-store';
+import React from 'react';
+import ReportIssue from '../ReportIssue';
+import {InMemoryCache} from '@apollo/client';
+import {MockedProvider} from '@apollo/client/testing';
+import {Provider} from 'react-redux';
+import {cleanup} from '@testing-library/react';
+import {renderModal} from 'test/render-modal';
+import {waitForLoadingToBeRemoved} from 'test/helpers';
+
+describe('ReportIssue', () => {
+	afterEach(cleanup);
+
+	it('should render', async () => {
+		const {getByText} = await renderModal(observer => (
+			<Provider store={mockStore()}>
+				<MockedProvider
+					cache={
+						new InMemoryCache({
+							addTypename: false
+						})
+					}
+					mocks={[]}
+				>
+					<ClayModal observer={observer}>
+						<ReportIssue
+							onClose={jest.fn()}
+							onNext={jest.fn()}
+						/>
+					</ClayModal>
+				</MockedProvider>
+			</Provider>
+		));
+
+		await waitForLoadingToBeRemoved(document.body);
+
+		expect(getByText(/^issue title$/i)).toBeInTheDocument();
+		expect(getByText(/^description$/i)).toBeInTheDocument();
+		expect(document.body).toMatchSnapshot();
+	});
+});

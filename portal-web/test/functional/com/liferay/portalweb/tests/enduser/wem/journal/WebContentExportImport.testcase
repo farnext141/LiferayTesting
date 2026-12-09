@@ -1,0 +1,176 @@
+@component-name = "portal-content-management"
+definition {
+
+	property browser.chrome.version = "139.0";
+	property ci.retries.disabled = "true";
+	property portal.release = "true";
+	property portal.upstream = "true";
+	property testray.main.component.name = "Web Content";
+
+	setUp {
+		TestCase.setUpPortalInstance();
+
+		User.firstLoginPG();
+
+		HeadlessSite.addSite(siteName = "Test Site Name");
+	}
+
+	@description = "This is a use case for LPS-162626. Verify order is preserved in repeatable web content fields when staging."
+	@priority = 3
+	test ContentWillDisplayInOrderInRepeatableWCFields {
+		property osgi.module.configuration.file.names = "configuration.override.com.liferay.journal.configuration.JournalServiceConfiguration_journalArticleExportImportProcessorCacheEnabled=B\"false\"";
+
+		var groupId = JSONGroupSetter.setGroupId(groupName = "Test Site Name");
+
+		task ("Enable dynamic and manual selection") {
+			AssetPublisherPortlet.enableDynamicAndManualSelection();
+		}
+
+		task ("Given a Web Content Structure with a repeatable fields group is created") {
+			WebContentStructures.openWebContentStructuresAdmin(siteURLKey = "test-site-name");
+
+			WebContentStructures.addCP(structureName = "STR_KV");
+
+			DataEngine.addField(
+				fieldFieldLabel = "Key",
+				fieldName = "Text",
+				fieldReference = "Key");
+
+			DataEngine.addFieldNested(
+				fieldFieldLabel = "Value",
+				fieldName = "Web Content",
+				fieldReference = "Value",
+				targetFieldLabel = "Key");
+
+			DataEngine.editFieldReference(
+				assertFieldReference = "Fieldset",
+				fieldReference = "Fieldset",
+				fieldsGroupLabel = "Fields Group");
+
+			DataEngine.toggleFieldRepeatable(fieldsGroupLabel = "Fields Group");
+
+			WebContentStructures.saveCP();
+		}
+
+		task ("And given a template is created for the structure to display keys and web content values") {
+			var templateScript = '''
+<#if Fieldset.getSiblings()?has_content>
+	<#list Fieldset.getSiblings() as cur_Key>
+	    Key -> 
+		<#if (cur_Key.Key.getData())??>
+			${cur_Key.Key.getData()}
+		</#if>		
+		<br>
+        Value ->
+        <#if (cur_Key.Value.getData())?? && (cur_Key.Value.getFriendlyUrl())??>
+            <#assign
+	        	webContentData = jsonFactoryUtil.createJSONObject(cur_Key.Value.getData())
+	        />
+        	${webContentData.title?if_exists}
+        </#if>   
+        </p>
+	</#list>
+</#if>
+			''';
+
+			WebContentNavigator.gotoManageTemplatesViaStructures(structureName = "STR_KV");
+
+			WebContentTemplates.addCP(
+				templateName = "STR_KV Template",
+				templateScript = ${templateScript});
+		}
+
+		task ("When Web Content is created using a structure with repeatable fields") {
+			JSONWebcontent.addWebContent(
+				content = "Basic WC",
+				groupId = ${groupId},
+				title = "WC_BASIC");
+
+			NavItem.gotoWebContent();
+
+			WebContentNavigator.gotoAddWithStructureCP(structureName = "STR_KV");
+
+			WebContent.addWithStructureCP(
+				templateName = "STR_KV Template",
+				webContentTitle = "WC_KV");
+
+			DataEngine.addRepeatableField(fieldLabel = "Fields Group");
+
+			DataEngine.addRepeatableField(fieldLabel = "Fields Group");
+
+			WebContent.editFieldValue(
+				fieldFieldLabel = "Key",
+				index = 1,
+				value = "1. No");
+
+			WebContent.editFieldValue(
+				fieldFieldLabel = "Key",
+				index = 2,
+				value = "2. No");
+
+			WebContent.editFieldValue(
+				fieldFieldLabel = "Key",
+				index = 3,
+				value = "3. Yes");
+
+			Click(
+				key_fieldLabel = "Value",
+				key_index = 3,
+				locator1 = "DataEngineRenderer#SELECTOR_INPUT_INDEXED");
+
+			SelectFrame(
+				key_title = "Web Content",
+				locator1 = "IFrame#MODAL_ANY");
+
+			LexiconEntry.gotoEntry(rowEntry = "WC_BASIC");
+
+			SelectFrame(value1 = "relative=top");
+
+			WebContent.publishWithPermissions();
+		}
+
+		task ("And when a page is created with an Asset Publisher to display the Web Content and then staged") {
+			JSONLayout.addPublicLayout(
+				groupId = ${groupId},
+				layoutName = "PAGE_KV");
+
+			JSONLayout.addWidgetToPublicLayout(
+				groupId = ${groupId},
+				layoutName = "PAGE_KV",
+				widgetName = "Asset Publisher");
+
+			Navigator.openSitePage(
+				pageName = "PAGE_KV",
+				siteName = "Test Site Name");
+
+			Portlet.gotoPortletOptions(
+				portletName = "Asset Publisher",
+				portletOption = "Configuration");
+
+			AssetPublisherPortlet.configureDisplayTemplatePG(displayTemplate = "Full Content");
+
+			Navigator.gotoSitePage(
+				pageName = "PAGE_KV",
+				siteName = "Test Site Name");
+
+			ProductMenu.gotoPortlet(
+				category = "Publishing",
+				portlet = "Staging");
+
+			Staging.activateStagingCP(siteName = "Test Site Name");
+		}
+
+		task ("Then the Web Content will be displayed in the order they were entered on the staged site") {
+			PagesAdmin.openPagesAdmin(siteURLKey = "test-site-name-staging");
+
+			PagesAdmin.gotoPageEllipsisMenuItem(
+				menuItem = "View",
+				pageName = "PAGE_KV");
+
+			AssertTextEquals(
+				locator1 = "PageEditor#CONTENT_PAGE_WEB_CONTENT_CONTENT",
+				value1 = "Key -> 1. No Value -> Key -> 2. No Value -> Key -> 3. Yes Value -> WC_BASIC");
+		}
+	}
+
+}

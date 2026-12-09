@@ -1,0 +1,205 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`RequestLog should render 1`] = `
+<div>
+  <div
+    class="settings-root"
+  >
+    <div
+      class="content section-main"
+    >
+      <div
+        class="settings-base-page-root request-log-page-root"
+      >
+        <div
+          class="maintenance-alert-root"
+        />
+        <ol
+          class="breadcrumb breadcrumbs-root"
+        >
+          <li
+            class="breadcrumb-item"
+          >
+            <a
+              class="breadcrumb-text-truncate breadcrumb-link"
+              href="/data-privacy"
+            >
+              Data Control & Privacy
+            </a>
+          </li>
+          <li
+            class="breadcrumb-item active"
+          >
+            <span
+              class="breadcrumb-text-truncate"
+            >
+              Request Log
+            </span>
+          </li>
+        </ol>
+        <div>
+          <div
+            class="card card-root request-list-root page-display"
+          >
+            <div
+              class="search-toolbar-root"
+            >
+              <nav
+                class="navbar navbar-root management-bar management-bar-light navbar-expand"
+              >
+                <div
+                  class="container-fluid"
+                >
+                  <ul
+                    class="nav-root front-nav mr-auto navbar-nav"
+                    role="tablist"
+                  >
+                    <li
+                      class="nav-item"
+                      role="presentation"
+                    >
+                      <div
+                        class="custom-control custom-checkbox"
+                      >
+                        <label>
+                          <input
+                            class="custom-control-input"
+                            data-testid="select-all-checkbox"
+                            disabled=""
+                            type="checkbox"
+                            value="false"
+                          />
+                          <span
+                            class="custom-control-label"
+                          />
+                        </label>
+                      </div>
+                    </li>
+                    <li
+                      class="nav-item"
+                      role="presentation"
+                    >
+                      <div
+                        class="dropdown dropdown-root mr-2"
+                      >
+                        <button
+                          aria-expanded="false"
+                          aria-haspopup="true"
+                          class="dropdown-toggle btn btn-outline-borderless btn-sm btn-outline-secondary"
+                          data-testid="filter-button"
+                          type="button"
+                        >
+                          <span
+                            class="caret-root"
+                          >
+                            <svg
+                              class="lexicon-icon lexicon-icon-filter"
+                              role="presentation"
+                            >
+                              <use
+                                href="#filter"
+                              />
+                            </svg>
+                          </span>
+                          <span
+                            class="mx-2"
+                          >
+                            Filter
+                          </span>
+                          <span
+                            class="caret-root"
+                          >
+                            <svg
+                              class="lexicon-icon lexicon-icon-caret-bottom"
+                              role="presentation"
+                            >
+                              <use
+                                href="#caret-bottom"
+                              />
+                            </svg>
+                          </span>
+                        </button>
+                      </div>
+                    </li>
+                  </ul>
+                  <div
+                    class="navbar-form navbar-form-autofit mx-2"
+                  >
+                    <div
+                      class="input-group search"
+                    >
+                      <div
+                        class="input-group-item"
+                      >
+                        <input
+                          class="input-root form-control input-group-inset input-group-inset-after"
+                          placeholder="Search"
+                          type="text"
+                          value=""
+                        />
+                        <div
+                          class="input-group-inset-item input-group-inset-item-after"
+                        >
+                          <button
+                            aria-label="Search"
+                            class="button-root btn btn-unstyled"
+                            type="button"
+                          >
+                            <svg
+                              class="lexicon-icon lexicon-icon-search icon-root"
+                              role="presentation"
+                            >
+                              <use
+                                href="#search"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <ul
+                    class="nav-root navbar-nav"
+                    role="tablist"
+                  >
+                    <li
+                      class="nav-item"
+                      role="presentation"
+                    >
+                      <button
+                        class="button-root nav-btn btn btn-primary"
+                        type="button"
+                      >
+                        Create Request
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </nav>
+            </div>
+            <div
+              class="error-display-root flex-grow-1 error-spacer no-results-root flex-grow-1"
+            >
+              <div
+                class="no-results-content"
+              >
+                <div
+                  class="h4 mb-3 no-results-title"
+                >
+                  An unexpected error occurred.
+                </div>
+                <button
+                  class="button-root btn btn-secondary"
+                  type="button"
+                >
+                  Reload
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

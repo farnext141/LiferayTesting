@@ -1,0 +1,16 @@
+{
+	"dependencies": {
+		"@liferay/map-common": "*",
+		"frontend-js-web": "*",
+		"leaflet": "1.7.1"
+	},
+	"main": "js/index.js",
+	"name": "@liferay/map-openstreetmap",
+	"private": true,
+	"scripts": {
+		"build": "node-scripts build",
+		"checkFormat": "node-scripts format --check",
+		"format": "node-scripts format"
+	},
+	"version": "6.0.53"
+}

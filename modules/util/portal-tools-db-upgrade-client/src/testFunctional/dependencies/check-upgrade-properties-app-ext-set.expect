@@ -1,0 +1,10 @@
+#!/usr/bin/expect
+
+spawn [db.upgrade.client.home]/db_upgrade_client[file.suffix.bat]
+
+set timeout 1200
+
+expect {
+	"Checking to see if all upgrades have completed... done" {send_user "PASS"}
+	timeout {send_user "FAILED";exit 2}
+}

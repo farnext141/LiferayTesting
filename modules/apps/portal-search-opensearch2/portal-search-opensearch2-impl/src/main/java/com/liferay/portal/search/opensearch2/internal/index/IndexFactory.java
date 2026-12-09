@@ -1,0 +1,132 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2023 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.portal.search.opensearch2.internal.index;
+
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationObserver;
+import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationWrapper;
+import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManager;
+
+import java.io.Closeable;
+import java.io.IOException;
+
+import org.opensearch.client.opensearch.OpenSearchClient;
+import org.opensearch.client.opensearch.indices.OpenSearchIndicesClient;
+
+/**
+ * @author Michael C. Han
+ * @author Petteri Karttunen
+ */
+public class IndexFactory
+	implements Closeable, OpenSearchConfigurationObserver {
+
+	public IndexFactory(
+		CompanyIndexHelper companyIndexHelper,
+		OpenSearchConfigurationWrapper openSearchConfigurationWrapper,
+		OpenSearchConnectionManager openSearchConnectionManager) {
+
+		_companyIndexHelper = companyIndexHelper;
+		_openSearchConfigurationWrapper = openSearchConfigurationWrapper;
+		_openSearchConnectionManager = openSearchConnectionManager;
+
+		_openSearchConfigurationWrapper.register(this);
+	}
+
+	@Override
+	public void close() {
+		_openSearchConfigurationWrapper.unregister(this);
+	}
+
+	@Override
+	public int compareTo(
+		OpenSearchConfigurationObserver openSearchConfigurationObserver) {
+
+		return _openSearchConfigurationWrapper.compare(
+			this, openSearchConfigurationObserver);
+	}
+
+	public boolean deleteIndex(
+			long companyId, OpenSearchIndicesClient openSearchIndicesClient)
+		throws IOException {
+
+		String indexName = _companyIndexHelper.fetchIndexName(
+			companyId, openSearchIndicesClient);
+
+		if (indexName == null) {
+			return false;
+		}
+
+		_companyIndexHelper.deleteIndex(
+			companyId, indexName, openSearchIndicesClient, true);
+
+		return true;
+	}
+
+	@Override
+	public int getPriority() {
+		return 3;
+	}
+
+	public boolean initializeIndex(
+		long companyId, OpenSearchIndicesClient openSearchIndicesClient) {
+
+		String indexName = _companyIndexHelper.getIndexName(companyId);
+
+		if (_companyIndexHelper.hasIndex(indexName, openSearchIndicesClient)) {
+			if ((companyId != CompanyConstants.SYSTEM) &&
+				FeatureFlagManagerUtil.isEnabled(companyId, "LPD-7822")) {
+
+				_companyIndexHelper.updateIndex(
+					companyId, indexName, openSearchIndicesClient);
+			}
+
+			return false;
+		}
+
+		_companyIndexHelper.createIndex(
+			companyId, indexName, openSearchIndicesClient);
+
+		return true;
+	}
+
+	@Override
+	public void onOpenSearchConfigurationUpdate() {
+		_initializeCompanyIndexes();
+	}
+
+	private synchronized void _initializeCompanyIndexes() {
+		for (long companyId : _companyIndexHelper.getCompanyIds()) {
+			_initializeIndex(companyId);
+		}
+	}
+
+	private void _initializeIndex(long companyId) {
+		try {
+			OpenSearchClient openSearchClient =
+				_openSearchConnectionManager.getOpenSearchClient();
+
+			initializeIndex(companyId, openSearchClient.indices());
+		}
+		catch (Exception exception) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"Unable to initialize index for company " + companyId,
+					exception);
+			}
+		}
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(IndexFactory.class);
+
+	private final CompanyIndexHelper _companyIndexHelper;
+	private final OpenSearchConfigurationWrapper
+		_openSearchConfigurationWrapper;
+	private final OpenSearchConnectionManager _openSearchConnectionManager;
+
+}

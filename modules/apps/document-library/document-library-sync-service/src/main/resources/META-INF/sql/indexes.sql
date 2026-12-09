@@ -1,0 +1,1 @@
+create unique index IX_57D82B06 on DLSyncEvent (typePK);

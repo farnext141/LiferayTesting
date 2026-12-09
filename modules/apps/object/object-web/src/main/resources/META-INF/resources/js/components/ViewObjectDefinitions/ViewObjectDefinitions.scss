@@ -1,0 +1,70 @@
+@import 'atlas-custom-properties/_variables';
+
+.lfr__object-web-view-object-definitions {
+	// stylelint-disable-next-line property-no-unknown
+	container-type: inline-size;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+
+	&-card {
+		flex: 1 1 30rem;
+		min-width: 0;
+	}
+
+	&-card-header {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		justify-content: space-between;
+		width: 100%;
+	}
+
+	&-object-folder-list {
+		&-container {
+			margin: 1.5rem;
+			width: 256px;
+
+			// stylelint-disable-next-line at-rule-no-unknown
+			@container (max-width: 52rem) {
+				width: calc(100% - 3rem);
+			}
+		}
+
+		&-header {
+			align-items: center;
+			display: flex;
+			justify-content: space-between;
+			margin-bottom: 1rem;
+		}
+
+		&-title {
+			font-size: 1rem;
+			font-weight: 600;
+		}
+	}
+
+	&-title {
+		font-size: 1.2rem;
+		font-weight: 700;
+	}
+
+	&-title-kebab {
+		align-items: center;
+		margin-bottom: 16px;
+	}
+
+	&-view-in-model-builder-button {
+		align-items: center;
+		display: flex;
+		max-height: 40px;
+	}
+}
+
+.dropdown-menu {
+	width: auto;
+}
+
+.treeview-light .treeview-link.active {
+	background-color: $primary-l3;
+}

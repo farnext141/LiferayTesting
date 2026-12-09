@@ -1,0 +1,37 @@
+import com.liferay.gradle.plugins.baseline.BaselinePlugin
+import com.liferay.gradle.plugins.baseline.BaselineTask
+
+import org.gradle.util.GUtil
+
+buildscript {
+	apply from: file("../modules/build-buildscript.gradle"), to: buildscript
+}
+
+apply plugin: BaselinePlugin
+
+apply from: "../modules/build-portal-common.gradle"
+
+Properties bndProperties = GUtil.loadProperties(file("bnd.bnd"))
+
+archivesBaseName = "com.liferay." + name.replace('-' as char, '.' as char)
+group = "com.liferay.portal"
+version = bndProperties.getProperty("Bundle-Version")
+
+jar {
+	archiveFileName = "${project.name}.jar"
+	destinationDirectory = projectDir
+	enabled = false
+}
+
+tasks.withType(BaselineTask) {
+	ignoreFailures = true
+
+	File baselineReportsDir = file("../baseline-reports")
+
+	if (name == "baseline") {
+		logFileName = new File(baselineReportsDir, "${project.name}.log")
+	}
+	else {
+		logFileName = new File(baselineReportsDir, project.name + "-" + name.substring(8) + ".log")
+	}
+}

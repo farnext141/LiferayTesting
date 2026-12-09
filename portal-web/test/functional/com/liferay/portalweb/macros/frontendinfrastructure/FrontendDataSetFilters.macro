@@ -1,0 +1,16 @@
+definition {
+
+	@summary = "Default summary"
+	macro searchFilter(searchTerm = null) {
+		VerifyElementPresent(locator1 = "ObjectPortlet#COLUMN_SEARCH_FIELD");
+
+		VerifyElementPresent(locator1 = "FrontendDataSet#FILTER_SEARCH_BUTTON");
+
+		Type(
+			locator1 = "ObjectPortlet#COLUMN_SEARCH_FIELD",
+			value1 = ${searchTerm});
+
+		ClickNoError(locator1 = "FrontendDataSet#FILTER_SEARCH_BUTTON");
+	}
+
+}

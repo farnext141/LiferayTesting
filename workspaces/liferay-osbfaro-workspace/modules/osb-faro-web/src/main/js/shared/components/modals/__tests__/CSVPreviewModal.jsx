@@ -1,0 +1,84 @@
+import * as API from 'shared/api';
+import CSVPreviewModal from '../CSVPreviewModal';
+import mockStore from 'test/mock-store';
+import React from 'react';
+import {cleanup, render, waitFor} from '@testing-library/react';
+import {InMemoryCache} from '@apollo/client';
+import {MockedProvider} from '@apollo/client/testing';
+import {Provider} from 'react-redux';
+import {useModal} from '@clayui/modal';
+import {waitForModal} from 'test/render-modal';
+
+const mockGroupId = '23';
+
+const TestModal = props => {
+	const {observer} = useModal({defaultOpen: true});
+
+	return <CSVPreviewModal observer={observer} {...props} />;
+};
+
+const Wrapper = ({children}) => (
+	<Provider store={mockStore()}>
+		{children}
+	</Provider>
+);
+
+describe('CSVPreviewModal', () => {
+	beforeEach(() => {
+		API.dataSource.fetchFieldValues.mockReturnValue(Promise.resolve([]));
+	});
+
+	afterEach(cleanup);
+
+	it('should render', async () => {
+		render(
+			<Wrapper>
+				<MockedProvider
+					cache={
+						new InMemoryCache({
+							addTypename: false
+						})
+					}
+					mocks={[]}
+				>
+					<TestModal
+						fileName='test'
+						groupId={mockGroupId}
+						id='test'
+						name='test'
+					/>
+				</MockedProvider>
+			</Wrapper>
+		);
+
+		await waitForModal();
+
+		expect(document.body).toMatchSnapshot();
+	});
+
+	it('should render with a title on the heading', async () => {
+		const {findByText, getByText} = render(
+			<Wrapper>
+				<MockedProvider
+					cache={
+						new InMemoryCache({
+							addTypename: false
+						})
+					}
+					mocks={[]}
+				>
+					<TestModal
+						fileName='test'
+						groupId={mockGroupId}
+						id='test'
+						name='CSV Test Title'
+					/>
+				</MockedProvider>
+			</Wrapper>
+		);
+
+		expect(
+			await findByText(/Data Preview "CSV Test Title"/i)
+		).toBeInTheDocument();
+	});
+});

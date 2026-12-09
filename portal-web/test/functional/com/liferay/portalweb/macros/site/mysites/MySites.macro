@@ -1,0 +1,14 @@
+definition {
+
+	@summary = "Default summary"
+	macro viewMembershipRequested(siteName = null, userRole = null) {
+		LexiconList.clickEllipsis(
+			listEntry = ${siteName},
+			userRole = ${userRole});
+
+		MenuItem.viewPresent(menuItem = "Membership Requested");
+
+		MenuItem.viewVisible(menuItem = "Membership Requested");
+	}
+
+}

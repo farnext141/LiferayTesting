@@ -1,0 +1,44 @@
+{
+	"configuration": {
+		"className": "com.liferay.headless.admin.user.dto.v1_0.UserGroup",
+		"parameters": {
+			"containsHeaders": "true",
+			"createStrategy": "UPSERT",
+			"onErrorFail": "false",
+			"taskItemDelegateName": "DEFAULT",
+			"updateStrategy": "PARTIAL_UPDATE"
+		}
+	},
+	"items": [
+		{
+			"externalReferenceCode": "C_EMPLOYEES",
+			"name": "Employees"
+		},
+		{
+			"externalReferenceCode": "C_EVERYONE",
+			"name": "Everyone"
+		},
+		{
+			"externalReferenceCode": "C_PARTNERS",
+			"name": "Partners",
+			"roleBriefs": [
+				{
+					"externalReferenceCode": "C_PARTNER",
+					"name": "Partner",
+					"roleType": 1
+				}
+			]
+		},
+		{
+			"externalReferenceCode": "C_SUPPORT_CUSTOMERS",
+			"name": "Support Customers",
+			"roleBriefs": [
+				{
+					"externalReferenceCode": "C_CUSTOMER",
+					"name": "Customer",
+					"roleType": 1
+				}
+			]
+		}
+	]
+}

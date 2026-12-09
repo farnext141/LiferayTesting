@@ -1,0 +1,5 @@
+dependencies {
+	testIntegrationImplementation group: "com.liferay.portal", name: "com.liferay.portal.test", version: "default"
+	testIntegrationImplementation project(":apps:saved-content:saved-content-api")
+	testIntegrationImplementation project(":test:arquillian-extension-junit-bridge")
+}

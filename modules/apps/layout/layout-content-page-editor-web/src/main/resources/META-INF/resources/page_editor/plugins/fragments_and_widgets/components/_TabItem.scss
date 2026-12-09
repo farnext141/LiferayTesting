@@ -1,0 +1,181 @@
+html#{$cadmin-selector} .cadmin .page-editor__fragments-widgets__tab {
+	&-card-item {
+		cursor: grab;
+
+		&:focus-visible,
+		&--active {
+			.page-editor__fragments-widgets__tab__add-button {
+				opacity: 1;
+			}
+		}
+
+		&:hover:not(.disabled),
+		&:focus-visible,
+		&--active {
+			box-shadow: unquote(
+				'0 4px 8px hsl(from #{$cadmin-gray-900} h s l / 0.1)'
+			);
+			outline: none;
+			transform: translateY(-4px);
+
+			.card {
+				border-radius: 4px;
+				box-shadow: none;
+
+				&::after {
+					border-radius: 4px;
+					box-shadow: inset 0 0 0 2px $cadmin-primary-l1;
+					content: '';
+					height: 100%;
+					left: 0;
+					pointer-events: none;
+					position: absolute;
+					top: 0;
+					width: 100%;
+				}
+
+				.page-editor__fragments-widgets__tab__highlight-button {
+					opacity: 1;
+				}
+			}
+		}
+
+		.aspect-ratio {
+			background-color: $cadmin-light;
+			padding-bottom: 70%;
+
+			.card-type-asset-icon {
+				width: 32px;
+			}
+
+			.lexicon-icon {
+				color: $cadmin-secondary;
+			}
+		}
+
+		.card-body {
+			.card-title {
+				font-size: 12px;
+				width: 100%;
+
+				.text-truncate,
+				.text-truncate-inline {
+					width: 100%;
+				}
+			}
+		}
+
+		&.disabled {
+			cursor: default;
+
+			.card-type-asset {
+				&:hover {
+					transform: none;
+
+					.card {
+						border-color: $cadmin-card-border-color;
+						box-shadow: none;
+						outline-color: transparent;
+					}
+				}
+			}
+
+			.image-card .aspect-ratio {
+				opacity: 0.5;
+			}
+
+			.card {
+				.lexicon-icon {
+					color: $cadmin-secondary-l1;
+				}
+
+				.card-title {
+					color: $cadmin-secondary-l1;
+				}
+			}
+		}
+	}
+
+	&-list-item {
+		color: $cadmin-secondary-d2;
+		cursor: grab;
+		transition: transform ease 0.3s;
+		width: 100%;
+
+		> div {
+			padding: 8px 12px;
+		}
+
+		&:focus-visible,
+		&--active {
+			background-color: $primary-l3;
+
+			.page-editor__fragments-widgets__tab__add-button {
+				opacity: 1;
+			}
+		}
+
+		&:hover:not(.disabled),
+		&:focus-visible,
+		&--active {
+			box-shadow: unquote(
+				'0 0 0 2px #{$cadmin-primary-l1}, 0 4px 8px hsl(from #{$cadmin-gray-900} h s l / 0.1)'
+			);
+			outline: 0;
+			transform: translateX(-4px);
+
+			.page-editor__fragments-widgets__tab__highlight-button {
+				opacity: 1;
+			}
+		}
+
+		&.disabled {
+			color: $cadmin-secondary-l1;
+			cursor: default;
+
+			&:hover {
+				background-color: transparent;
+			}
+		}
+
+		&-body {
+			font-size: 14px;
+			width: calc(100% - 24px);
+
+			.lexicon-icon {
+				transform: translateY(1px);
+			}
+
+			.title {
+				font-size: 12px;
+				font-weight: 600;
+			}
+		}
+	}
+
+	&__add-button {
+		pointer-events: none;
+	}
+
+	&__add-button,
+	&__highlight-button {
+		height: 16px;
+		opacity: 0;
+		overflow: visible;
+		width: 16px;
+
+		&:focus,
+		&:hover {
+			background: none;
+		}
+
+		&.highlighted,
+		&:focus {
+			opacity: 1;
+		}
+
+		svg {
+			margin: 0;
+		}
+	}
+}

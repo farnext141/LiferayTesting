@@ -1,0 +1,52 @@
+import ActivatingDisplay from 'shared/components/workspaces/ActivatingDisplay';
+import React from 'react';
+import SuccessDisplay from 'shared/components/workspaces/SuccessDisplay';
+import WorkspacesErrorDisplay from 'shared/components/workspaces/ErrorDisplay';
+import {ProjectStates} from 'shared/util/constants';
+import {usePageConfig} from 'shared/context/pageConfig';
+
+interface IProjectStateDisplayProps {
+	children?: React.ReactNode;
+	className?: string;
+	project: {
+		groupId: string;
+		state: string;
+		url: string;
+	};
+}
+
+const ProjectStateDisplay: React.FC<IProjectStateDisplayProps> = ({
+	children,
+	className,
+	project,
+}) => {
+	const {groupId, state, url} = project;
+
+	const {ldpEnabled} = usePageConfig();
+
+	if (state === ProjectStates.Ready || state === ProjectStates.Scheduled) {
+		return <>{children}</>;
+	}
+
+	if (
+		state === ProjectStates.Deactivated ||
+		state === ProjectStates.Maintenance ||
+		state === ProjectStates.Unavailable
+	) {
+		return (
+			<WorkspacesErrorDisplay
+				className={className}
+				errorType={state}
+				ldpEnabled={ldpEnabled}
+			/>
+		);
+	}
+
+	if (state === ProjectStates.Activating) {
+		return <ActivatingDisplay groupId={groupId} />;
+	}
+
+	return <SuccessDisplay url={url} />;
+};
+
+export default ProjectStateDisplay;

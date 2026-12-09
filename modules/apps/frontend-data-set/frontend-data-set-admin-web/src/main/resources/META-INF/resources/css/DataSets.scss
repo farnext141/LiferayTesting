@@ -1,0 +1,112 @@
+@import '_atlas-custom-properties-variables';
+@import 'cadmin-variables';
+
+html#{$cadmin-selector} .cadmin.fds-admin {
+	.orderable-table-sheet {
+		margin-top: 1rem;
+
+		.orderable-table.table-autofit {
+			td,
+			th {
+				width: inherit;
+
+				&.actions-cell {
+					padding-right: 18px;
+					width: 0;
+				}
+
+				&.drag-handle-cell {
+					width: 0;
+				}
+
+				&.cell-active {
+					min-width: 150px;
+				}
+			}
+		}
+
+		.sheet-header {
+			border-bottom: 1px solid $gray-200;
+			margin-bottom: 0;
+		}
+
+		.management-bar {
+			margin-bottom: 12px;
+			min-height: initial;
+
+			> .container-fluid {
+				padding: 0;
+
+				> .navbar-nav {
+					gap: 16px;
+				}
+			}
+
+			.nav-btn {
+				margin: 0;
+			}
+		}
+
+		&.fds-admin-filter-list {
+			margin-top: 0;
+		}
+	}
+
+	.tab-pane .orderable-table-sheet,
+	.visualization-mode-detail .orderable-table-sheet {
+		border-width: 0;
+		margin-top: 0;
+		padding: 0;
+	}
+
+	.dropdown-menu.fds-entries-dropdown-menu {
+		max-height: 500px;
+		max-width: 550px;
+		width: 100%;
+	}
+
+	.select-system-data-set-modal-body {
+		.container-fluid {
+			padding: 0;
+		}
+
+		.list-sheet {
+			border-width: 0;
+			padding: 0;
+		}
+
+		.list-group-item.selectable {
+			border-radius: 4px;
+			margin-bottom: 12px;
+
+			&.disabled {
+				background-color: $gray-100;
+
+				.list-group-text,
+				.list-group-title,
+				.sticker {
+					background-color: $gray-100;
+					color: $gray-600;
+				}
+			}
+
+			&.selected {
+				background-color: $primary-l3;
+				border-color: $primary-l1;
+				box-shadow: $box-shadow-sm;
+			}
+
+			.created-label {
+				margin: 0.5rem 0;
+			}
+
+			.selection-control {
+				display: none;
+			}
+		}
+	}
+}
+
+html#{$cadmin-selector} .data-set-content-wrapper th.cell-active {
+	min-width: 150px;
+}

@@ -1,0 +1,40 @@
+definition {
+
+	@summary = "Default summary"
+	macro deleteRemoteApp(tableEntry = null) {
+		Click(locator1 = "ClientExtension#REMOTE_TABLE_ELLIPSIS");
+
+		ClickNoError(locator1 = "ClientExtension#REMOTE_TABLE_DELETE");
+
+		if (isSet(tableEntry)) {
+			AssertConfirm(value1 = "Are you sure you want to delete ${tableEntry}? Client extension will be removed immediately. Sites using this client extension will be affected. This action cannot be undone.");
+		}
+		else {
+			AssertConfirm.assertPartialConfirmation(value1 = "Client extension will be removed immediately. Sites using this client extension will be affected. This action cannot be undone.");
+		}
+	}
+
+	@summary = "Default summary"
+	macro goToRemoteAppsPortlet() {
+		if (IsElementNotPresent(locator1 = "ClientExtension#REMOTE_APPS_HEADER")) {
+			ApplicationsMenu.gotoPortlet(
+				category = "Developer and Integration",
+				panel = "Applications",
+				portlet = "Client Extensions");
+		}
+	}
+
+	@summary = "Default summary"
+	macro viewTableEntries(entryType = null, entryName = null) {
+		AssertTextEquals(
+			key_tableEntryName = ${entryName},
+			locator1 = "ClientExtension#TABLE_ENTRY_NAME_REMOTE_TABLE",
+			value1 = ${entryName});
+
+		AssertTextEquals(
+			key_tableEntryType = ${entryType},
+			locator1 = "ClientExtension#TABLE_ENTRY_TYPE_REMOTE_TABLE",
+			value1 = ${entryType});
+	}
+
+}

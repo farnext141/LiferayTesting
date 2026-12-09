@@ -1,0 +1,188 @@
+<?xml version="1.0"?>
+
+<project basedir="." default="test" name="build-test-translation" xmlns:antelope="antlib:ise.antelope.tasks" xmlns:if="ant:if" xmlns:unless="ant:unless">
+	<import file="build-test.xml" />
+
+	<macrodef name="fill-empty-translation-target">
+		<attribute name="file" />
+		<attribute name="sourcecdata" />
+		<attribute name="target" />
+		<sequential>
+			<replaceregexp
+				file="@{file}"
+			>
+				<regexp pattern="(\Q@{sourcecdata}\E&lt;/source&gt;\s*&lt;target[^&gt;]*&gt;)&lt;/target&gt;" />
+				<substitution expression="\1@{target}" />
+			</replaceregexp>
+		</sequential>
+	</macrodef>
+
+	<macrodef name="strip-target-tag">
+		<attribute name="property" />
+		<attribute name="value" />
+		<sequential>
+			<antelope:stringutil property="@{property}" string="@{value}">
+				<antelope:replace regex="&lt;/target&gt;" replacement="" />
+			</antelope:stringutil>
+		</sequential>
+	</macrodef>
+
+	<target name="unzip-translation-file">
+		<antelope:stringutil property="fileName" string="${fileName}">
+			<antelope:replace regex="\*" replacement=" " />
+		</antelope:stringutil>
+
+		<unzip
+			dest="${selenium.output.dir.name}"
+			src="${selenium.output.dir.name}/${fileName}"
+		/>
+	</target>
+
+	<target name="update-translation-file">
+		<var name="translation.file.type" value="xlf" />
+
+		<antelope:stringutil property="translation.file.name" string="${translation.file.name}">
+			<antelope:replace regex="\*" replacement=" " />
+		</antelope:stringutil>
+
+		<antelope:stringutil property="translation.zip.file.name" string="${translation.zip.file.name}">
+			<antelope:replace regex="\*" replacement=" " />
+		</antelope:stringutil>
+
+		<if>
+			<equals arg1="${translation.zip.file.name}" arg2="WCGeneralName" />
+			<then>
+				<var name="translation.zip.file.name" value="Web Content Article Translations-en_US" />
+			</then>
+		</if>
+
+		<if>
+			<equals arg1="${operation}" arg2="unzip" />
+			<then>
+				<unzip
+					dest="${selenium.output.dir.name}/${translation.zip.file.name}"
+					src="${selenium.output.dir.name}/${translation.zip.file.name}.zip"
+				/>
+			</then>
+		</if>
+
+		<if>
+			<equals arg1="${translation.file.rename}" arg2="true" />
+			<then>
+				<move
+					file="${selenium.output.dir.name}/${translation.zip.file.name}/${translation.file.name}.${translation.file.type}"
+					tofile="${selenium.output.dir.name}/${translation.zip.file.name}/${translation.file.name}.xliff"
+				/>
+
+				<var name="translation.file.type" value="xliff" />
+			</then>
+		</if>
+
+		<if>
+			<equals arg1="${contentpage.translation.file}" arg2="true" />
+			<then>
+				<pathconvert property="translation.file.path">
+					<path>
+						<fileset
+							dir="${selenium.output.dir.name}/${translation.zip.file.name}"
+							includes="*${translation.file.name}.${translation.file.type}"
+						/>
+					</path>
+				</pathconvert>
+				<replace
+					file="${translation.file.path}"
+					token="${contentpage.translation.title.target.original}"
+					value="${contentpage.translation.title.target}"
+				/>
+				<replace
+					file="${translation.file.path}"
+					token="${contentpage.translation.fragment.target.original}"
+					value="${contentpage.translation.fragment.target}"
+				/>
+			</then>
+			<else>
+				<replace
+					file="${selenium.output.dir.name}/${translation.zip.file.name}/${translation.file.name}.${translation.file.type}"
+					token="${translation.content.target.original}"
+					value="${translation.content.target}"
+				/>
+				<replace
+					file="${selenium.output.dir.name}/${translation.zip.file.name}/${translation.file.name}.${translation.file.type}"
+					token="${translation.description.target.original}"
+					value="${translation.description.target}"
+				/>
+				<replace
+					file="${selenium.output.dir.name}/${translation.zip.file.name}/${translation.file.name}.${translation.file.type}"
+					token="${translation.title.target.original}"
+					value="${translation.title.target}"
+				/>
+
+				<!--
+				The replaces above only match an export whose target already
+				repeats the source text. An export that leaves the target empty
+				needs the translation written into it, anchored on the source
+				text so that each unit keeps its own value. XLIFF 1.2 writes the
+				target with an xml:lang attribute, so the opening tag is matched
+				loosely.
+				-->
+
+				<strip-target-tag property="translation.content.source.cdata" value="${translation.content.target.original}" />
+				<strip-target-tag property="translation.description.source.cdata" value="${translation.description.target.original}" />
+				<strip-target-tag property="translation.title.source.cdata" value="${translation.title.target.original}" />
+
+				<fill-empty-translation-target
+					file="${selenium.output.dir.name}/${translation.zip.file.name}/${translation.file.name}.${translation.file.type}"
+					sourcecdata="${translation.content.source.cdata}"
+					target="${translation.content.target}"
+				/>
+				<fill-empty-translation-target
+					file="${selenium.output.dir.name}/${translation.zip.file.name}/${translation.file.name}.${translation.file.type}"
+					sourcecdata="${translation.description.source.cdata}"
+					target="${translation.description.target}"
+				/>
+				<fill-empty-translation-target
+					file="${selenium.output.dir.name}/${translation.zip.file.name}/${translation.file.name}.${translation.file.type}"
+					sourcecdata="${translation.title.source.cdata}"
+					target="${translation.title.target}"
+				/>
+			</else>
+		</if>
+
+		<if>
+			<equals arg1="${translation.file.encoding}" arg2="utf8" />
+			<then>
+				<pathconvert property="translation.file.path">
+					<path>
+						<fileset
+							dir="${selenium.output.dir.name}/${translation.zip.file.name}"
+							includes="*${translation.file.name}.${translation.file.type}"
+						/>
+					</path>
+				</pathconvert>
+
+				<propertyregex
+					input="${translation.file.path}"
+					property="translation.utf8.file.path"
+					regexp=".xlf"
+					replace="_utf8.xlf"
+				/>
+
+				<copy
+					file="${translation.file.path}"
+					outputencoding="UTF-8"
+					tofile="${translation.utf8.file.path}"
+				/>
+			</then>
+		</if>
+
+		<if>
+			<equals arg1="${operation}" arg2="zip" />
+			<then>
+				<zip
+					basedir="${selenium.output.dir.name}/${translation.zip.file.name}"
+					destfile="${selenium.output.dir.name}/${translation.zip.file.name}_translated.zip"
+				/>
+			</then>
+		</if>
+	</target>
+</project>

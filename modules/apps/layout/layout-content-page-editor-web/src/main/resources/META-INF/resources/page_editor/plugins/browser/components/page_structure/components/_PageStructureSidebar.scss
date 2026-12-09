@@ -1,0 +1,21 @@
+html#{$cadmin-selector} {
+	.cadmin {
+		.page-editor__page-structure {
+			border-top: 1px solid $cadmin-c-divider-color;
+			display: flex;
+			flex-direction: column;
+			height: 100%;
+
+			&__content {
+				display: flex;
+				flex-direction: column;
+				flex-grow: 1;
+				overflow: hidden;
+			}
+
+			.management-bar {
+				min-height: 48px;
+			}
+		}
+	}
+}

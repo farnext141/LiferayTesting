@@ -1,0 +1,11 @@
+buildService {
+	apiDir = "../external-reference-api/src/main/java"
+	testDir = "../external-reference-task-test/src/testIntegration/java"
+}
+
+dependencies {
+	compileOnly group: "com.liferay.portal", name: "com.liferay.portal.kernel", version: "default"
+	compileOnly group: "org.osgi", name: "org.osgi.service.component.annotations", version: "1.4.0"
+	compileOnly project(":apps:external-reference:external-reference-api")
+	compileOnly project(":apps:portal:portal-aop-api")
+}

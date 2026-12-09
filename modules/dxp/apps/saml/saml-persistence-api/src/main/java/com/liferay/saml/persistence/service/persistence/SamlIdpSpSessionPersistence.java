@@ -1,0 +1,295 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.saml.persistence.service.persistence;
+
+import com.liferay.portal.kernel.service.persistence.BasePersistence;
+import com.liferay.saml.persistence.exception.NoSuchIdpSpSessionException;
+import com.liferay.saml.persistence.model.SamlIdpSpSession;
+
+import java.util.Date;
+
+import org.osgi.annotation.versioning.ProviderType;
+
+/**
+ * The persistence interface for the saml idp sp session service.
+ *
+ * <p>
+ * Caching information and settings can be found in <code>portal.properties</code>
+ * </p>
+ *
+ * @author Mika Koivisto
+ * @see SamlIdpSpSessionUtil
+ * @generated
+ */
+@ProviderType
+public interface SamlIdpSpSessionPersistence
+	extends BasePersistence<SamlIdpSpSession> {
+
+	/*
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never modify or reference this interface directly. Always use {@link SamlIdpSpSessionUtil} to access the saml idp sp session persistence. Modify <code>service.xml</code> and rerun ServiceBuilder to regenerate this interface.
+	 */
+
+	/**
+	 * Returns all the saml idp sp sessions where createDate &lt; &#63;.
+	 *
+	 * @param createDate the create date
+	 * @return the matching saml idp sp sessions
+	 */
+	public java.util.List<SamlIdpSpSession> findByLtCreateDate(Date createDate);
+
+	/**
+	 * Returns a range of all the saml idp sp sessions where createDate &lt; &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.saml.persistence.model.impl.SamlIdpSpSessionModelImpl</code>.
+	 * </p>
+	 *
+	 * @param createDate the create date
+	 * @param start the lower bound of the range of saml idp sp sessions
+	 * @param end the upper bound of the range of saml idp sp sessions (not inclusive)
+	 * @return the range of matching saml idp sp sessions
+	 */
+	public java.util.List<SamlIdpSpSession> findByLtCreateDate(
+		Date createDate, int start, int end);
+
+	/**
+	 * Returns an ordered range of all the saml idp sp sessions where createDate &lt; &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.saml.persistence.model.impl.SamlIdpSpSessionModelImpl</code>.
+	 * </p>
+	 *
+	 * @param createDate the create date
+	 * @param start the lower bound of the range of saml idp sp sessions
+	 * @param end the upper bound of the range of saml idp sp sessions (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching saml idp sp sessions
+	 */
+	public java.util.List<SamlIdpSpSession> findByLtCreateDate(
+		Date createDate, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<SamlIdpSpSession>
+			orderByComparator);
+
+	/**
+	 * Returns an ordered range of all the saml idp sp sessions where createDate &lt; &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.saml.persistence.model.impl.SamlIdpSpSessionModelImpl</code>.
+	 * </p>
+	 *
+	 * @param createDate the create date
+	 * @param start the lower bound of the range of saml idp sp sessions
+	 * @param end the upper bound of the range of saml idp sp sessions (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching saml idp sp sessions
+	 */
+	public java.util.List<SamlIdpSpSession> findByLtCreateDate(
+		Date createDate, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<SamlIdpSpSession>
+			orderByComparator,
+		boolean useFinderCache);
+
+	/**
+	 * Returns the first saml idp sp session in the ordered set where createDate &lt; &#63;.
+	 *
+	 * @param createDate the create date
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching saml idp sp session
+	 * @throws NoSuchIdpSpSessionException if a matching saml idp sp session could not be found
+	 */
+	public SamlIdpSpSession findByLtCreateDate_First(
+			Date createDate,
+			com.liferay.portal.kernel.util.OrderByComparator<SamlIdpSpSession>
+				orderByComparator)
+		throws NoSuchIdpSpSessionException;
+
+	/**
+	 * Returns the first saml idp sp session in the ordered set where createDate &lt; &#63;.
+	 *
+	 * @param createDate the create date
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching saml idp sp session, or <code>null</code> if a matching saml idp sp session could not be found
+	 */
+	public SamlIdpSpSession fetchByLtCreateDate_First(
+		Date createDate,
+		com.liferay.portal.kernel.util.OrderByComparator<SamlIdpSpSession>
+			orderByComparator);
+
+	/**
+	 * Removes all the saml idp sp sessions where createDate &lt; &#63; from the database.
+	 *
+	 * @param createDate the create date
+	 */
+	public void removeByLtCreateDate(Date createDate);
+
+	/**
+	 * Returns the number of saml idp sp sessions where createDate &lt; &#63;.
+	 *
+	 * @param createDate the create date
+	 * @return the number of matching saml idp sp sessions
+	 */
+	public int countByLtCreateDate(Date createDate);
+
+	/**
+	 * Returns an ordered range of all the saml idp sp sessions where samlIdpSsoSessionId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.saml.persistence.model.impl.SamlIdpSpSessionModelImpl</code>.
+	 * </p>
+	 *
+	 * @param samlIdpSsoSessionId the saml idp sso session ID
+	 * @param start the lower bound of the range of saml idp sp sessions
+	 * @param end the upper bound of the range of saml idp sp sessions (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching saml idp sp sessions
+	 */
+	public java.util.List<SamlIdpSpSession> findBySamlIdpSsoSessionId(
+		long samlIdpSsoSessionId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<SamlIdpSpSession>
+			orderByComparator,
+		boolean useFinderCache);
+
+	/**
+	 * Returns the first saml idp sp session in the ordered set where samlIdpSsoSessionId = &#63;.
+	 *
+	 * @param samlIdpSsoSessionId the saml idp sso session ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching saml idp sp session
+	 * @throws NoSuchIdpSpSessionException if a matching saml idp sp session could not be found
+	 */
+	public SamlIdpSpSession findBySamlIdpSsoSessionId_First(
+			long samlIdpSsoSessionId,
+			com.liferay.portal.kernel.util.OrderByComparator<SamlIdpSpSession>
+				orderByComparator)
+		throws NoSuchIdpSpSessionException;
+
+	/**
+	 * Returns the first saml idp sp session in the ordered set where samlIdpSsoSessionId = &#63;.
+	 *
+	 * @param samlIdpSsoSessionId the saml idp sso session ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching saml idp sp session, or <code>null</code> if a matching saml idp sp session could not be found
+	 */
+	public SamlIdpSpSession fetchBySamlIdpSsoSessionId_First(
+		long samlIdpSsoSessionId,
+		com.liferay.portal.kernel.util.OrderByComparator<SamlIdpSpSession>
+			orderByComparator);
+
+	/**
+	 * Removes all the saml idp sp sessions where samlIdpSsoSessionId = &#63; from the database.
+	 *
+	 * @param samlIdpSsoSessionId the saml idp sso session ID
+	 */
+	public void removeBySamlIdpSsoSessionId(long samlIdpSsoSessionId);
+
+	/**
+	 * Returns the number of saml idp sp sessions where samlIdpSsoSessionId = &#63;.
+	 *
+	 * @param samlIdpSsoSessionId the saml idp sso session ID
+	 * @return the number of matching saml idp sp sessions
+	 */
+	public int countBySamlIdpSsoSessionId(long samlIdpSsoSessionId);
+
+	/**
+	 * Creates a new saml idp sp session with the primary key. Does not add the saml idp sp session to the database.
+	 *
+	 * @param samlIdpSpSessionId the primary key for the new saml idp sp session
+	 * @return the new saml idp sp session
+	 */
+	public SamlIdpSpSession create(long samlIdpSpSessionId);
+
+	/**
+	 * Removes the saml idp sp session with the primary key from the database. Also notifies the appropriate model listeners.
+	 *
+	 * @param samlIdpSpSessionId the primary key of the saml idp sp session
+	 * @return the saml idp sp session that was removed
+	 * @throws NoSuchIdpSpSessionException if a saml idp sp session with the primary key could not be found
+	 */
+	public SamlIdpSpSession remove(long samlIdpSpSessionId)
+		throws NoSuchIdpSpSessionException;
+
+	public SamlIdpSpSession updateImpl(SamlIdpSpSession samlIdpSpSession);
+
+	/**
+	 * Returns the saml idp sp session with the primary key or throws a <code>NoSuchIdpSpSessionException</code> if it could not be found.
+	 *
+	 * @param samlIdpSpSessionId the primary key of the saml idp sp session
+	 * @return the saml idp sp session
+	 * @throws NoSuchIdpSpSessionException if a saml idp sp session with the primary key could not be found
+	 */
+	public SamlIdpSpSession findByPrimaryKey(long samlIdpSpSessionId)
+		throws NoSuchIdpSpSessionException;
+
+	/**
+	 * Returns the saml idp sp session with the primary key or returns <code>null</code> if it could not be found.
+	 *
+	 * @param samlIdpSpSessionId the primary key of the saml idp sp session
+	 * @return the saml idp sp session, or <code>null</code> if a saml idp sp session with the primary key could not be found
+	 */
+	public SamlIdpSpSession fetchByPrimaryKey(long samlIdpSpSessionId);
+
+	/**
+	 * Returns all the saml idp sp sessions where samlIdpSsoSessionId = &#63;.
+	 *
+	 * @param samlIdpSsoSessionId the saml idp sso session ID
+	 * @return the matching saml idp sp sessions
+	 */
+	public default java.util.List<SamlIdpSpSession> findBySamlIdpSsoSessionId(
+		long samlIdpSsoSessionId) {
+
+		return findBySamlIdpSsoSessionId(
+			samlIdpSsoSessionId,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS, null, true);
+	}
+
+	/**
+	 * Returns a range of all the saml idp sp sessions where samlIdpSsoSessionId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.saml.persistence.model.impl.SamlIdpSpSessionModelImpl</code>.
+	 * </p>
+	 *
+	 * @param samlIdpSsoSessionId the saml idp sso session ID
+	 * @param start the lower bound of the range of saml idp sp sessions
+	 * @param end the upper bound of the range of saml idp sp sessions (not inclusive)
+	 * @return the range of matching saml idp sp sessions
+	 */
+	public default java.util.List<SamlIdpSpSession> findBySamlIdpSsoSessionId(
+		long samlIdpSsoSessionId, int start, int end) {
+
+		return findBySamlIdpSsoSessionId(
+			samlIdpSsoSessionId, start, end, null, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the saml idp sp sessions where samlIdpSsoSessionId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.saml.persistence.model.impl.SamlIdpSpSessionModelImpl</code>.
+	 * </p>
+	 *
+	 * @param samlIdpSsoSessionId the saml idp sso session ID
+	 * @param start the lower bound of the range of saml idp sp sessions
+	 * @param end the upper bound of the range of saml idp sp sessions (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching saml idp sp sessions
+	 */
+	public default java.util.List<SamlIdpSpSession> findBySamlIdpSsoSessionId(
+		long samlIdpSsoSessionId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<SamlIdpSpSession>
+			orderByComparator) {
+
+		return findBySamlIdpSsoSessionId(
+			samlIdpSsoSessionId, start, end, orderByComparator, true);
+	}
+
+}
+// LIFERAY-SERVICE-BUILDER-HASH:1966756085

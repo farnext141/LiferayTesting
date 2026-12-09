@@ -1,0 +1,330 @@
+{
+	"configuration": {
+		"className": "com.liferay.object.admin.rest.dto.v1_0.ObjectRelationship",
+		"parameters": {
+			"containsHeaders": "true",
+			"createStrategy": "UPSERT",
+			"taskItemDelegateName": "DEFAULT",
+			"updateStrategy": "UPDATE"
+		}
+	},
+	"items": [
+		{
+			"deletionType": "disassociate",
+			"externalReferenceCode": "R_ACTIVATION_KEY_TO_LICENSE_KEY",
+			"label": {
+				"en_US": "Activation Key to License Key"
+			},
+			"name": "activationKeyToLicenseKey",
+			"objectDefinitionExternalReferenceCode1": "C_ACTIVATION_KEY",
+			"objectDefinitionExternalReferenceCode2": "C_LICENSE_KEY",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "disassociate",
+			"externalReferenceCode": "R_COMMERCE_ORDER_TO_LICENSE_KEY",
+			"label": {
+				"en_US": "Commerce Order to License Key"
+			},
+			"name": "commerceOrderToLicenseKey",
+			"objectDefinitionExternalReferenceCode1": "L_COMMERCE_ORDER",
+			"objectDefinitionExternalReferenceCode2": "C_LICENSE_KEY",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "disassociate",
+			"externalReferenceCode": "R_CONTRACT_TO_ENTITLEMENT",
+			"label": {
+				"en_US": "Contract to Entitlement"
+			},
+			"name": "contractToEntitlement",
+			"objectDefinitionExternalReferenceCode1": "C_CONTRACT",
+			"objectDefinitionExternalReferenceCode2": "C_ENTITLEMENT",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "disassociate",
+			"externalReferenceCode": "R_CONTRACT_TO_ENVIRONMENT",
+			"label": {
+				"en_US": "Contract to Environment"
+			},
+			"name": "contractToEnvironment",
+			"objectDefinitionExternalReferenceCode1": "C_CONTRACT",
+			"objectDefinitionExternalReferenceCode2": "C_ENVIRONMENT",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "prevent",
+			"externalReferenceCode": "R_ENTITLEMENT_DEFINITION_TO_ENTITLEMENT",
+			"label": {
+				"en_US": "Entitlement Definition to Entitlement"
+			},
+			"name": "entitlementDefinitionToEntitlement",
+			"objectDefinitionExternalReferenceCode1": "C_ENTITLEMENT_DEFINITION",
+			"objectDefinitionExternalReferenceCode2": "C_ENTITLEMENT",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "cascade",
+			"externalReferenceCode": "R_ENTITLEMENT_DEFINITION_TO_SKU",
+			"label": {
+				"en_US": "Entitlement Definition to SKU"
+			},
+			"name": "entitlementDefinitionToSku",
+			"objectDefinitionExternalReferenceCode1": "C_ENTITLEMENT_DEFINITION",
+			"objectDefinitionExternalReferenceCode2": "C_ENTITLEMENT_DEFINITION_SKU",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "disassociate",
+			"externalReferenceCode": "R_ENTITLEMENT_TO_LICENSE_KEY",
+			"label": {
+				"en_US": "Entitlement to License Key"
+			},
+			"name": "entitlementToLicenseKey",
+			"objectDefinitionExternalReferenceCode1": "C_ENTITLEMENT",
+			"objectDefinitionExternalReferenceCode2": "C_LICENSE_KEY",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "cascade",
+			"externalReferenceCode": "R_ENTITLEMENT_TO_USAGE_EVENT",
+			"label": {
+				"en_US": "Entitlement to Usage Event"
+			},
+			"name": "entitlementToUsageEvent",
+			"objectDefinitionExternalReferenceCode1": "C_ENTITLEMENT",
+			"objectDefinitionExternalReferenceCode2": "C_USAGE_EVENT",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "cascade",
+			"externalReferenceCode": "R_ENVIRONMENT_TO_ENVIRONMENT_ADMIN",
+			"label": {
+				"en_US": "Environment to Environment Admin"
+			},
+			"name": "environmentToEnvironmentAdmin",
+			"objectDefinitionExternalReferenceCode1": "C_ENVIRONMENT",
+			"objectDefinitionExternalReferenceCode2": "C_ENVIRONMENT_ADMIN",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "cascade",
+			"externalReferenceCode": "R_ENVIRONMENT_TO_USAGE_EVENT",
+			"label": {
+				"en_US": "Environment to Usage Event"
+			},
+			"name": "environmentToUsageEvent",
+			"objectDefinitionExternalReferenceCode1": "C_ENVIRONMENT",
+			"objectDefinitionExternalReferenceCode2": "C_USAGE_EVENT",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "cascade",
+			"externalReferenceCode": "R_ORDER_TO_AI_HUB_BETA_PRIVATE_ACCESS_REQUEST",
+			"label": {
+				"en_US": "Order to AI Hub Beta Private Access Request"
+			},
+			"name": "orderToAIHubBetaPrivateAccessRequest",
+			"objectDefinitionExternalReferenceCode1": "L_COMMERCE_ORDER",
+			"objectDefinitionExternalReferenceCode2": "C_AI_HUB_BETA_PRIVATE_ACCESS_REQUEST",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "cascade",
+			"externalReferenceCode": "R_ORDER_TO_DSR_REQUEST",
+			"label": {
+				"en_US": "Order to DSR Request"
+			},
+			"name": "orderToDSRRequest",
+			"objectDefinitionExternalReferenceCode1": "L_COMMERCE_ORDER",
+			"objectDefinitionExternalReferenceCode2": "C_DSR_REQUEST",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "cascade",
+			"externalReferenceCode": "R_ORDER_TO_DXP_FREE_ACTIVATION_KEY_REQUEST",
+			"label": {
+				"en_US": "Order to DXP Free Activation Key Request"
+			},
+			"name": "orderToDXPFreeActivationKeyRequest",
+			"objectDefinitionExternalReferenceCode1": "L_COMMERCE_ORDER",
+			"objectDefinitionExternalReferenceCode2": "C_DXP_FREE_ACTIVATION_KEY_REQUEST",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "cascade",
+			"externalReferenceCode": "R_ORDER_TO_PRODUCT_FEEDBACK",
+			"label": {
+				"en_US": "Order to Product Feedback"
+			},
+			"name": "orderToProductFeedback",
+			"objectDefinitionExternalReferenceCode1": "L_COMMERCE_ORDER",
+			"objectDefinitionExternalReferenceCode2": "C_PRODUCT_FEEDBACK",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "cascade",
+			"externalReferenceCode": "R_ORDER_TO_TRIAL_EXTENSION_REQUEST",
+			"label": {
+				"en_US": "Order to Trial Extension Request"
+			},
+			"name": "orderToTrialExtensionRequest",
+			"objectDefinitionExternalReferenceCode1": "L_COMMERCE_ORDER",
+			"objectDefinitionExternalReferenceCode2": "C_TRIAL_EXTENSION_REQUEST",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "disassociate",
+			"externalReferenceCode": "R_ORIGINAL_CONTRACT_TO_CONTRACT",
+			"label": {
+				"en_US": "Original Contract to Contract"
+			},
+			"name": "originalContractToContract",
+			"objectDefinitionExternalReferenceCode1": "C_CONTRACT",
+			"objectDefinitionExternalReferenceCode2": "C_CONTRACT",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "disassociate",
+			"externalReferenceCode": "R_PROJECT_TO_ACTIVATION_KEY",
+			"label": {
+				"en_US": "Project to Activation Key"
+			},
+			"name": "projectToActivationKey",
+			"objectDefinitionExternalReferenceCode1": "C_PROJECT",
+			"objectDefinitionExternalReferenceCode2": "C_ACTIVATION_KEY",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "disassociate",
+			"externalReferenceCode": "R_PROJECT_TO_CONTRACT",
+			"label": {
+				"en_US": "Project to Contract"
+			},
+			"name": "projectToContract",
+			"objectDefinitionExternalReferenceCode1": "C_PROJECT",
+			"objectDefinitionExternalReferenceCode2": "C_CONTRACT",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "disassociate",
+			"externalReferenceCode": "R_PROJECT_TO_ENTITLEMENT",
+			"label": {
+				"en_US": "Project to Entitlement"
+			},
+			"name": "projectToEntitlement",
+			"objectDefinitionExternalReferenceCode1": "C_PROJECT",
+			"objectDefinitionExternalReferenceCode2": "C_ENTITLEMENT",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "disassociate",
+			"externalReferenceCode": "R_PROJECT_TO_ENVIRONMENT",
+			"label": {
+				"en_US": "Project to Environment"
+			},
+			"name": "projectToEnvironment",
+			"objectDefinitionExternalReferenceCode1": "C_PROJECT",
+			"objectDefinitionExternalReferenceCode2": "C_ENVIRONMENT",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "disassociate",
+			"externalReferenceCode": "R_PROJECT_TO_LICENSE_KEY",
+			"label": {
+				"en_US": "Project to License Key"
+			},
+			"name": "projectToLicenseKey",
+			"objectDefinitionExternalReferenceCode1": "C_PROJECT",
+			"objectDefinitionExternalReferenceCode2": "C_LICENSE_KEY",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "cascade",
+			"externalReferenceCode": "R_PROJECT_TO_PROJECT_MEMBERSHIP",
+			"label": {
+				"en_US": "Project to Project Membership"
+			},
+			"name": "projectToProjectMembership",
+			"objectDefinitionExternalReferenceCode1": "C_PROJECT",
+			"objectDefinitionExternalReferenceCode2": "C_PROJECT_MEMBERSHIP",
+			"objectField": {
+				"externalReferenceCode": "C_PROJECT_MEMBERSHIP_PROJECT_ID",
+				"label": {
+					"en_US": "Project to Project Membership"
+				},
+				"readOnly": "false",
+				"readOnlyConditionExpression": "",
+				"required": false
+			},
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "cascade",
+			"externalReferenceCode": "R_PROJECT_TO_USAGE_REPORT",
+			"label": {
+				"en_US": "Project to Usage Report"
+			},
+			"name": "projectToUsageReport",
+			"objectDefinitionExternalReferenceCode1": "C_PROJECT",
+			"objectDefinitionExternalReferenceCode2": "C_USAGE_REPORT",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "cascade",
+			"externalReferenceCode": "R_PUBLISHER_ASSET_TO_ATTACHMENT",
+			"label": {
+				"en_US": "Publisher Asset to Publisher Asset Attachment"
+			},
+			"name": "publisherAssetToAttachment",
+			"objectDefinitionExternalReferenceCode1": "C_PUBLISHER_ASSET",
+			"objectDefinitionExternalReferenceCode2": "C_PUBLISHER_ASSET_ATTACHMENT",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "disassociate",
+			"externalReferenceCode": "R_PUBLISHER_TO_COMMERCE_ORDER",
+			"label": {
+				"en_US": "Publisher to Commerce Order"
+			},
+			"name": "publisherToCommerceOrder",
+			"objectDefinitionExternalReferenceCode1": "C_PUBLISHER_SALES_SUMMARY",
+			"objectDefinitionExternalReferenceCode2": "L_COMMERCE_ORDER",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "prevent",
+			"externalReferenceCode": "R_USAGE_DEFINITION_TO_ENTITLEMENT_DEFINITION",
+			"label": {
+				"en_US": "Usage Definition to Entitlement Definition"
+			},
+			"name": "usageDefinitionToEntitlementDefinition",
+			"objectDefinitionExternalReferenceCode1": "C_USAGE_DEFINITION",
+			"objectDefinitionExternalReferenceCode2": "C_ENTITLEMENT_DEFINITION",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "disassociate",
+			"externalReferenceCode": "R_USAGE_DEFINITION_TO_USAGE_EVENT",
+			"label": {
+				"en_US": "Usage Definition to Usage Event"
+			},
+			"name": "usageDefinitionToUsageEvent",
+			"objectDefinitionExternalReferenceCode1": "C_USAGE_DEFINITION",
+			"objectDefinitionExternalReferenceCode2": "C_USAGE_EVENT",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "cascade",
+			"externalReferenceCode": "R_USAGE_DEFINITION_TO_USAGE_REPORT",
+			"label": {
+				"en_US": "Usage Definition to Usage Report"
+			},
+			"name": "usageDefinitionToUsageReport",
+			"objectDefinitionExternalReferenceCode1": "C_USAGE_DEFINITION",
+			"objectDefinitionExternalReferenceCode2": "C_USAGE_REPORT",
+			"type": "oneToMany"
+		}
+	]
+}

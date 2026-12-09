@@ -1,0 +1,33 @@
+definition {
+
+	@summary = "Default summary"
+	macro _getImportTaskById(importTaskId = null) {
+		Variables.assertDefined(parameterList = ${importTaskId});
+
+		var portalURL = JSONCompany.getPortalURL();
+		var siteId = JSONGroupAPI._getGroupIdByNameNoSelenium(
+			groupName = "Guest",
+			site = "true");
+		var userPassword = PropsUtil.get("default.admin.password");
+
+		var curl = '''
+			${portalURL}/o/headless-batch-engine/v1.0/import-task/${importTaskId} \
+				-u test@liferay.com:${userPassword} \
+				-H Content-Type: application/json
+		''';
+
+		var curl = JSONCurlUtil.get(${curl});
+
+		return ${curl};
+	}
+
+	@summary = "Default summary"
+	macro getStatusOfImportTaskById(importTaskId = null) {
+		var response = ImportTask._getImportTaskById(importTaskId = ${importTaskId});
+
+		var importTaskStatus = JSONUtil.getWithJSONPath(${response}, "$.executeStatus");
+
+		return ${importTaskStatus};
+	}
+
+}

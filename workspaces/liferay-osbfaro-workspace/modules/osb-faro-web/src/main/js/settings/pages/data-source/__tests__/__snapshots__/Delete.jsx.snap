@@ -1,0 +1,99 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`DataSourceDelete should render 1`] = `
+<div>
+  <div
+    class="settings-root"
+  >
+    <div
+      class="content section-main"
+    >
+      <div
+        class="settings-base-page-root data-source-delete-root"
+      >
+        <div
+          class="maintenance-alert-root"
+        />
+        <ol
+          class="breadcrumb breadcrumbs-root"
+        >
+          <li
+            class="breadcrumb-item"
+          >
+            <a
+              class="breadcrumb-text-truncate breadcrumb-link"
+              href="/data-sources"
+            >
+              Data Sources
+            </a>
+          </li>
+          <li
+            class="breadcrumb-item"
+          >
+            <a
+              class="breadcrumb-text-truncate breadcrumb-link"
+              href="/data-source?id=26"
+            >
+              Liferay1
+            </a>
+          </li>
+          <li
+            class="breadcrumb-item active"
+          >
+            <span
+              class="breadcrumb-text-truncate"
+            >
+              Delete Data Source
+            </span>
+          </li>
+        </ol>
+        <div
+          class="content-header"
+        >
+          <div
+            class="header-text"
+          >
+            <div
+              class="d-flex"
+            >
+              <h3
+                class="title-text text-truncate"
+              >
+                <span
+                  class="text-truncate"
+                  data-tooltip="false"
+                  title=""
+                >
+                  Confirm Removal of "Liferay1"
+                </span>
+              </h3>
+            </div>
+            <div
+              class="description"
+            >
+              Removing this data source will impact the following data and can yield unexpected results.
+            </div>
+          </div>
+          <div
+            class="page-actions-container"
+          />
+        </div>
+        <div>
+          <div
+            class="page-container"
+          >
+            <div
+              class="sheet"
+            >
+              <span
+                aria-hidden="true"
+                class="loading-root center loading-animation"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

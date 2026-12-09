@@ -1,0 +1,108 @@
+definition {
+
+	@summary = "Default summary"
+	macro addSharepoint(permissionDefinitionKey = null, dmRepositorySiteURL = null, dmRepositoryLibraryPath = null, roleTitle = null, dmServerVersion = null, dmRepositoryName = null, dmRepositorySiteAbsoluteURL = null, dmRepositoryLibraryName = null) {
+		Panel.expandPanel(panel = "Repository Configuration");
+
+		Select(
+			locator1 = "DocumentsAndMediaEditRepository#REPOSITORY_TYPE_SELECT",
+			value1 = ${dmRepositoryName});
+
+		if (isSet(dmServerVersion)) {
+			Type(
+				key_fieldLabel = "Server Version",
+				locator1 = "TextInput#GENERIC_TEXT_INPUT",
+				value1 = ${dmServerVersion});
+		}
+
+		if (isSet(dmRepositoryLibraryPath)) {
+			Type(
+				key_fieldLabel = "Library Path",
+				locator1 = "TextInput#GENERIC_TEXT_INPUT",
+				value1 = ${dmRepositoryLibraryPath});
+		}
+
+		if (isSet(dmRepositorySiteAbsoluteURL)) {
+			Type(
+				key_fieldLabel = "Site Absolute URL",
+				locator1 = "TextInput#GENERIC_TEXT_INPUT",
+				value1 = ${dmRepositorySiteAbsoluteURL});
+
+			Type(
+				key_fieldLabel = "Library Path",
+				locator1 = "TextInput#GENERIC_TEXT_INPUT",
+				value1 = ${dmRepositoryLibraryPath});
+		}
+		else {
+			Type(
+				locator1 = "DocumentsAndMediaEditRepository#SITE_URL_FIELD",
+				value1 = ${dmRepositorySiteURL});
+
+			Type(
+				locator1 = "DocumentsAndMediaEditRepository#LIBRARY_NAME_FIELD",
+				value1 = ${dmRepositoryLibraryName});
+		}
+
+		if (isSet(permissionDefinitionKey)) {
+			Panel.expandPanel(panel = "Permissions");
+
+			var key_permissionDefinitionKey = ${permissionDefinitionKey};
+			var key_roleTitle = ${roleTitle};
+
+			Check(locator1 = "AssetPermissions#PERMISSIONS_CHECKBOX");
+		}
+	}
+
+	@summary = "Default summary"
+	macro cleanRepository(dmDocumentTitle = null, dmFolderName = null) {
+		DMNavigator.openDocumentsAndMediaAdmin(siteURLKey = "guest");
+
+		DMRepository.gotoCP(dmRepositoryName = "Collaboration Test Application");
+
+		if (isSet(dmDocumentTitle)) {
+			if (IsElementPresent(key_dmDocumentTitle = ${dmDocumentTitle}, locator1 = "DocumentsAndMedia#DESCRIPTIVE_LIST_DOCUMENT_TITLE")) {
+				DMDocument.deleteCP(
+					dmDocumentTitle = ${dmDocumentTitle},
+					recycleBinDisabled = "true");
+			}
+		}
+		else if (isSet(dmFolderName)) {
+			LexiconEntry.changeDisplayStyle(displayStyle = "list");
+
+			if (IsElementPresent(key_dmFolderName = ${dmFolderName}, locator1 = "DocumentsAndMedia#DESCRIPTIVE_LIST_FOLDER_TITLE")) {
+				DMFolder.deleteCP(
+					dmFolderName = ${dmFolderName},
+					recycleBinDisabled = "true");
+			}
+		}
+	}
+
+	@summary = "Default summary"
+	macro gotoCP(dmRepositoryName = null) {
+		var key_dmRepositoryName = ${dmRepositoryName};
+
+		AssertElementPresent.assertVisible(locator1 = "DocumentsAndMedia#REPOSITORY_FOLDER_NAME_DESCRIPTIVE_VIEW");
+
+		AssertClick.assertTextClickAt(
+			locator1 = "DocumentsAndMedia#REPOSITORY_FOLDER_NAME_DESCRIPTIVE_VIEW",
+			value1 = ${dmRepositoryName});
+
+		var key_dmFolderName = ${dmRepositoryName};
+
+		AssertVisible(locator1 = "DocumentsAndMedia#BREADCRUMB_FOLDER_NAME");
+
+		AssertTextEquals(
+			locator1 = "Portlet#HEADER",
+			value1 = "Documents and Media");
+	}
+
+	@summary = "Default summary"
+	macro viewBreadcrumb(dmRepositoryName = null) {
+		var key_dmFolderName = ${dmRepositoryName};
+
+		AssertTextEquals(
+			locator1 = "DocumentsAndMedia#BREADCRUMB_FOLDER_NAME",
+			value1 = ${dmRepositoryName});
+	}
+
+}

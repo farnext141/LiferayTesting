@@ -1,0 +1,16 @@
+dependencies {
+	compileInclude group: "org.skyscreamer", name: "jsonassert", version: "1.2.3"
+	compileOnly group: "com.liferay", name: "org.json", version: "20260814.LIFERAY-PATCHED-1"
+	compileOnly group: "com.liferay.portal", name: "com.liferay.portal.kernel", version: "default"
+	compileOnly group: "com.liferay.portal", name: "com.liferay.portal.test", version: "default"
+	compileOnly project(":apps:notification:notification-api")
+	compileOnly project(":apps:object:object-api")
+	compileOnly project(":apps:portal-vulcan:portal-vulcan-api")
+	compileOnly project(":core:petra:petra-function")
+	compileOnly project(":core:petra:petra-lang")
+	compileOnly project(":core:petra:petra-string")
+}
+
+liferay {
+	deployDir = file("${liferayHome}/osgi/test")
+}

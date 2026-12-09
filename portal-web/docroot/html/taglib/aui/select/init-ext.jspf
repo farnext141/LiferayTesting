@@ -1,0 +1,27 @@
+<%--
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+--%>
+
+<%
+if (request.getAttribute("aui:select:useNamespace") == null) {
+	useNamespace = GetterUtil.getBoolean((String)request.getAttribute("aui:form:useNamespace"), true);
+}
+
+if (!useNamespace) {
+	namespace = StringPool.BLANK;
+}
+
+if (Validator.isNull(label) && changesContext) {
+	title = StringUtil.appendParentheticalSuffix(LanguageUtil.get(resourceBundle, title), LanguageUtil.get(resourceBundle, "changing-the-value-of-this-field-reloads-the-page"));
+}
+else if (Validator.isNotNull(title)) {
+	title = LanguageUtil.get(resourceBundle, title);
+}
+
+String controlGroupCssClass = AUIUtil.buildControlGroupCss(inlineField, inlineLabel, wrapperCssClass, "select");
+String fieldCss = AUIUtil.buildCss("form-control", disabled, first, last, cssClass);
+boolean numericValue = GetterUtil.getBoolean(request.getAttribute("aui:select:numericValue"));
+%>

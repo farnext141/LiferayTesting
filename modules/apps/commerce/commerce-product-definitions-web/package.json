@@ -1,0 +1,25 @@
+{
+	"dependencies": {
+		"@clayui/autocomplete": "^3.167.0",
+		"@clayui/form": "^3.167.0",
+		"@clayui/icon": "^3.167.0",
+		"@liferay/frontend-data-set-web": "*",
+		"@liferay/frontend-js-item-selector-web": "*",
+		"@liferay/frontend-js-react-web": "*",
+		"@liferay/frontend-js-state-web": "*",
+		"classnames": "2.3.1",
+		"commerce-frontend-js": "*",
+		"frontend-js-components-web": "*",
+		"frontend-js-web": "*",
+		"react": "18.2.0"
+	},
+	"main": "js/index.js",
+	"name": "@liferay/commerce-product-definitions-web",
+	"scripts": {
+		"build": "node-scripts build",
+		"checkFormat": "node-scripts format --check",
+		"format": "node-scripts format",
+		"test": "node-scripts test"
+	},
+	"version": "7.0.184"
+}

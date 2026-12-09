@@ -1,0 +1,247 @@
+definition {
+
+	@summary = "Default summary"
+	macro _addCommerceOption(optionKey = null, optionName = null, fieldType = null, optionValues = null) {
+		Variables.assertDefined(parameterList = "${fieldType},${optionKey},${optionName}");
+
+		if (!(isSet(baseURL))) {
+			var baseURL = JSONCompany.getPortalURL();
+		}
+
+		if (!(isSet(description))) {
+			var description = "";
+		}
+
+		if (!(isSet(facetable))) {
+			var facetable = "false";
+		}
+
+		if (!(isSet(required))) {
+			var required = "false";
+		}
+
+		if (!(isSet(skuContributor))) {
+			var skuContributor = "false";
+		}
+
+		var optionValuesPayload = "";
+
+		if (isSet(optionValues)) {
+			for (var optionValue : list ${optionValues}) {
+				var optionValueKey = StringUtil.extractFirst(${optionValue}, ":");
+
+				var optionValue = StringUtil.replaceFirst(${optionValue}, "${optionValueKey}:", "");
+
+				var optionValueName = StringUtil.extractFirst(${optionValue}, ":");
+				var optionValuePriority = StringUtil.extractLast(${optionValue}, ":");
+
+				if (${optionValuesPayload} != "") {
+					var comma = ",";
+				}
+				else {
+					var comma = "";
+				}
+
+				var optionValuesPayload = '''
+					${optionValuesPayload}${comma}
+					{
+						"key": "${optionValueKey}",
+						"name": {
+							"en_US": "${optionValueName}"
+						},
+						"priority": ${optionValuePriority}
+					}
+				''';
+			}
+		}
+
+		var payload = '''	
+		{
+			"description": {
+       	    "en_US": "${description}"
+            },
+			"facetable": "${facetable}",   
+			"fieldType": "${fieldType}", 
+			"key": "${optionKey}",                          
+			"name": {
+			"en_US": "${optionName}"
+			},
+			"optionValues": [${optionValuesPayload}],
+			"required": "${required}",
+    		"skuContributor": "${skuContributor}"
+		}
+        ''';
+		var userLoginInfo = JSONUtil2.formatJSONUser();
+
+		var curl = '''
+			${baseURL}/o/headless-commerce-admin-catalog/v1.0/options \
+				-u ${userLoginInfo} \
+				-H 'accept: application/json' \
+				-H 'Content-Type: application/json' \
+				-d '${payload}'
+		''';
+
+		JSONCurlUtil.post(${curl});
+	}
+
+	@summary = "Default summary"
+	macro _assignOptionToCommerceProduct(optionKey = null, optionName = null, fieldType = null, productName = null) {
+		if (!(isSet(baseURL))) {
+			var baseURL = JSONCompany.getPortalURL();
+		}
+
+		var productId = CommerceJSONProductsAPI._getProductId(productName = ${productName});
+		var optionId = CommerceJSONOptionsAPI._getCommerceOptionIdByKey(optionKey = ${optionKey});
+		var userLoginInfo = JSONUtil2.formatJSONUser();
+
+		var curl = '''
+			${baseURL}/o/headless-commerce-admin-catalog/v1.0/products/${productId}/productOptions \
+				-u ${userLoginInfo} \
+				-H 'accept: application/json' \
+				-H 'Content-Type: application/json' \
+				-d '[
+				{
+					"fieldType": "${fieldType}",
+					"key": "${optionKey}",
+					"name": {
+						"en_US": "${optionName}"
+					},
+					"optionId": ${optionId}
+				}
+			]'
+		''';
+
+		JSONCurlUtil.post(${curl});
+	}
+
+	@summary = "Default summary"
+	macro _deleteAllCommerceOptions() {
+		var baseURL = ${baseURL};
+
+		if (!(isSet(baseURL))) {
+			var baseURL = JSONCompany.getPortalURL();
+		}
+
+		var optionsCount = CommerceJSONOptionsAPI._getCommerceOptionsCount();
+
+		if (${optionsCount} != 0) {
+			var optionIds = CommerceJSONOptionsAPI._getCommerceOptionIds(optionCount = ${optionsCount});
+
+			for (var optionId : list ${optionIds}) {
+				echo("Deleting Commerce option with id: ${optionId}");
+
+				var userLoginInfo = JSONUtil2.formatJSONUser();
+
+				var curl = '''
+					${baseURL}/o/headless-commerce-admin-catalog/v1.0/options/${optionId} \
+						-u ${userLoginInfo} \
+						-H 'accept: application/json' \
+				''';
+
+				JSONCurlUtil.delete(${curl});
+			}
+		}
+		else {
+			echo("No Commerce Option to be deleted");
+		}
+	}
+
+	@summary = "Default summary"
+	macro _getCommerceOptionIdByKey(optionKey = null) {
+		var baseURL = ${baseURL};
+
+		if (!(isSet(baseURL))) {
+			var baseURL = JSONCompany.getPortalURL();
+		}
+
+		var userLoginInfo = JSONUtil2.formatJSONUser();
+
+		var curl = '''
+			${baseURL}/o/headless-commerce-admin-catalog/v1.0/options?search=${optionKey} \
+				-u ${userLoginInfo} \
+				-H 'accept: application/json' \
+		''';
+
+		echo("OPTION KEY: ${optionKey}");
+
+		var optionId = JSONCurlUtil.get(${curl}, "$.items[?(@['key'] == '${optionKey}')].['id']");
+
+		echo("OPTIONID: ${optionId}");
+
+		return ${optionId};
+	}
+
+	@summary = "Default summary"
+	macro _getCommerceOptionIds(optionCount = null) {
+		var baseURL = ${baseURL};
+
+		if (!(isSet(baseURL))) {
+			var baseURL = JSONCompany.getPortalURL();
+		}
+
+		if (isSet(optionCount)) {
+			var optionsCount = ${optionCount};
+		}
+		else {
+			var optionsCount = 100;
+		}
+
+		var userLoginInfo = JSONUtil2.formatJSONUser();
+
+		var curl = '''
+			${baseURL}/o/headless-commerce-admin-catalog/v1.0/options?pageSize=${optionsCount} \
+				-u ${userLoginInfo} \
+				-H 'accept: application/json' \
+		''';
+
+		var optionIds = JSONCurlUtil.get(${curl}, "$..['id']");
+
+		return ${optionIds};
+	}
+
+	@summary = "Default summary"
+	macro _getCommerceOptionsCount() {
+		var baseURL = ${baseURL};
+
+		if (!(isSet(baseURL))) {
+			var baseURL = JSONCompany.getPortalURL();
+		}
+
+		var userLoginInfo = JSONUtil2.formatJSONUser();
+
+		var curl = '''
+			${baseURL}/o/headless-commerce-admin-catalog/v1.0/options \
+				-u ${userLoginInfo} \
+				-H 'accept: application/json' \
+		''';
+
+		var optionsCount = JSONCurlUtil.get(${curl}, "$['totalCount']");
+
+		echo("The Commerce option count is: ${optionsCount}");
+
+		return ${optionsCount};
+	}
+
+	@summary = "Default summary"
+	macro _getCommerceOptionValues(optionKey = null) {
+		var baseURL = ${baseURL};
+
+		if (!(isSet(baseURL))) {
+			var baseURL = JSONCompany.getPortalURL();
+		}
+
+		var userLoginInfo = JSONUtil2.formatJSONUser();
+		var optionId = CommerceJSONOptionsAPI._getCommerceOptionIdByKey(optionKey = ${optionKey});
+
+		var curl = '''
+			${baseURL}/o/headless-commerce-admin-catalog/v1.0/options/${optionId}/optionValues \
+				-u ${userLoginInfo} \
+				-H 'accept: application/json' \
+		''';
+
+		var responseBody = JSONCurlUtil.get(${curl});
+
+		return ${responseBody};
+	}
+
+}

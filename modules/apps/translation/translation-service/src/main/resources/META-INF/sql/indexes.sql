@@ -1,0 +1,2 @@
+create unique index IX_322E31A1 on TranslationEntry (classNameId, classPK, languageId[$COLUMN_LENGTH:75$], ctCollectionId);
+create unique index IX_D4FA3BB on TranslationEntry (uuid_[$COLUMN_LENGTH:75$], groupId, ctCollectionId);

@@ -1,0 +1,160 @@
+.criteria-group-root {
+	border: 1px $mainLighten65 solid;
+	border-radius: 4px;
+	box-shadow: 0 0 8px 1px rgb(from var(--cadmin-dark-d1) r g b / 0.05);
+	position: relative;
+	width: 100%;
+
+	.criterion {
+		padding: 16px;
+		padding-left: 8px;
+		position: relative;
+
+		.color-stripe {
+			background-color: $chartBlue;
+			bottom: 0;
+			content: '';
+			left: 0;
+			position: absolute;
+			top: 0;
+			width: 4px;
+
+			@include generatePropertyGroupLoop(
+				$propertyGroupsColors,
+				'background-color',
+				'color--'
+			);
+		}
+	}
+
+	.group-operator {
+		border-bottom: 1px solid $cadmin-secondary-l2;
+		padding: 16px;
+
+		.entity-name {
+			color: $secondary;
+			font-weight: $fontWeightSemiBold;
+		}
+	}
+
+	.conjunction-container {
+		align-items: center;
+		display: flex;
+		margin-left: 36px;
+		z-index: 1;
+
+		.conjunction-label + .drop-zone-root + .criterion-group,
+		.criterion-group + .drop-zone-root + .conjunction-label,
+		.criterion-group + .drop-zone-root + .conjunction-button {
+			margin-top: 16px;
+		}
+
+		.conjunction-button {
+			text-transform: uppercase;
+			z-index: 1;
+
+			&:disabled {
+				border: 0 none;
+				opacity: 1;
+			}
+		}
+
+		.conjunction-button + .drop-zone-root + .criterion-group {
+			margin-top: 8px;
+		}
+
+		.separator {
+			border-bottom: 1px solid $mainLighten74;
+			left: 0;
+			position: absolute;
+			right: 0;
+		}
+	}
+
+	&.criteria-group-item {
+		margin: 8px;
+		width: calc(100% - 8px);
+
+		.criteria-group-drag-icon {
+			left: 1px;
+			top: 0;
+		}
+	}
+
+	&.criteria-group-with-operator {
+		.group-operator {
+			background-color: $cadmin-light-l1;
+			border-top-left-radius: 4px;
+			border-top-right-radius: 4px;
+		}
+
+		> .criteria-group-items > .criterion {
+			margin: 0 16px;
+			padding: 0;
+
+			&:last-child {
+				margin-bottom: 16px;
+			}
+
+			.color-stripe {
+				border-bottom-left-radius: 4px;
+				border-top-left-radius: 4px;
+				bottom: -1px;
+				left: -1px;
+				top: -1px;
+			}
+
+			.criterion-row-root {
+				background-color: $white;
+				border-color: $cadmin-secondary-l2;
+				border-width: 1px;
+				padding: 16px;
+				position: relative;
+
+				&:focus-visible {
+					border-color: $primary;
+				}
+
+				.drag-icon {
+					margin-right: 0;
+				}
+
+				.edit-container {
+					flex-wrap: wrap;
+					gap: 8px;
+
+					.actions {
+						margin-left: auto;
+					}
+				}
+			}
+		}
+
+		.group-operator + .criteria-group-items > .criterion:first-child {
+			margin-top: 16px;
+		}
+
+		.conjunction-container {
+			margin: 8px 0;
+
+			.conjunction-button {
+				background-color: transparent;
+				border: 0 none;
+				color: $secondary;
+				font-size: 16px;
+				font-weight: $fontWeightSemiBold;
+				height: auto;
+				line-height: 1.5;
+				padding: 0;
+			}
+
+			.separator {
+				display: none;
+			}
+		}
+	}
+
+	&.dnd-drag {
+		opacity: 0.4;
+	}
+}

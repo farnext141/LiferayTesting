@@ -1,0 +1,43 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.configuration.admin.web.internal.application.list;
+
+import com.liferay.application.list.PanelApp;
+import com.liferay.application.list.constants.PanelCategoryKeys;
+import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
+import com.liferay.portal.kernel.model.Portlet;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+
+/**
+ * @author Eudaldo Alonso
+ */
+@Component(
+	property = {
+		"panel.app.order:Integer=50",
+		"panel.category.key=" + PanelCategoryKeys.CONTROL_PANEL_SYSTEM
+	},
+	service = PanelApp.class
+)
+public class ConfigurationAdminPanelApp extends BaseSettingsPanelApp {
+
+	@Override
+	public String getIcon() {
+		return "hdd";
+	}
+
+	@Override
+	public Portlet getPortlet() {
+		return _portlet;
+	}
+
+	@Reference(
+		target = "(jakarta.portlet.name=" + ConfigurationAdminPortletKeys.SYSTEM_SETTINGS + ")"
+	)
+	private Portlet _portlet;
+
+}

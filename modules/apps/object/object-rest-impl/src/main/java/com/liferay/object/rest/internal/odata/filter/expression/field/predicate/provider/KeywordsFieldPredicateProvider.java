@@ -1,0 +1,146 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.object.rest.internal.odata.filter.expression.field.predicate.provider;
+
+import com.liferay.asset.kernel.model.AssetEntries_AssetTagsTable;
+import com.liferay.asset.kernel.model.AssetEntryTable;
+import com.liferay.asset.kernel.model.AssetTagTable;
+import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.rest.internal.util.BinaryExpressionConverterUtil;
+import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.sql.dsl.Column;
+import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.petra.sql.dsl.expression.Expression;
+import com.liferay.petra.sql.dsl.expression.Predicate;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.service.ClassNameLocalService;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.odata.filter.expression.BinaryExpression;
+
+import java.util.List;
+import java.util.function.Function;
+
+/**
+ * @author Alejandro Tardín
+ */
+public class KeywordsFieldPredicateProvider implements FieldPredicateProvider {
+
+	public KeywordsFieldPredicateProvider(
+		ClassNameLocalService classNameLocalService) {
+
+		_classNameLocalService = classNameLocalService;
+	}
+
+	@Override
+	public Predicate getBinaryExpressionPredicate(
+		Object left, ObjectDefinition objectDefinition,
+		Function<String, Column<?, ?>> objectDefinitionColumnSupplier,
+		BinaryExpression.Operation operation, Object right) {
+
+		return _getKeywordsPredicate(
+			objectDefinition, objectDefinitionColumnSupplier,
+			BinaryExpressionConverterUtil.getExpressionPredicate(
+				DSLFunctionFactoryUtil.lower(AssetTagTable.INSTANCE.name),
+				operation, StringUtil.toLowerCase((String)right)));
+	}
+
+	@Override
+	public Predicate getContainsPredicate(
+		String fieldName, Object fieldValue, ObjectDefinition objectDefinition,
+		Function<String, Column<?, ?>> objectDefinitionColumnSupplier) {
+
+		return _getKeywordsPredicate(
+			objectDefinition, objectDefinitionColumnSupplier,
+			DSLFunctionFactoryUtil.lower(
+				AssetTagTable.INSTANCE.name
+			).like(
+				StringUtil.toLowerCase(
+					StringPool.PERCENT + fieldValue + StringPool.PERCENT)
+			));
+	}
+
+	@Override
+	public Predicate getInPredicate(
+		Object left, ObjectDefinition objectDefinition,
+		Function<String, Column<?, ?>> objectDefinitionColumnSupplier,
+		List<Object> rights) {
+
+		return _getKeywordsPredicate(
+			objectDefinition, objectDefinitionColumnSupplier,
+			DSLFunctionFactoryUtil.lower(
+				AssetTagTable.INSTANCE.name
+			).in(
+				TransformUtil.transformToArray(
+					rights,
+					right -> StringUtil.toLowerCase(String.valueOf(right)),
+					String.class)
+			));
+	}
+
+	@Override
+	public Predicate getIsNotEmptyPredicate(
+		String fieldName, ObjectDefinition objectDefinition,
+		Function<String, Column<?, ?>> objectDefinitionColumnSupplier) {
+
+		return _getKeywordsPredicate(
+			objectDefinition, objectDefinitionColumnSupplier, null);
+	}
+
+	@Override
+	public Predicate getStartsWithPredicate(
+		String fieldName, Object fieldValue, ObjectDefinition objectDefinition,
+		Function<String, Column<?, ?>> objectDefinitionColumnSupplier) {
+
+		return _getKeywordsPredicate(
+			objectDefinition, objectDefinitionColumnSupplier,
+			DSLFunctionFactoryUtil.lower(
+				AssetTagTable.INSTANCE.name
+			).like(
+				StringUtil.toLowerCase(fieldValue + StringPool.PERCENT)
+			));
+	}
+
+	private Predicate _getClassNameIdPredicate(
+		ObjectDefinition objectDefinition) {
+
+		return AssetEntryTable.INSTANCE.classNameId.eq(
+			_classNameLocalService.getClassNameId(
+				objectDefinition.getClassName()));
+	}
+
+	private Predicate _getKeywordsPredicate(
+		ObjectDefinition objectDefinition,
+		Function<String, Column<?, ?>> objectDefinitionColumnSupplier,
+		Expression<Boolean> valueExpression) {
+
+		Column<?, ?> column = objectDefinitionColumnSupplier.apply("id");
+
+		return column.in(
+			DSLQueryFactoryUtil.select(
+				AssetEntryTable.INSTANCE.classPK
+			).from(
+				AssetEntryTable.INSTANCE
+			).innerJoinON(
+				AssetEntries_AssetTagsTable.INSTANCE,
+				AssetEntryTable.INSTANCE.entryId.eq(
+					AssetEntries_AssetTagsTable.INSTANCE.entryId
+				).and(
+					_getClassNameIdPredicate(objectDefinition)
+				)
+			).innerJoinON(
+				AssetTagTable.INSTANCE,
+				AssetTagTable.INSTANCE.tagId.eq(
+					AssetEntries_AssetTagsTable.INSTANCE.tagId
+				).and(
+					valueExpression
+				)
+			));
+	}
+
+	private final ClassNameLocalService _classNameLocalService;
+
+}

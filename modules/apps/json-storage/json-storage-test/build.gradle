@@ -1,0 +1,5 @@
+dependencies {
+	testIntegrationImplementation group: "org.skyscreamer", name: "jsonassert", version: "1.2.3"
+	testIntegrationImplementation project(":apps:json-storage:json-storage-api")
+	testIntegrationImplementation project(":test:arquillian-extension-junit-bridge")
+}

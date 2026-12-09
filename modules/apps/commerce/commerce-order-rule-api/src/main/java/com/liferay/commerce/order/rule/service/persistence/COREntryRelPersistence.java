@@ -1,0 +1,374 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.commerce.order.rule.service.persistence;
+
+import com.liferay.commerce.order.rule.exception.NoSuchCOREntryRelException;
+import com.liferay.commerce.order.rule.model.COREntryRel;
+import com.liferay.portal.kernel.service.persistence.BasePersistence;
+
+import org.osgi.annotation.versioning.ProviderType;
+
+/**
+ * The persistence interface for the cor entry rel service.
+ *
+ * <p>
+ * Caching information and settings can be found in <code>portal.properties</code>
+ * </p>
+ *
+ * @author Luca Pellizzon
+ * @see COREntryRelUtil
+ * @generated
+ */
+@ProviderType
+public interface COREntryRelPersistence extends BasePersistence<COREntryRel> {
+
+	/*
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never modify or reference this interface directly. Always use {@link COREntryRelUtil} to access the cor entry rel persistence. Modify <code>service.xml</code> and rerun ServiceBuilder to regenerate this interface.
+	 */
+
+	/**
+	 * Returns an ordered range of all the cor entry rels where COREntryId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.commerce.order.rule.model.impl.COREntryRelModelImpl</code>.
+	 * </p>
+	 *
+	 * @param COREntryId the cor entry ID
+	 * @param start the lower bound of the range of cor entry rels
+	 * @param end the upper bound of the range of cor entry rels (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching cor entry rels
+	 */
+	public java.util.List<COREntryRel> findByCOREntryId(
+		long COREntryId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<COREntryRel>
+			orderByComparator,
+		boolean useFinderCache);
+
+	/**
+	 * Returns the first cor entry rel in the ordered set where COREntryId = &#63;.
+	 *
+	 * @param COREntryId the cor entry ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching cor entry rel
+	 * @throws NoSuchCOREntryRelException if a matching cor entry rel could not be found
+	 */
+	public COREntryRel findByCOREntryId_First(
+			long COREntryId,
+			com.liferay.portal.kernel.util.OrderByComparator<COREntryRel>
+				orderByComparator)
+		throws NoSuchCOREntryRelException;
+
+	/**
+	 * Returns the first cor entry rel in the ordered set where COREntryId = &#63;.
+	 *
+	 * @param COREntryId the cor entry ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching cor entry rel, or <code>null</code> if a matching cor entry rel could not be found
+	 */
+	public COREntryRel fetchByCOREntryId_First(
+		long COREntryId,
+		com.liferay.portal.kernel.util.OrderByComparator<COREntryRel>
+			orderByComparator);
+
+	/**
+	 * Removes all the cor entry rels where COREntryId = &#63; from the database.
+	 *
+	 * @param COREntryId the cor entry ID
+	 */
+	public void removeByCOREntryId(long COREntryId);
+
+	/**
+	 * Returns the number of cor entry rels where COREntryId = &#63;.
+	 *
+	 * @param COREntryId the cor entry ID
+	 * @return the number of matching cor entry rels
+	 */
+	public int countByCOREntryId(long COREntryId);
+
+	/**
+	 * Returns an ordered range of all the cor entry rels where classNameId = &#63; and COREntryId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.commerce.order.rule.model.impl.COREntryRelModelImpl</code>.
+	 * </p>
+	 *
+	 * @param classNameId the class name ID
+	 * @param COREntryId the cor entry ID
+	 * @param start the lower bound of the range of cor entry rels
+	 * @param end the upper bound of the range of cor entry rels (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching cor entry rels
+	 */
+	public java.util.List<COREntryRel> findByC_C(
+		long classNameId, long COREntryId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<COREntryRel>
+			orderByComparator,
+		boolean useFinderCache);
+
+	/**
+	 * Returns the first cor entry rel in the ordered set where classNameId = &#63; and COREntryId = &#63;.
+	 *
+	 * @param classNameId the class name ID
+	 * @param COREntryId the cor entry ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching cor entry rel
+	 * @throws NoSuchCOREntryRelException if a matching cor entry rel could not be found
+	 */
+	public COREntryRel findByC_C_First(
+			long classNameId, long COREntryId,
+			com.liferay.portal.kernel.util.OrderByComparator<COREntryRel>
+				orderByComparator)
+		throws NoSuchCOREntryRelException;
+
+	/**
+	 * Returns the first cor entry rel in the ordered set where classNameId = &#63; and COREntryId = &#63;.
+	 *
+	 * @param classNameId the class name ID
+	 * @param COREntryId the cor entry ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching cor entry rel, or <code>null</code> if a matching cor entry rel could not be found
+	 */
+	public COREntryRel fetchByC_C_First(
+		long classNameId, long COREntryId,
+		com.liferay.portal.kernel.util.OrderByComparator<COREntryRel>
+			orderByComparator);
+
+	/**
+	 * Removes all the cor entry rels where classNameId = &#63; and COREntryId = &#63; from the database.
+	 *
+	 * @param classNameId the class name ID
+	 * @param COREntryId the cor entry ID
+	 */
+	public void removeByC_C(long classNameId, long COREntryId);
+
+	/**
+	 * Returns the number of cor entry rels where classNameId = &#63; and COREntryId = &#63;.
+	 *
+	 * @param classNameId the class name ID
+	 * @param COREntryId the cor entry ID
+	 * @return the number of matching cor entry rels
+	 */
+	public int countByC_C(long classNameId, long COREntryId);
+
+	/**
+	 * Returns the cor entry rel where classNameId = &#63; and classPK = &#63; and COREntryId = &#63; or throws a <code>NoSuchCOREntryRelException</code> if it could not be found.
+	 *
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param COREntryId the cor entry ID
+	 * @return the matching cor entry rel
+	 * @throws NoSuchCOREntryRelException if a matching cor entry rel could not be found
+	 */
+	public COREntryRel findByC_C_C(
+			long classNameId, long classPK, long COREntryId)
+		throws NoSuchCOREntryRelException;
+
+	/**
+	 * Returns the cor entry rel where classNameId = &#63; and classPK = &#63; and COREntryId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 *
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param COREntryId the cor entry ID
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the matching cor entry rel, or <code>null</code> if a matching cor entry rel could not be found
+	 */
+	public COREntryRel fetchByC_C_C(
+		long classNameId, long classPK, long COREntryId,
+		boolean useFinderCache);
+
+	/**
+	 * Removes the cor entry rel where classNameId = &#63; and classPK = &#63; and COREntryId = &#63; from the database.
+	 *
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param COREntryId the cor entry ID
+	 * @return the cor entry rel that was removed
+	 */
+	public COREntryRel removeByC_C_C(
+			long classNameId, long classPK, long COREntryId)
+		throws NoSuchCOREntryRelException;
+
+	/**
+	 * Returns the number of cor entry rels where classNameId = &#63; and classPK = &#63; and COREntryId = &#63;.
+	 *
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param COREntryId the cor entry ID
+	 * @return the number of matching cor entry rels
+	 */
+	public int countByC_C_C(long classNameId, long classPK, long COREntryId);
+
+	/**
+	 * Creates a new cor entry rel with the primary key. Does not add the cor entry rel to the database.
+	 *
+	 * @param COREntryRelId the primary key for the new cor entry rel
+	 * @return the new cor entry rel
+	 */
+	public COREntryRel create(long COREntryRelId);
+
+	/**
+	 * Removes the cor entry rel with the primary key from the database. Also notifies the appropriate model listeners.
+	 *
+	 * @param COREntryRelId the primary key of the cor entry rel
+	 * @return the cor entry rel that was removed
+	 * @throws NoSuchCOREntryRelException if a cor entry rel with the primary key could not be found
+	 */
+	public COREntryRel remove(long COREntryRelId)
+		throws NoSuchCOREntryRelException;
+
+	public COREntryRel updateImpl(COREntryRel corEntryRel);
+
+	/**
+	 * Returns the cor entry rel with the primary key or throws a <code>NoSuchCOREntryRelException</code> if it could not be found.
+	 *
+	 * @param COREntryRelId the primary key of the cor entry rel
+	 * @return the cor entry rel
+	 * @throws NoSuchCOREntryRelException if a cor entry rel with the primary key could not be found
+	 */
+	public COREntryRel findByPrimaryKey(long COREntryRelId)
+		throws NoSuchCOREntryRelException;
+
+	/**
+	 * Returns the cor entry rel with the primary key or returns <code>null</code> if it could not be found.
+	 *
+	 * @param COREntryRelId the primary key of the cor entry rel
+	 * @return the cor entry rel, or <code>null</code> if a cor entry rel with the primary key could not be found
+	 */
+	public COREntryRel fetchByPrimaryKey(long COREntryRelId);
+
+	/**
+	 * Returns the cor entry rel where classNameId = &#63; and classPK = &#63; and COREntryId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 *
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param COREntryId the cor entry ID
+	 * @return the matching cor entry rel, or <code>null</code> if a matching cor entry rel could not be found
+	 */
+	public default COREntryRel fetchByC_C_C(
+		long classNameId, long classPK, long COREntryId) {
+
+		return fetchByC_C_C(classNameId, classPK, COREntryId, true);
+	}
+
+	/**
+	 * Returns all the cor entry rels where COREntryId = &#63;.
+	 *
+	 * @param COREntryId the cor entry ID
+	 * @return the matching cor entry rels
+	 */
+	public default java.util.List<COREntryRel> findByCOREntryId(
+		long COREntryId) {
+
+		return findByCOREntryId(
+			COREntryId, com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS, null, true);
+	}
+
+	/**
+	 * Returns a range of all the cor entry rels where COREntryId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.commerce.order.rule.model.impl.COREntryRelModelImpl</code>.
+	 * </p>
+	 *
+	 * @param COREntryId the cor entry ID
+	 * @param start the lower bound of the range of cor entry rels
+	 * @param end the upper bound of the range of cor entry rels (not inclusive)
+	 * @return the range of matching cor entry rels
+	 */
+	public default java.util.List<COREntryRel> findByCOREntryId(
+		long COREntryId, int start, int end) {
+
+		return findByCOREntryId(COREntryId, start, end, null, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the cor entry rels where COREntryId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.commerce.order.rule.model.impl.COREntryRelModelImpl</code>.
+	 * </p>
+	 *
+	 * @param COREntryId the cor entry ID
+	 * @param start the lower bound of the range of cor entry rels
+	 * @param end the upper bound of the range of cor entry rels (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching cor entry rels
+	 */
+	public default java.util.List<COREntryRel> findByCOREntryId(
+		long COREntryId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<COREntryRel>
+			orderByComparator) {
+
+		return findByCOREntryId(
+			COREntryId, start, end, orderByComparator, true);
+	}
+
+	/**
+	 * Returns all the cor entry rels where classNameId = &#63; and COREntryId = &#63;.
+	 *
+	 * @param classNameId the class name ID
+	 * @param COREntryId the cor entry ID
+	 * @return the matching cor entry rels
+	 */
+	public default java.util.List<COREntryRel> findByC_C(
+		long classNameId, long COREntryId) {
+
+		return findByC_C(
+			classNameId, COREntryId,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS, null, true);
+	}
+
+	/**
+	 * Returns a range of all the cor entry rels where classNameId = &#63; and COREntryId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.commerce.order.rule.model.impl.COREntryRelModelImpl</code>.
+	 * </p>
+	 *
+	 * @param classNameId the class name ID
+	 * @param COREntryId the cor entry ID
+	 * @param start the lower bound of the range of cor entry rels
+	 * @param end the upper bound of the range of cor entry rels (not inclusive)
+	 * @return the range of matching cor entry rels
+	 */
+	public default java.util.List<COREntryRel> findByC_C(
+		long classNameId, long COREntryId, int start, int end) {
+
+		return findByC_C(classNameId, COREntryId, start, end, null, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the cor entry rels where classNameId = &#63; and COREntryId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.commerce.order.rule.model.impl.COREntryRelModelImpl</code>.
+	 * </p>
+	 *
+	 * @param classNameId the class name ID
+	 * @param COREntryId the cor entry ID
+	 * @param start the lower bound of the range of cor entry rels
+	 * @param end the upper bound of the range of cor entry rels (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching cor entry rels
+	 */
+	public default java.util.List<COREntryRel> findByC_C(
+		long classNameId, long COREntryId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<COREntryRel>
+			orderByComparator) {
+
+		return findByC_C(
+			classNameId, COREntryId, start, end, orderByComparator, true);
+	}
+
+}
+// LIFERAY-SERVICE-BUILDER-HASH:732303458

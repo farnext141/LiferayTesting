@@ -1,0 +1,426 @@
+@component-name = "portal-platform-experience"
+definition {
+
+	property browser.chrome.version = "139.0";
+	property portal.release = "true";
+	property portal.upstream = "true";
+	property test.assert.warning.exceptions = "true";
+	property testray.main.component.name = "Instance Settings";
+
+	setUp {
+		TestCase.setUpPortalInstance();
+
+		User.firstLoginPG();
+	}
+
+	tearDown {
+		var testLiferayVirtualInstance = PropsUtil.get("test.liferay.virtual.instance");
+
+		if (${testLiferayVirtualInstance} == "true") {
+			PortalSettings.tearDownCP();
+
+			PortalInstances.tearDownCP();
+		}
+		else {
+			PortalSettings.tearDownCP();
+
+			JSONUser.tearDownNonAdminUsers();
+
+			Role.tearDownCP();
+
+			Organization.tearDownCP();
+
+			UserGroup.tearDownCP();
+
+			Site.tearDownCP();
+
+			WebContent.tearDownCP();
+
+			PagesAdmin.tearDownCP();
+		}
+	}
+
+	@description = "This test asserts that a user can add additional mail host name."
+	@priority = 3
+	test CanAddAdditionalMailHostName {
+		PortalSettings.gotoConfiguration(
+			configurationCategory = "Email",
+			configurationName = "Mail Host Names",
+			configurationScope = "Virtual Instance Scope");
+
+		AssertElementPresent(
+			key_fieldLabel = "Enter one mail host name",
+			locator1 = "FormFields#LABEL");
+
+		FormFields.editTextArea(
+			fieldName = "admin.mail.host.names",
+			fieldValue = "newhostname.com");
+
+		PortletEntry.save();
+
+		PortalSettings.gotoConfiguration(
+			configurationCategory = "Email",
+			configurationName = "Mail Host Names",
+			configurationScope = "Virtual Instance Scope");
+
+		FormFields.viewTextAreaValue(
+			fieldName = "admin.mail.host.names",
+			fieldValue = "newhostname.com");
+	}
+
+	@description = "This test add the contact information via appearance in Instance Configuration."
+	@priority = 3
+	test CanAddContactInformationInInstanceConfiguration {
+		PortalSettings.gotoConfiguration(
+			configurationCategory = "Instance Configuration",
+			configurationName = "Contact Information",
+			configurationScope = "Virtual Instance Scope");
+
+		for (var text : list "Street 1,Street 2,Street 3,City") {
+			var value1 = StringUtil.replace(${text}, " ", "");
+
+			Type(
+				key_text = ${text},
+				locator1 = "TextInput#ANY",
+				value1 = ${value1});
+		}
+
+		Type(
+			key_text = "Postal Code",
+			locator1 = "TextInput#ANY",
+			value1 = 116023);
+
+		Type(
+			key_text = "Number",
+			locator1 = "TextInput#ANY",
+			value1 = 041188120855);
+
+		Type(
+			key_text = "Extension",
+			locator1 = "TextInput#ANY",
+			value1 = 86);
+
+		Type(
+			key_text = "Email Address",
+			locator1 = "TextInput#ANY",
+			value1 = "testsample@liferay.com");
+
+		Type(
+			key_text = "URL",
+			locator1 = "TextInput#ANY",
+			value1 = "http://liferay.com");
+
+		Select(
+			locator1 = "Select#COUNTRY",
+			value1 = "China");
+
+		Select(
+			locator1 = "Select#REGION",
+			value1 = "Liaoning Sheng");
+
+		Select(
+			locator1 = "Select#ADDRESS_TYPE",
+			value1 = "Shipping");
+
+		PortletEntry.save();
+
+		PortalSettings.gotoConfiguration(
+			configurationCategory = "Instance Configuration",
+			configurationName = "Contact Information",
+			configurationScope = "Virtual Instance Scope");
+
+		for (var text : list "Street 1,Street 2,Street 3,City") {
+			var value1 = StringUtil.replace(${text}, " ", "");
+
+			AssertTextEquals(
+				key_text = ${text},
+				locator1 = "TextInput#ANY",
+				value1 = ${value1});
+		}
+
+		AssertTextEquals.assertPartialText(
+			locator1 = "Select#COUNTRY",
+			value1 = "China");
+
+		AssertTextEquals(
+			key_text = "Email Address",
+			locator1 = "TextInput#ANY",
+			value1 = "testsample@liferay.com");
+
+		AssertTextEquals(
+			key_text = "URL",
+			locator1 = "TextInput#ANY",
+			value1 = "http://liferay.com");
+	}
+
+	@description = "This test disable the Terms of Use via UI and assert the Terms of Use not required when a new user login."
+	@priority = 3
+	test CanChangeTheTermsOfUseNotRequired {
+		property custom.properties = "jsonws.web.service.paths.excludes=";
+
+		PortalSettings.gotoConfiguration(
+			configurationCategory = "Instance Configuration",
+			configurationName = "Terms of Use",
+			configurationScope = "Virtual Instance Scope");
+
+		FormFields.viewCheckboxChecked(fieldName = "terms-of-use-required");
+
+		FormFields.disableCheckbox(fieldName = "terms-of-use-required");
+
+		PortletEntry.save();
+
+		JSONUser.addUser(
+			userEmailAddress = "userea@liferay.com",
+			userFirstName = "userfn",
+			userLastName = "userln",
+			userScreenName = "usersn");
+
+		JSONUser.setFirstPassword(
+			requireReset = "false",
+			userEmailAddress = "userea@liferay.com");
+
+		User.logoutPG();
+
+		AssertClick(
+			locator1 = "UserBar#USER_SIGN_IN",
+			value1 = "Sign In");
+
+		Type.typePause(
+			locator1 = "TextInput#EMAIL_ADDRESS",
+			value1 = "userea@liferay.com");
+
+		TestCase.typePassword(password = PropsUtil.get("default.admin.password"));
+
+		User._clickSignInButton(localization = ${localization});
+
+		AssertElementNotPresent(locator1 = "Button#SIGN_IN");
+
+		AssertElementNotPresent(locator1 = "Button#I_AGREE");
+
+		User.answerPasswordReminder();
+
+		AssertElementPresent(locator1 = "UserBar#USER_AVATAR_IMAGE");
+	}
+
+	@description = "This test asserts that a user can delete site logo via portal setting."
+	@priority = 3
+	test CanDeleteSiteLogoViaAppearance {
+		Page.viewDefaultLogoPG();
+
+		PortalSettings.gotoConfiguration(
+			configurationCategory = "Instance Configuration",
+			configurationName = "Appearance",
+			configurationScope = "Virtual Instance Scope");
+
+		AssertElementPresent(
+			key_text = "Clear Logo",
+			locator1 = "Button#ANY_DISABLED");
+
+		PagesAdmin.uploadLogo(logoFile = "Document_2.png");
+
+		AssertElementPresent(
+			ariaLabel = "Clear Logo",
+			locator1 = "Button#ANY_WITH_ARIA_LABEL");
+
+		AssertElementNotPresent(
+			key_text = "Delete",
+			locator1 = "Button#ANY_DISABLED");
+
+		Navigator.openURL();
+
+		Page.viewCustomLogoPG();
+
+		PortalSettings.gotoConfiguration(
+			configurationCategory = "Instance Configuration",
+			configurationName = "Appearance",
+			configurationScope = "Virtual Instance Scope");
+
+		ClickNoError(
+			ariaLabel = "Clear Logo",
+			locator1 = "Button#ANY_WITH_ARIA_LABEL");
+
+		PortletEntry.save();
+
+		AssertElementPresent(
+			ariaLabel = "Clear Logo",
+			locator1 = "Button#ANY_WITH_ARIA_LABEL");
+
+		Navigator.openURL();
+
+		Page.viewDefaultLogoPG();
+	}
+
+	@description = "This test asserts that a user can disable site admin to use their own logo."
+	@priority = 3
+	test CanDisableSiteAdminToUseTheirOwnLogo {
+		PortalSettings.gotoConfiguration(
+			configurationCategory = "Instance Configuration",
+			configurationName = "Appearance",
+			configurationScope = "Virtual Instance Scope");
+
+		FormFields.disableCheckbox(fieldName = "logo");
+
+		PortletEntry.save();
+
+		HeadlessSite.addSite(siteName = "Site Name");
+
+		JSONLayout.addPublicLayout(
+			groupName = "Site Name",
+			layoutName = "Test Page");
+
+		Navigator.openSiteURL(siteName = "Site Name");
+
+		ProductMenu.gotoPortlet(
+			category = "Site Builder",
+			portlet = "Pages");
+
+		Click(locator1 = "Icon#HEADER_VERTICAL_ELLIPSIS");
+
+		MenuItem.click(menuItem = "Configuration");
+
+		AssertElementNotPresent(
+			key_panel = "Logo",
+			locator1 = "Panel#PANEL");
+	}
+
+	@priority = 4
+	test ExportedFactoryConfigurationCanBeImported {
+		property custom.properties = "module.framework.export.password.attributes=true";
+		property portal.acceptance = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		var openIdConnectClientId = PropsUtil.get("google.client.id.1");
+		var openIdConnectClientSecret = PropsUtil.get("google.client.secret.1");
+		var portalURL = PropsUtil.get("portal.url");
+
+		PortalSettings.gotoConfiguration(
+			configurationCategory = "SSO",
+			configurationName = "OpenID Connect Provider Connection",
+			configurationScope = "Virtual Instance Scope");
+
+		OpenIDConnect.addProvider(
+			openIdConnectClientId = ${openIdConnectClientId},
+			openIdConnectClientSecret = ${openIdConnectClientSecret},
+			providerName = "Google");
+
+		LexiconEntry.gotoEntry(rowEntry = "Google");
+
+		SystemSettings.exportConfiguration();
+
+		SystemSettings.deleteConfiguration();
+
+		var tempFileDirectory = selenium.getOutputDirName();
+
+		var exportConfigFile = FileUtil.exists(${tempFileDirectory});
+
+		if (${exportConfigFile} == "true") {
+			echo("The Configuration file for single factory is exported from edit page Successfully.");
+		}
+		else {
+			fail("FAIL! Cannot find the configuration file exported from edit page for single factory.");
+		}
+
+		var tempFileName = TestCase.getDownloadedTempFileName(fileNamePattern = "com.liferay.portal.security.sso.openid.connect.internal.configuration.OpenIdConnectProviderConfiguration*.config");
+
+		OSGiConfig.copyOSGiConfigFile(
+			osgiConfigFileBaseDir = ${tempFileDirectory},
+			osgiConfigFileName = ${tempFileName});
+
+		PortalSettings.gotoConfiguration(
+			configurationCategory = "SSO",
+			configurationName = "OpenID Connect Provider Connection",
+			configurationScope = "Virtual Instance Scope");
+
+		while (IsElementNotPresent(key_rowEntry = "Google", locator1 = "ContentRow#ENTRY_CONTENT_ENTRY_NAME")) {
+
+			// Pausing due to LRQA-75772, wait for the config file deploy.
+
+			Pause(value1 = 1000);
+
+			Refresh();
+
+			echo("Refreshed Page");
+		}
+
+		LexiconEntry.viewEntryName(rowEntry = "Google");
+
+		ApplicationsMenu.gotoRootPortlet(
+			panel = "Control Panel",
+			portlet = "System Settings");
+
+		SystemSettings.gotoConfiguration(
+			configurationCategory = "SSO",
+			configurationName = "OpenID Connect Provider Connection",
+			configurationScope = "System Scope");
+
+		LexiconEntry.viewNoEntry(rowEntry = "Google");
+
+		AssertElementPresent(locator1 = "Message#EMPTY_INFO_TAGLIB");
+	}
+
+	@priority = 4
+	test FactoryConfigurationAreInTheirProperScope {
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		var openIdConnectClientId = PropsUtil.get("google.client.id.1");
+		var openIdConnectClientSecret = PropsUtil.get("google.client.secret.1");
+
+		PortalSettings.gotoConfiguration(
+			configurationCategory = "SSO",
+			configurationName = "OpenID Connect Provider Connection",
+			configurationScope = "Virtual Instance Scope");
+
+		OpenIDConnect.addProvider(
+			openIdConnectClientId = ${openIdConnectClientId},
+			openIdConnectClientSecret = ${openIdConnectClientSecret},
+			providerName = "Google");
+
+		PortalInstances.openVirtualInstancesAdmin();
+
+		PortalInstances.addCP(
+			mailDomain = "www.able.com",
+			virtualHost = "www.able.com",
+			webId = "www.able.com");
+
+		PortalInstances.viewCP(virtualHost = "www.able.com");
+
+		User.firstLoginUI(
+			password = PropsUtil.get("default.admin.password"),
+			specificURL = "http://www.able.com:8080",
+			userEmailAddress = "test@www.able.com");
+
+		PortalSettings.gotoConfiguration(
+			baseURL = "http://www.able.com:8080",
+			configurationCategory = "SSO",
+			configurationName = "OpenID Connect Provider Connection",
+			configurationScope = "Virtual Instance Scope");
+
+		LexiconEntry.viewNoEntry(rowEntry = "Google");
+
+		AssertElementPresent(locator1 = "Message#EMPTY_INFO_TAGLIB");
+	}
+
+	@description = "This test asserts that a user can reset the value of a single configuration."
+	@priority = 4
+	test SingleConfigurationCanBeDeleted {
+		PortalSettings.gotoConfiguration(
+			configurationCategory = "Accounts",
+			configurationName = "Email Domains",
+			configurationScope = "Virtual Instance Scope");
+
+		AssertElementNotPresent(locator1 = "Icon#BODY_VERTICAL_ELLIPSIS");
+
+		PortalSettings.editConfigurationUsersPersonalMenuShowInControlMenu(toggleSwitchLabel = "Enable Email Domain Validation");
+
+		AssertElementPresent(locator1 = "Icon#BODY_VERTICAL_ELLIPSIS");
+
+		LexiconEntry.gotoEllipsisMenuItem(menuItem = "Reset Default Values");
+
+		PortalSettings.viewToggleSwitchNotChecked(portalSetting = "Enable Email Domain Validation");
+
+		AssertElementPresent(locator1 = "Button#SAVE");
+	}
+
+}

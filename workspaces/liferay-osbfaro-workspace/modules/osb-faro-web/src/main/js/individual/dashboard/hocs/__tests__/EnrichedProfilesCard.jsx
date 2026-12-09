@@ -1,0 +1,130 @@
+import * as API from 'shared/api';
+import EnrichedProfilesCard from '../EnrichedProfilesCard';
+import React from 'react';
+import {cleanup, getByText, render} from 'test/render';
+import {CredentialTypes} from 'shared/util/constants';
+import {DataSource} from 'shared/util/records';
+import {
+	getImmutableMock,
+	mockCSVDataSource,
+	mockLiferayDataSource,
+	mockSalesforceDataSource
+} from 'test/data';
+import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
+
+const DefaultComponent = props => (
+	<WorkspacePage>
+		<EnrichedProfilesCard {...props} />
+	</WorkspacePage>
+);
+
+describe('EnrichedProfilesCard', () => {
+	afterEach(() => {
+		jest.clearAllMocks();
+
+		cleanup();
+	});
+
+	it('should render', async () => {
+		const {container} = render(<DefaultComponent />);
+
+		jest.runAllTimers();
+
+		await waitForLoadingToBeRemoved(container);
+
+		expect(container).toMatchSnapshot();
+	});
+
+	it('should render a fallback display if count is not finite', async () => {
+		API.individuals.fetchEnrichedProfilesCount.mockReturnValue(
+			Promise.resolve({total: 0})
+		);
+
+		const {container} = render(<DefaultComponent />);
+
+		jest.runAllTimers();
+
+		await waitForLoadingToBeRemoved(container);
+
+		expect(container.querySelector('.total')).toHaveTextContent(
+			'0 Profiles'
+		);
+	});
+});
+
+describe('EnrichedProfilesCard Enrich Profiles Prompt', () => {
+	const baseDescription =
+		'should render a prompt to enrich profiles if the only connected datasource is DXP with no contacts configuration';
+
+	const enrichPrompt = /Know Your Audience Better/;
+
+	const assertHasEnrichPrompt = container => {
+		expect(getByText(container, enrichPrompt)).toBeInTheDocument();
+	};
+
+	it(baseDescription, () => {
+		const mockLiferay = getImmutableMock(
+			DataSource,
+			mockLiferayDataSource,
+			0,
+			{
+				credentials: {type: CredentialTypes.Token},
+				details: {contactsSelected: false}
+			}
+		);
+
+		const {container} = render(
+			<DefaultComponent dataSources={[mockLiferay]} />
+		);
+
+		assertHasEnrichPrompt(container);
+	});
+
+	it(`${baseDescription} and has a legacy authentication method`, () => {
+		const mockLiferay = getImmutableMock(
+			DataSource,
+			mockLiferayDataSource,
+			0,
+			{credentials: {type: CredentialTypes.OAuth2}}
+		);
+
+		const {container} = render(
+			<DefaultComponent dataSources={[mockLiferay]} />
+		);
+
+		assertHasEnrichPrompt(container);
+	});
+
+	it('should render a prompt to enrich profiles if there are no connected datasources', () => {
+		const {container} = render(<DefaultComponent dataSources={[]} />);
+
+		assertHasEnrichPrompt(container);
+	});
+
+	it('should render a prompt to enrich profiles if there are multiple DXPs without a contacts configuration', () => {
+		const {container} = render(
+			<DefaultComponent
+				dataSources={[
+					getImmutableMock(DataSource, mockLiferayDataSource),
+					getImmutableMock(DataSource, mockLiferayDataSource)
+				]}
+			/>
+		);
+
+		assertHasEnrichPrompt(container);
+	});
+
+	it('should NOT render a prompt if the only connected datasources are non-DXP', () => {
+		const {queryByText} = render(
+			<DefaultComponent
+				dataSources={[
+					getImmutableMock(DataSource, mockSalesforceDataSource),
+					getImmutableMock(DataSource, mockCSVDataSource)
+				]}
+			/>
+		);
+
+		expect(queryByText(enrichPrompt)).toBeNull();
+	});
+});

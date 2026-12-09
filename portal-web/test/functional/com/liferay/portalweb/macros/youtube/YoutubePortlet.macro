@@ -1,0 +1,32 @@
+definition {
+
+	@summary = "Default summary"
+	macro addVideoId(videoId = null) {
+		SelectFrame(locator1 = "IFrame#MODAL_BODY");
+
+		Type(
+			locator1 = "TextInput#URL",
+			value1 = ${videoId});
+	}
+
+	@summary = "Default summary"
+	macro assertVideoTitle(videoTitle = null) {
+		SelectFrame(locator1 = "YoutubePortlet#VIDEO_IFRAME");
+
+		AssertTextEquals.assertPartialText(
+			locator1 = "YoutubePortlet#VIDEO_TITLE",
+			value1 = ${videoTitle});
+
+		SelectFrameTop();
+	}
+
+	@summary = "Default summary"
+	macro viewPortletConfiguration(videoId = null) {
+		SelectFrame(locator1 = "IFrame#MODAL_BODY");
+
+		AssertTextEquals(
+			locator1 = "TextInput#URL",
+			value1 = ${videoId});
+	}
+
+}

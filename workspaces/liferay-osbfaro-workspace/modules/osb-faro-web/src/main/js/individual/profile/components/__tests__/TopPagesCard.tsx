@@ -1,0 +1,204 @@
+import BasePage from 'shared/components/base-page';
+import mockStore from 'test/mock-store';
+import React from 'react';
+import TopPagesCard from '../TopPagesCard';
+import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {MockedProvider} from '@apollo/client/testing';
+import {
+	mockSitesTopPagesReq,
+	mockPreferenceReq,
+	mockTimeRangeReq,
+} from 'test/graphql-data';
+import {Provider} from 'react-redux';
+import {RangeKeyTimeRanges} from 'shared/util/constants';
+import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
+
+const INDIVIDUAL_ID = 'ind-1';
+
+const MOCK_CONTEXT = {
+	filters: {},
+	individualId: INDIVIDUAL_ID,
+	individualName: 'Jane Doe',
+	router: {
+		params: {
+			channelId: '123',
+			groupId: '456',
+			id: INDIVIDUAL_ID,
+		},
+		query: {
+			rangeKey: RangeKeyTimeRanges.Last30Days,
+		},
+	},
+};
+
+const renderTopPagesCard = () =>
+	render(
+		<WorkspacePage>
+			<Provider store={mockStore()}>
+				<BasePage.Context.Provider value={MOCK_CONTEXT}>
+					<MockedProvider
+						addTypename={false}
+						mocks={[
+							mockTimeRangeReq(),
+							mockPreferenceReq(),
+							mockSitesTopPagesReq({
+								individualId: INDIVIDUAL_ID,
+							}),
+							mockSitesTopPagesReq({
+								individualId: INDIVIDUAL_ID,
+								sort: {
+									column: 'entrancesMetric',
+									type: 'DESC',
+								},
+							}),
+						]}
+					>
+						<TopPagesCard />
+					</MockedProvider>
+				</BasePage.Context.Provider>
+			</Provider>
+		</WorkspacePage>
+	);
+
+const mockEmptyIndividualTopPagesReq = () => ({
+	...mockSitesTopPagesReq({individualId: INDIVIDUAL_ID}),
+	result: {
+		data: {
+			pages: {
+				__typename: 'AssetMetricBag',
+				assetMetrics: [],
+				total: 0,
+			},
+		},
+	},
+});
+
+const renderTopPagesCardWithoutPages = () =>
+	render(
+		<WorkspacePage>
+			<Provider store={mockStore()}>
+				<BasePage.Context.Provider value={MOCK_CONTEXT}>
+					<MockedProvider
+						addTypename={false}
+						mocks={[
+							mockTimeRangeReq(),
+							mockPreferenceReq(),
+							mockEmptyIndividualTopPagesReq(),
+						]}
+					>
+						<TopPagesCard />
+					</MockedProvider>
+				</BasePage.Context.Provider>
+			</Provider>
+		</WorkspacePage>
+	);
+
+/**
+ * Renders with no mock for the pages query on purpose: the card must not run
+ * it, and Apollo surfaces an unmatched query as an error state.
+ */
+
+const renderTopPagesCardWithoutIndividual = () =>
+	render(
+		<WorkspacePage>
+			<Provider store={mockStore()}>
+				<BasePage.Context.Provider
+					value={{
+						...MOCK_CONTEXT,
+						individualId: undefined,
+						individualName: undefined,
+					}}
+				>
+					<MockedProvider
+						addTypename={false}
+						mocks={[mockTimeRangeReq(), mockPreferenceReq()]}
+					>
+						<TopPagesCard />
+					</MockedProvider>
+				</BasePage.Context.Provider>
+			</Provider>
+		</WorkspacePage>
+	);
+
+describe('TopPagesCard', () => {
+	afterEach(cleanup);
+
+	it('should render the card with a tab per metric', async () => {
+		const {container} = renderTopPagesCard();
+
+		await waitForLoadingToBeRemoved(container);
+
+		expect(screen.getByText('TOP PAGES')).toBeInTheDocument();
+		expect(screen.getByText(/^visited pages$/i)).toBeInTheDocument();
+		expect(screen.getByText(/^entrance pages$/i)).toBeInTheDocument();
+		expect(screen.getByText(/^exit pages$/i)).toBeInTheDocument();
+	});
+
+	it('should render the unique visitors of the pages of the individual', async () => {
+		const {container} = renderTopPagesCard();
+
+		await waitForLoadingToBeRemoved(container);
+
+		expect(screen.getByText('My asset A')).toBeInTheDocument();
+		expect(screen.getByText('20')).toBeInTheDocument();
+	});
+
+	it('should link the page title to the individual filtered page dashboard', async () => {
+		const {container} = renderTopPagesCard();
+
+		await waitForLoadingToBeRemoved(container);
+
+		const href = screen
+			.getByText('My asset A')
+			.closest('a')
+			?.getAttribute('href');
+
+		expect(href).toBe(
+			'/page-overview?individualId=ind-1&individualName=Jane+Doe&title=My+asset+A&touchpoint=123'
+		);
+	});
+
+	it('should sort by entrances on the entrance pages tab', async () => {
+		const {container} = renderTopPagesCard();
+
+		await waitForLoadingToBeRemoved(container);
+
+		fireEvent.click(screen.getByText(/^entrance pages$/i));
+
+		expect(await screen.findByText('My asset A')).toBeInTheDocument();
+		expect(screen.getByText('10')).toBeInTheDocument();
+	});
+
+	it('should not render the footer action', async () => {
+		const {container} = renderTopPagesCard();
+
+		await waitForLoadingToBeRemoved(container);
+
+		expect(screen.queryByText(/^view all$/i)).toBeNull();
+	});
+
+	it('should request nothing while the individual is unknown', async () => {
+		renderTopPagesCardWithoutIndividual();
+
+		expect(
+			await screen.findByText(/^no pages available$/i)
+		).toBeInTheDocument();
+		expect(
+			screen.queryByText(/^an unexpected error occurred\.$/i)
+		).toBeNull();
+	});
+
+	it('should render the empty state when the individual has no pages', async () => {
+		const {container} = renderTopPagesCardWithoutPages();
+
+		await waitForLoadingToBeRemoved(container);
+
+		expect(
+			await screen.findByText(/^no pages available$/i)
+		).toBeInTheDocument();
+		expect(
+			screen.getByText(/^pages will appear here when available\.$/i)
+		).toBeInTheDocument();
+	});
+});

@@ -1,0 +1,31 @@
+definition {
+
+	@summary = "Default summary"
+	macro addProductToWishList(productName = null) {
+		for (var productList : list ${productName}) {
+			CommerceProducts.searchProduct(search = ${productList});
+
+			Click(
+				key_productName = ${productList},
+				locator1 = "CommerceEntry#PRODUCT_CARD_ADD_TO_WISH_LIST_BUTTON");
+
+			AssertElementPresent(
+				key_productName = ${productList},
+				locator1 = "CommerceEntry#PRODUCT_CARD_ASSERT_WISH_LIST_HEART_FULL");
+		}
+	}
+
+	@summary = "Default summary"
+	macro assertWishListProduct(wishListName = null, productName = null) {
+		AssertElementPresent(
+			locator1 = "CommerceEntry#WISH_LIST_NAME",
+			wishListName = ${wishListName});
+
+		for (var productList : list ${productName}) {
+			AssertTextEquals(
+				locator1 = "AppBuilder#ITEM_ON_THE_TABLE",
+				value1 = ${productList});
+		}
+	}
+
+}

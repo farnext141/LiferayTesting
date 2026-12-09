@@ -1,0 +1,164 @@
+<?xml version="1.0"?>
+
+<project basedir="." default="test" name="portal-test-tck" xmlns:antelope="antlib:ise.antelope.tasks" xmlns:if="ant:if">
+	<import file="build-test.xml" />
+
+	<fail message="Please set the property ${tck.home}." unless="tck.home" />
+
+	<macrodef name="prepare-chrome-driver">
+		<sequential>
+			<property name="tck.chrome.driver.zip" value="chromedriver_linux64.zip" />
+			<property name="tck.chrome.driver.version" value="100.0.4896.60" />
+
+			<mirrors-get
+				dest="tools/selenium/${tck.chrome.driver.zip}"
+				src="https://chromedriver.storage.googleapis.com/${tck.chrome.driver.version}/${tck.chrome.driver.zip}"
+			/>
+
+			<stop-chrome-driver />
+
+			<unzip
+				dest="tools/selenium"
+				src="tools/selenium/${tck.chrome.driver.zip}"
+			/>
+
+			<if>
+				<os family="unix" />
+				<then>
+					<chmod
+						file="tools/selenium/chromedriver"
+						perm="a+x"
+					/>
+				</then>
+			</if>
+		</sequential>
+	</macrodef>
+
+	<target name="prepare-tck">
+
+		<!--
+		Prepare TCK target is expected by CI.
+		-->
+
+		<echo>prepare-tck</echo>
+	</target>
+
+	<target name="prepare-tck-app-server">
+		<antcall target="prepare-portal-ssl" />
+
+		<propertycopy from="app.server.${app.server.type}.classes.portal.dir" name="app.server.classes.portal.dir" override="true" />
+
+		<get-database-property property.name="database.version" />
+
+		<replace
+			file="${app.server.dir}/webapps/ROOT/WEB-INF/web.xml"
+			token="&lt;session-timeout&gt;15&lt;/session-timeout&gt;"
+			value="&lt;session-timeout&gt;${test.session.timeout[tck]}&lt;/session-timeout&gt;"
+		/>
+
+		<antcall if:set="env.JENKINS_HOME" target="prepare-portal-ext-properties">
+			<param name="app.server.classes.portal.dir" value="${app.server.classes.portal.dir}" />
+		</antcall>
+
+		<echo append="true" file="${app.server.classes.portal.dir}/portal-ext.properties"><![CDATA[
+			browser.launcher.url=
+			enterprise.product.notification.enabled=false
+			module.framework.auto.deploy.interval=2000
+			passwords.default.policy.change.required=false
+			setup.wizard.enabled=false
+			terms.of.use.required=false
+			theme.portlet.decorate.default=false
+			users.reminder.queries.enabled=false
+			users.reminder.queries.custom.question.enabled=false
+			web.server.https.port=8443]]></echo>
+
+		<echo file="${liferay.home}/osgi/configs/com.liferay.frontend.js.spa.web.internal.configuration.SPAConfiguration.config" force="true">enabled=b"false"</echo>
+
+		<exec dir="${tck.home}/.." executable="mvn" failonerror="true">
+			<arg value="-Dmaven.javadoc.skip=true" />
+			<arg value="-P" />
+			<arg value="all,liferay" />
+			<arg value="clean" />
+			<arg value="install" />
+		</exec>
+
+		<copy
+			flatten="true"
+			todir="${liferay.home}/deploy/"
+		>
+			<fileset
+				dir="${tck.home}"
+				includes="**/target/tck-*.war"
+			/>
+		</copy>
+
+		<if>
+			<not>
+				<isset property="env.JENKINS_HOME" />
+			</not>
+			<then>
+				<update-gradle-properties />
+			</then>
+		</if>
+
+		<echo
+			file="${liferay.home}/osgi/configs/com.liferay.portlet.tck.bridge.configuration.PortletTCKBridgeConfiguration.config"
+		>configFile="${tck.home}/deploy/target/generated-resources/xml/final/pluto-portal-driver-config.xml"</echo
+	>
+		<gradle-execute dir="modules/test/portlet-tck-bridge" task="deploy" />
+
+		<propertycopy from="app.server.${app.server.type}.bin.dir" name="app.server.bin.dir" override="true" />
+
+		<prepare-selenium-login-config />
+
+		<antcall inheritall="false" target="start-app-server">
+			<param name="app.server.bin.dir" value="${app.server.bin.dir}" />
+		</antcall>
+	</target>
+
+	<target name="run-tck-tests">
+		<var name="tck.login.url" value="http://localhost:8080/group/portlet-tck?SM_USER=test@liferay.com" />
+
+		<var name="tck.properties" value="-Dtest.context.base='${test.context.base[tck]}' -Dtest.server.username.id='${test.server.username.id[tck]}' -Dtest.server.username='${test.server.username[tck]}' -Dtest.server.password.id='${test.server.password.id[tck]}' -Dtest.server.password='${test.server.password[tck]}' -Dtest.timeout='${test.timeout[tck]}' -Dtest.ignore.list.file=${project.dir}/tools/tck/ignoredTestCases.xml -Dtest.non.exclusive.file=${project.dir}/tools/tck/nonExclusiveTestCases.xml -Dtest.server.login.url=${tck.login.url}" />
+
+		<if>
+			<isset property="env.JENKINS_HOME" />
+			<then>
+				<stop-docker-browser />
+
+				<start-docker-browser />
+
+				<get-browser-property property.name="browser.host" />
+
+				<var name="chrome.properties" value="-Dtest.browser.webDriver.url=http://${browser.host}:4444" />
+			</then>
+			<else>
+				<prepare-chrome-driver />
+
+				<propertycopy from="browser.${browser.type[tck]}.version" name="tck.browser.version" silent="true" />
+				<propertycopy from="browser.${browser.type[tck]}.bin.file[${tck.browser.version}]" name="tck.browser.bin.file" silent="true" />
+
+				<var name="chrome.properties" value="-Dtest.browser.binary=${tck.browser.bin.file} -Dtest.browser.webDriver=${project.dir}/tools/tck/../selenium/chromedriver" />
+			</else>
+		</if>
+
+		<exec dir="${tck.home}" executable="mvn" failonerror="false">
+			<arg line="-Pliferay,run-tck -Djava.awt.headless=true ${tck.properties} -Dtest.browser=${browser.type[tck]} ${chrome.properties} -Dtest.list.file=${tck.home}/driver/target/classes/generated-resources/xml/final/test.xml -Dtest.server.login.url=${tck.login.url} test" />
+		</exec>
+
+		<if>
+			<available file="${tck.home}/driver/target/surefire-reports/TEST-jakarta.portlet.tck.driver.TCKLiferayTestDriver.xml" />
+			<then>
+				<mkdir dir="${project.dir}/tools/tck/test-results" />
+
+				<copy
+					file="${tck.home}/driver/target/surefire-reports/TEST-jakarta.portlet.tck.driver.TCKLiferayTestDriver.xml"
+					tofile="${project.dir}/tools/tck/test-results/TEST-jakarta.portlet.tck.driver.TCKLiferayTestDriver-${browser.type[tck]}.xml"
+				/>
+			</then>
+			<else>
+				<fail message="No TCK tests were run with ${browser.type[tck]}." />
+			</else>
+		</if>
+	</target>
+</project>

@@ -1,0 +1,1190 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.style.book.service.impl;
+
+import com.liferay.exportimport.kernel.lar.PortletDataContext;
+import com.liferay.frontend.token.definition.FrontendToken;
+import com.liferay.frontend.token.definition.util.FrontendTokenDefinitionUtil;
+import com.liferay.frontend.token.definition.validator.FrontendTokenDefinitionJSONValidator;
+import com.liferay.petra.string.CharPool;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.aop.AopService;
+import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.json.validator.JSONValidatorException;
+import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
+import com.liferay.portal.kernel.dao.orm.ExportActionableDynamicQuery;
+import com.liferay.portal.kernel.dao.orm.Property;
+import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
+import com.liferay.portal.kernel.dao.orm.WildcardMode;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.json.JSONException;
+import com.liferay.portal.kernel.json.JSONFactory;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.ModelHintsUtil;
+import com.liferay.portal.kernel.model.Repository;
+import com.liferay.portal.kernel.model.SystemEventConstants;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
+import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
+import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.search.Indexable;
+import com.liferay.portal.kernel.search.IndexableType;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.systemevent.SystemEvent;
+import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.UniqueUtil;
+import com.liferay.portal.kernel.util.Validator;
+import com.liferay.style.book.constants.StyleBookConstants;
+import com.liferay.style.book.constants.StyleBookPortletKeys;
+import com.liferay.style.book.exception.DuplicateStyleBookEntryFrontendTokenException;
+import com.liferay.style.book.exception.DuplicateStyleBookEntryKeyException;
+import com.liferay.style.book.exception.DuplicateStyleBookEntryNameException;
+import com.liferay.style.book.exception.StyleBookEntryFileException;
+import com.liferay.style.book.exception.StyleBookEntryFrontendTokenDefinitionException;
+import com.liferay.style.book.exception.StyleBookEntryFrontendTokenException;
+import com.liferay.style.book.exception.StyleBookEntryFrontendTokensValuesException;
+import com.liferay.style.book.exception.StyleBookEntryNameException;
+import com.liferay.style.book.exception.StyleBookEntryThemeIdException;
+import com.liferay.style.book.internal.util.StyleBookEntryFrontendTokensValuesUtil;
+import com.liferay.style.book.internal.util.StyleBookEntryPreviewFileEntryUtil;
+import com.liferay.style.book.model.StyleBookEntry;
+import com.liferay.style.book.model.StyleBookEntryVersion;
+import com.liferay.style.book.service.base.StyleBookEntryLocalServiceBaseImpl;
+
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+
+/**
+ * @author Eudaldo Alonso
+ * @author Thiago Buarque
+ * @see    StyleBookEntryLocalServiceBaseImpl
+ */
+@Component(
+	property = "model.class.name=com.liferay.style.book.model.StyleBookEntry",
+	service = AopService.class
+)
+public class StyleBookEntryLocalServiceImpl
+	extends StyleBookEntryLocalServiceBaseImpl {
+
+	@Indexable(type = IndexableType.REINDEX)
+	@Override
+	public StyleBookEntry addStyleBookEntry(
+			String externalReferenceCode, long userId, long groupId,
+			boolean defaultStyleBookEntry, String frontendTokenDefinition,
+			String frontendTokensValues, String name, String styleBookEntryKey,
+			String themeId, ServiceContext serviceContext)
+		throws PortalException {
+
+		User user = _userLocalService.getUser(userId);
+
+		long companyId = user.getCompanyId();
+
+		if (serviceContext != null) {
+			companyId = serviceContext.getCompanyId();
+		}
+		else {
+			serviceContext = new ServiceContext();
+		}
+
+		_validate(groupId, name, null);
+
+		_validateFrontendTokenDefinition(frontendTokenDefinition);
+
+		frontendTokensValues =
+			StyleBookEntryFrontendTokensValuesUtil.
+				normalizeFrontendTokensValues(
+					frontendTokenDefinition, frontendTokensValues, themeId);
+
+		_validateFrontendTokensValues(frontendTokensValues, null);
+
+		if (Validator.isNull(styleBookEntryKey)) {
+			styleBookEntryKey = generateStyleBookEntryKey(groupId, name);
+		}
+		else {
+			styleBookEntryKey = _getStyleBookEntryKey(styleBookEntryKey);
+		}
+
+		_validateStyleBookEntryKey(groupId, styleBookEntryKey);
+
+		StyleBookEntry styleBookEntry = create();
+
+		String uuid = serviceContext.getUuid();
+
+		if (Validator.isNotNull(uuid)) {
+			styleBookEntry.setUuid(uuid);
+		}
+
+		styleBookEntry.setExternalReferenceCode(externalReferenceCode);
+		styleBookEntry.setGroupId(groupId);
+		styleBookEntry.setCompanyId(companyId);
+		styleBookEntry.setUserId(user.getUserId());
+		styleBookEntry.setUserName(user.getFullName());
+		styleBookEntry.setModifiedDate(
+			serviceContext.getModifiedDate(new Date()));
+		styleBookEntry.setFrontendTokenDefinition(frontendTokenDefinition);
+		styleBookEntry.setFrontendTokensValues(frontendTokensValues);
+		styleBookEntry.setName(name);
+		styleBookEntry.setStyleBookEntryKey(styleBookEntryKey);
+
+		if (Validator.isNull(themeId)) {
+			throw new StyleBookEntryThemeIdException.MustNotBeNull();
+		}
+
+		styleBookEntry.setThemeId(themeId);
+
+		if (defaultStyleBookEntry) {
+			_unsetDefaultStyleBookEntries(groupId, 0, themeId);
+
+			styleBookEntry.setDefaultStyleBookEntry(true);
+		}
+
+		return publishDraft(styleBookEntry);
+	}
+
+	@Indexable(type = IndexableType.REINDEX)
+	@Override
+	public StyleBookEntry copyStyleBookEntry(
+			long userId, long groupId, long sourceStyleBookEntryId,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		StyleBookEntry sourceStyleBookEntry = getStyleBookEntry(
+			sourceStyleBookEntryId);
+
+		String name = UniqueUtil.getUniqueValue(
+			"copy",
+			uniqueValue -> {
+				StyleBookEntry existingStyleBookEntry =
+					styleBookEntryPersistence.fetchByG_LikeN_First(
+						sourceStyleBookEntry.getGroupId(), uniqueValue, null);
+
+				if (existingStyleBookEntry == null) {
+					return true;
+				}
+
+				return false;
+			},
+			sourceStyleBookEntry.getName());
+
+		StyleBookEntry targetStyleBookEntry = addStyleBookEntry(
+			null, userId, groupId, false,
+			sourceStyleBookEntry.getFrontendTokenDefinition(),
+			sourceStyleBookEntry.getFrontendTokensValues(), name,
+			StringPool.BLANK, sourceStyleBookEntry.getThemeId(),
+			serviceContext);
+
+		long previewFileEntryId = _copyStyleBookEntryPreviewFileEntry(
+			userId, groupId, sourceStyleBookEntry, targetStyleBookEntry);
+
+		StyleBookEntry draftStyleBookEntry = fetchDraft(sourceStyleBookEntry);
+
+		if (draftStyleBookEntry != null) {
+			StyleBookEntry copyDraftStyleBookEntry = getDraft(
+				targetStyleBookEntry);
+
+			copyDraftStyleBookEntry.setFrontendTokenDefinition(
+				draftStyleBookEntry.getFrontendTokenDefinition());
+			copyDraftStyleBookEntry.setFrontendTokensValues(
+				draftStyleBookEntry.getFrontendTokensValues());
+
+			updateDraft(copyDraftStyleBookEntry);
+		}
+
+		return updatePreviewFileEntryId(
+			targetStyleBookEntry.getStyleBookEntryId(), previewFileEntryId,
+			serviceContext);
+	}
+
+	@Override
+	public void deleteStyleBookEntries(long groupId) throws PortalException {
+		for (StyleBookEntry styleBookEntry :
+				styleBookEntryPersistence.findByGroupId_Head(groupId, true)) {
+
+			styleBookEntryLocalService.deleteStyleBookEntry(styleBookEntry);
+		}
+	}
+
+	@Override
+	public StyleBookEntry deleteStyleBookEntry(long styleBookEntryId)
+		throws PortalException {
+
+		return styleBookEntryLocalService.deleteStyleBookEntry(
+			getStyleBookEntry(styleBookEntryId));
+	}
+
+	@Override
+	public StyleBookEntry deleteStyleBookEntry(
+			String externalReferenceCode, long groupId)
+		throws PortalException {
+
+		return styleBookEntryLocalService.deleteStyleBookEntry(
+			getStyleBookEntryByExternalReferenceCode(
+				externalReferenceCode, groupId));
+	}
+
+	@Indexable(type = IndexableType.DELETE)
+	@Override
+	@SystemEvent(
+		action = SystemEventConstants.ACTION_SKIP,
+		type = SystemEventConstants.TYPE_DELETE
+	)
+	public StyleBookEntry deleteStyleBookEntry(StyleBookEntry styleBookEntry)
+		throws PortalException {
+
+		if (styleBookEntry.getPreviewFileEntryId() > 0) {
+			_deletePreviewFileEntry(
+				styleBookEntry.getGroupId(),
+				styleBookEntry.getPreviewFileEntryId());
+		}
+
+		return delete(styleBookEntry);
+	}
+
+	@Override
+	public StyleBookEntry fetchDefaultStyleBookEntry(
+		long groupId, String themeId) {
+
+		return styleBookEntryPersistence.fetchByG_D_T_Head_First(
+			groupId, true, themeId, true, null);
+	}
+
+	@Override
+	public StyleBookEntry fetchStyleBookEntry(
+		long groupId, String styleBookEntryKey) {
+
+		return styleBookEntryPersistence.fetchByG_SBEK_First(
+			groupId, _getStyleBookEntryKey(styleBookEntryKey), null);
+	}
+
+	@Override
+	public StyleBookEntry fetchStyleBookEntryByUuidAndGroupId(
+		String uuid, long groupId) {
+
+		StyleBookEntry styleBookEntry =
+			styleBookEntryPersistence.fetchByUUID_G_Head(uuid, groupId, true);
+
+		if (styleBookEntry != null) {
+			return styleBookEntry;
+		}
+
+		return styleBookEntryPersistence.fetchByUUID_G_Head(
+			uuid, groupId, false);
+	}
+
+	@Override
+	public String generateStyleBookEntryKey(long groupId, String name) {
+		String styleBookEntryKey = _getStyleBookEntryKey(name);
+
+		styleBookEntryKey = StringUtil.replace(
+			styleBookEntryKey, CharPool.SPACE, CharPool.DASH);
+
+		String curStyleBookEntryKey = styleBookEntryKey;
+
+		int count = 0;
+
+		while (true) {
+			StyleBookEntry styleBookEntry = fetchStyleBookEntry(
+				groupId, curStyleBookEntryKey);
+
+			if (styleBookEntry == null) {
+				return curStyleBookEntryKey;
+			}
+
+			curStyleBookEntryKey = styleBookEntryKey + CharPool.DASH + count++;
+		}
+	}
+
+	@Override
+	public String generateStyleBookEntryName(long groupId, String name) {
+		return generateStyleBookEntryName(groupId, name, 0);
+	}
+
+	@Override
+	public String generateStyleBookEntryName(
+		long groupId, String name, long styleBookEntryId) {
+
+		String newName = name;
+
+		for (int count = 1;; count++) {
+			StyleBookEntry styleBookEntry =
+				styleBookEntryPersistence.fetchByG_N_Head_First(
+					groupId, newName, true, null);
+
+			if ((styleBookEntry == null) ||
+				(styleBookEntry.getStyleBookEntryId() == styleBookEntryId)) {
+
+				return newName;
+			}
+
+			newName = StringUtil.appendParentheticalSuffix(name, count);
+		}
+	}
+
+	@Override
+	public ExportActionableDynamicQuery getExportActionableDynamicQuery(
+		PortletDataContext portletDataContext) {
+
+		ExportActionableDynamicQuery exportActionableDynamicQuery =
+			super.getExportActionableDynamicQuery(portletDataContext);
+
+		ActionableDynamicQuery.AddCriteriaMethod addCriteriaMethod =
+			exportActionableDynamicQuery.getAddCriteriaMethod();
+
+		exportActionableDynamicQuery.setAddCriteriaMethod(
+			dynamicQuery -> {
+				addCriteriaMethod.addCriteria(dynamicQuery);
+
+				Property headProperty = PropertyFactoryUtil.forName("head");
+
+				dynamicQuery.add(headProperty.eq(true));
+			});
+
+		exportActionableDynamicQuery.setGroupId(
+			portletDataContext.getScopeGroupId());
+
+		return exportActionableDynamicQuery;
+	}
+
+	@Override
+	public List<StyleBookEntry> getStyleBookEntries(
+		long groupId, int start, int end,
+		OrderByComparator<StyleBookEntry> orderByComparator) {
+
+		return styleBookEntryPersistence.findByGroupId_Head(
+			groupId, true, start, end, orderByComparator);
+	}
+
+	@Override
+	public List<StyleBookEntry> getStyleBookEntries(
+		long groupId, String themeId) {
+
+		return styleBookEntryPersistence.findByG_T_Head(groupId, themeId, true);
+	}
+
+	@Override
+	public List<StyleBookEntry> getStyleBookEntries(
+		long groupId, String name, int start, int end,
+		OrderByComparator<StyleBookEntry> orderByComparator) {
+
+		return styleBookEntryPersistence.findByG_LikeN_Head(
+			groupId, _customSQL.keywords(name, false, WildcardMode.SURROUND)[0],
+			true, start, end, orderByComparator);
+	}
+
+	@Override
+	public List<StyleBookEntry> getStyleBookEntries(
+		long[] groupIds, int start, int end,
+		OrderByComparator<StyleBookEntry> orderByComparator) {
+
+		if (ArrayUtil.isEmpty(groupIds)) {
+			return Collections.emptyList();
+		}
+
+		return styleBookEntryPersistence.findByGroupId_Head(
+			groupIds, true, start, end, orderByComparator);
+	}
+
+	@Override
+	public List<StyleBookEntry> getStyleBookEntries(
+		long[] groupIds, String themeId) {
+
+		if (ArrayUtil.isEmpty(groupIds)) {
+			return Collections.emptyList();
+		}
+
+		return styleBookEntryPersistence.findByG_T_Head(
+			groupIds, themeId, true);
+	}
+
+	@Override
+	public List<StyleBookEntry> getStyleBookEntries(
+		long[] groupIds, String themeId, int start, int end,
+		OrderByComparator<StyleBookEntry> orderByComparator) {
+
+		if (ArrayUtil.isEmpty(groupIds)) {
+			return Collections.emptyList();
+		}
+
+		return styleBookEntryPersistence.findByG_T_Head(
+			groupIds, themeId, true, start, end, orderByComparator);
+	}
+
+	@Override
+	public List<StyleBookEntry> getStyleBookEntries(
+		long[] groupIds, String name, String themeId, int start, int end,
+		OrderByComparator<StyleBookEntry> orderByComparator) {
+
+		if (ArrayUtil.isEmpty(groupIds)) {
+			return Collections.emptyList();
+		}
+
+		return styleBookEntryPersistence.findByG_LikeN_T_Head(
+			groupIds,
+			_customSQL.keywords(name, false, WildcardMode.SURROUND)[0], themeId,
+			true, start, end, orderByComparator);
+	}
+
+	@Override
+	public List<StyleBookEntry> getStyleBookEntriesByUuidAndCompanyId(
+		String uuid, long companyId) {
+
+		return styleBookEntryPersistence.findByUuid_C(uuid, companyId);
+	}
+
+	@Override
+	public int getStyleBookEntriesCount(long groupId) {
+		return styleBookEntryPersistence.countByGroupId_Head(groupId, true);
+	}
+
+	@Override
+	public int getStyleBookEntriesCount(long groupId, String name) {
+		return styleBookEntryPersistence.countByG_LikeN_Head(
+			groupId, _customSQL.keywords(name, false, WildcardMode.SURROUND)[0],
+			true);
+	}
+
+	@Override
+	public int getStyleBookEntriesCount(long[] groupIds, String themeId) {
+		if (ArrayUtil.isEmpty(groupIds)) {
+			return 0;
+		}
+
+		return styleBookEntryPersistence.countByG_T_Head(
+			groupIds, themeId, true);
+	}
+
+	@Override
+	public int getStyleBookEntriesCount(
+		long[] groupIds, String name, String themeId) {
+
+		if (ArrayUtil.isEmpty(groupIds)) {
+			return 0;
+		}
+
+		return styleBookEntryPersistence.countByG_LikeN_T_Head(
+			groupIds,
+			_customSQL.keywords(name, false, WildcardMode.SURROUND)[0], themeId,
+			true);
+	}
+
+	@Indexable(type = IndexableType.REINDEX)
+	@Override
+	public StyleBookEntry publishDraft(StyleBookEntry draftStyleBookEntry)
+		throws PortalException {
+
+		StyleBookEntry publishedStyleBookEntry = fetchStyleBookEntry(
+			draftStyleBookEntry.getHeadId());
+
+		if (publishedStyleBookEntry != null) {
+			draftStyleBookEntry.setDefaultStyleBookEntry(
+				publishedStyleBookEntry.isDefaultStyleBookEntry());
+		}
+
+		return super.publishDraft(draftStyleBookEntry);
+	}
+
+	@Indexable(type = IndexableType.REINDEX)
+	@Override
+	public StyleBookEntry updateDefaultStyleBookEntry(
+			long styleBookEntryId, boolean defaultStyleBookEntry)
+		throws PortalException {
+
+		StyleBookEntry styleBookEntry = fetchStyleBookEntry(styleBookEntryId);
+
+		if (styleBookEntry != null) {
+			styleBookEntry = fetchPublished(styleBookEntry);
+		}
+
+		if (styleBookEntry == null) {
+			return null;
+		}
+
+		if (defaultStyleBookEntry) {
+			_unsetDefaultStyleBookEntries(
+				styleBookEntry.getGroupId(),
+				styleBookEntry.getStyleBookEntryId(),
+				styleBookEntry.getThemeId());
+		}
+
+		styleBookEntry.setDefaultStyleBookEntry(defaultStyleBookEntry);
+
+		_updateDraftDefaultStyleBookEntry(
+			defaultStyleBookEntry, styleBookEntry);
+
+		return styleBookEntryPersistence.update(styleBookEntry);
+	}
+
+	@Indexable(type = IndexableType.REINDEX)
+	@Override
+	public StyleBookEntry updateFrontendTokenDefinition(
+			long styleBookEntryId, String frontendTokenDefinition,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		StyleBookEntry styleBookEntry =
+			styleBookEntryPersistence.findByPrimaryKey(styleBookEntryId);
+
+		_validateFrontendTokenDefinition(frontendTokenDefinition);
+
+		styleBookEntry.setFrontendTokenDefinition(frontendTokenDefinition);
+
+		StyleBookEntry draftStyleBookEntry = fetchDraft(styleBookEntry);
+
+		if (draftStyleBookEntry != null) {
+			draftStyleBookEntry.setFrontendTokenDefinition(
+				frontendTokenDefinition);
+
+			updateDraft(draftStyleBookEntry);
+		}
+
+		return styleBookEntryPersistence.update(styleBookEntry, serviceContext);
+	}
+
+	@Indexable(type = IndexableType.REINDEX)
+	@Override
+	public StyleBookEntry updateFrontendTokenDefinition(
+			long styleBookEntryId, String cssVariableMappingValue,
+			String defaultValue, String editorType,
+			String frontendTokenCategoryLabel, String frontendTokenCategoryName,
+			String frontendTokenDescription, String frontendTokenLabel,
+			String frontendTokenName, String frontendTokenSetDescription,
+			String frontendTokenSetLabel, String frontendTokenSetName,
+			String frontendTokenType, ServiceContext serviceContext)
+		throws PortalException {
+
+		_validateFrontendToken(
+			cssVariableMappingValue, defaultValue, frontendTokenCategoryLabel,
+			frontendTokenCategoryName, frontendTokenLabel, frontendTokenName,
+			frontendTokenSetLabel, frontendTokenSetName, frontendTokenType);
+
+		StyleBookEntry styleBookEntry = getStyleBookEntry(styleBookEntryId);
+
+		if (styleBookEntry.isHead()) {
+			styleBookEntry = getDraft(styleBookEntryId);
+		}
+
+		JSONObject frontendTokenDefinitionJSONObject =
+			FrontendTokenDefinitionUtil.parseFrontendTokenDefinitionJSONObject(
+				styleBookEntry.getFrontendTokenDefinition());
+
+		if (frontendTokenDefinitionJSONObject == null) {
+			if (Validator.isNotNull(
+					styleBookEntry.getFrontendTokenDefinition())) {
+
+				throw new StyleBookEntryFrontendTokenDefinitionException(
+					"Unable to parse frontend token definition");
+			}
+
+			frontendTokenDefinitionJSONObject = _jsonFactory.createJSONObject();
+		}
+
+		List<String> frontendTokenNames =
+			FrontendTokenDefinitionUtil.getFrontendTokenNames(
+				frontendTokenDefinitionJSONObject);
+
+		if (frontendTokenNames.contains(frontendTokenName)) {
+			throw new DuplicateStyleBookEntryFrontendTokenException(
+				StringBundler.concat(
+					"Frontend token \"", frontendTokenName,
+					"\" already exists"));
+		}
+
+		JSONObject frontendTokenJSONObject =
+			FrontendTokenDefinitionUtil.createFrontendTokenJSONObject(
+				cssVariableMappingValue, defaultValue, frontendTokenDescription,
+				editorType, frontendTokenLabel, frontendTokenName,
+				_getFrontendTokenType(frontendTokenType));
+
+		JSONObject frontendTokenSetJSONObject =
+			FrontendTokenDefinitionUtil.createFrontendTokenSetJSONObject(
+				frontendTokenSetDescription, frontendTokenJSONObject,
+				frontendTokenSetLabel, frontendTokenSetName);
+
+		JSONObject overrideFrontendTokenDefinitionJSONObject =
+			FrontendTokenDefinitionUtil.createFrontendTokenDefinitionJSONObject(
+				frontendTokenCategoryLabel, frontendTokenCategoryName,
+				frontendTokenSetJSONObject);
+
+		frontendTokenDefinitionJSONObject =
+			FrontendTokenDefinitionUtil.mergeFrontendTokenDefinitionJSONObject(
+				frontendTokenDefinitionJSONObject,
+				overrideFrontendTokenDefinitionJSONObject);
+
+		styleBookEntry = updateFrontendTokenDefinition(
+			styleBookEntry.getStyleBookEntryId(),
+			frontendTokenDefinitionJSONObject.toString(), serviceContext);
+
+		JSONObject frontendTokensValuesJSONObject =
+			_jsonFactory.createJSONObject(
+				styleBookEntry.getFrontendTokensValues());
+
+		frontendTokensValuesJSONObject.put(
+			StyleBookConstants.FRONTEND_TOKEN_DEFINITION_ID_CUSTOM +
+				StringPool.COLON + frontendTokenName,
+			JSONUtil.put(
+				"cssVariableMapping", cssVariableMappingValue
+			).put(
+				"tokenDefinitionId",
+				StyleBookConstants.FRONTEND_TOKEN_DEFINITION_ID_CUSTOM
+			).put(
+				"value", defaultValue
+			));
+
+		return updateFrontendTokensValues(
+			styleBookEntry.getStyleBookEntryId(),
+			frontendTokensValuesJSONObject.toString());
+	}
+
+	@Indexable(type = IndexableType.REINDEX)
+	@Override
+	public StyleBookEntry updateFrontendTokensValues(
+			long styleBookEntryId, String frontendTokensValues)
+		throws PortalException {
+
+		StyleBookEntry styleBookEntry =
+			styleBookEntryPersistence.findByPrimaryKey(styleBookEntryId);
+
+		frontendTokensValues =
+			StyleBookEntryFrontendTokensValuesUtil.
+				normalizeFrontendTokensValues(
+					styleBookEntry.getFrontendTokenDefinition(),
+					frontendTokensValues, styleBookEntry.getThemeId());
+
+		_validateFrontendTokensValues(frontendTokensValues, styleBookEntry);
+
+		styleBookEntry.setModifiedDate(new Date());
+		styleBookEntry.setFrontendTokensValues(frontendTokensValues);
+
+		StyleBookEntry draftStyleBookEntry = fetchDraft(styleBookEntry);
+
+		if (draftStyleBookEntry != null) {
+			draftStyleBookEntry.setModifiedDate(new Date());
+			draftStyleBookEntry.setFrontendTokensValues(frontendTokensValues);
+
+			updateDraft(draftStyleBookEntry);
+		}
+
+		return styleBookEntryPersistence.update(styleBookEntry);
+	}
+
+	@Indexable(type = IndexableType.REINDEX)
+	@Override
+	public StyleBookEntry updateName(long styleBookEntryId, String name)
+		throws PortalException {
+
+		StyleBookEntry styleBookEntry =
+			styleBookEntryPersistence.findByPrimaryKey(styleBookEntryId);
+
+		_validate(styleBookEntry.getGroupId(), name, styleBookEntryId);
+
+		styleBookEntry.setModifiedDate(new Date());
+		styleBookEntry.setName(name);
+
+		StyleBookEntry draftStyleBookEntry = fetchDraft(styleBookEntry);
+
+		if (draftStyleBookEntry != null) {
+			draftStyleBookEntry.setModifiedDate(new Date());
+			draftStyleBookEntry.setName(name);
+
+			updateDraft(draftStyleBookEntry);
+		}
+
+		return styleBookEntryPersistence.update(styleBookEntry);
+	}
+
+	@Indexable(type = IndexableType.REINDEX)
+	@Override
+	public StyleBookEntry updatePreviewFileEntryId(
+			long styleBookEntryId, long previewFileEntryId,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		StyleBookEntry styleBookEntry =
+			styleBookEntryPersistence.findByPrimaryKey(styleBookEntryId);
+
+		_validatePreviewFileEntryId(previewFileEntryId, styleBookEntry);
+
+		long previousPreviewFileEntryId =
+			styleBookEntry.getPreviewFileEntryId();
+
+		styleBookEntry.setPreviewFileEntryId(previewFileEntryId);
+
+		StyleBookEntry draftStyleBookEntry = fetchDraft(styleBookEntry);
+
+		if (draftStyleBookEntry != null) {
+			draftStyleBookEntry.setModifiedDate(new Date());
+			draftStyleBookEntry.setPreviewFileEntryId(previewFileEntryId);
+
+			updateDraft(draftStyleBookEntry);
+		}
+
+		styleBookEntry = styleBookEntryPersistence.update(
+			styleBookEntry, serviceContext);
+
+		if ((previewFileEntryId == 0) && (previousPreviewFileEntryId > 0)) {
+			_deletePreviewFileEntry(
+				styleBookEntry.getGroupId(), previousPreviewFileEntryId);
+		}
+
+		return styleBookEntry;
+	}
+
+	@Indexable(type = IndexableType.REINDEX)
+	@Override
+	public StyleBookEntry updateStyleBookEntry(
+			long userId, long styleBookEntryId, boolean defaultStyleBookEntry,
+			String frontendTokenDefinition, String frontendTokensValues,
+			String name, String styleBookEntryKey, long previewFileEntryId,
+			String themeId, ServiceContext serviceContext)
+		throws PortalException {
+
+		StyleBookEntry styleBookEntry =
+			styleBookEntryPersistence.findByPrimaryKey(styleBookEntryId);
+
+		if (styleBookEntry != null) {
+			styleBookEntry = fetchPublished(styleBookEntry);
+		}
+
+		if (styleBookEntry == null) {
+			return null;
+		}
+
+		_validate(
+			styleBookEntry.getGroupId(), name,
+			styleBookEntry.getStyleBookEntryId());
+
+		_validateFrontendTokenDefinition(frontendTokenDefinition);
+
+		frontendTokensValues =
+			StyleBookEntryFrontendTokensValuesUtil.
+				normalizeFrontendTokensValues(
+					frontendTokenDefinition, frontendTokensValues, themeId);
+
+		_validateFrontendTokensValues(frontendTokensValues, styleBookEntry);
+
+		_validatePreviewFileEntryId(previewFileEntryId, styleBookEntry);
+
+		if (Validator.isNull(styleBookEntryKey)) {
+			styleBookEntryKey = generateStyleBookEntryKey(
+				styleBookEntry.getGroupId(), name);
+		}
+		else {
+			styleBookEntryKey = _getStyleBookEntryKey(styleBookEntryKey);
+		}
+
+		if (!StringUtil.equals(
+				_getStyleBookEntryKey(styleBookEntry.getStyleBookEntryKey()),
+				styleBookEntryKey)) {
+
+			_validateStyleBookEntryKey(
+				styleBookEntry.getGroupId(), styleBookEntryKey);
+		}
+
+		if (userId != styleBookEntry.getUserId()) {
+			User user = _userLocalService.getUser(userId);
+
+			styleBookEntry.setUserId(user.getUserId());
+			styleBookEntry.setUserName(user.getFullName());
+		}
+
+		long previousPreviewFileEntryId =
+			styleBookEntry.getPreviewFileEntryId();
+
+		styleBookEntry.setFrontendTokenDefinition(frontendTokenDefinition);
+		styleBookEntry.setFrontendTokensValues(frontendTokensValues);
+		styleBookEntry.setName(name);
+		styleBookEntry.setPreviewFileEntryId(previewFileEntryId);
+		styleBookEntry.setStyleBookEntryKey(styleBookEntryKey);
+
+		if (Validator.isNull(themeId)) {
+			throw new StyleBookEntryThemeIdException.MustNotBeNull();
+		}
+
+		styleBookEntry.setThemeId(themeId);
+
+		if (defaultStyleBookEntry) {
+			_unsetDefaultStyleBookEntries(
+				styleBookEntry.getGroupId(),
+				styleBookEntry.getStyleBookEntryId(), themeId);
+		}
+
+		styleBookEntry.setDefaultStyleBookEntry(defaultStyleBookEntry);
+
+		StyleBookEntry draftStyleBookEntry = fetchDraft(styleBookEntry);
+
+		if (draftStyleBookEntry != null) {
+			styleBookEntryLocalService.deleteDraft(draftStyleBookEntry);
+		}
+
+		styleBookEntry = _deleteStyleBookEntryVersions(
+			styleBookEntryPersistence.update(styleBookEntry, serviceContext));
+
+		if ((previousPreviewFileEntryId > 0) &&
+			(previousPreviewFileEntryId != previewFileEntryId)) {
+
+			_deletePreviewFileEntry(
+				styleBookEntry.getGroupId(), previousPreviewFileEntryId);
+		}
+
+		return styleBookEntry;
+	}
+
+	private long _copyStyleBookEntryPreviewFileEntry(
+			long userId, long groupId, StyleBookEntry sourceStyleBookEntry,
+			StyleBookEntry copyStyleBookEntry)
+		throws PortalException {
+
+		FileEntry previewFileEntry =
+			StyleBookEntryPreviewFileEntryUtil.fetchPreviewFileEntry(
+				sourceStyleBookEntry.getGroupId(),
+				sourceStyleBookEntry.getPreviewFileEntryId());
+
+		if (previewFileEntry == null) {
+			return 0;
+		}
+
+		Repository repository =
+			PortletFileRepositoryUtil.fetchPortletRepository(
+				groupId, StyleBookPortletKeys.STYLE_BOOK);
+
+		if (repository == null) {
+			ServiceContext addPortletRepositoryServiceContext =
+				new ServiceContext();
+
+			addPortletRepositoryServiceContext.setAddGroupPermissions(true);
+			addPortletRepositoryServiceContext.setAddGuestPermissions(true);
+
+			repository = PortletFileRepositoryUtil.addPortletRepository(
+				groupId, StyleBookPortletKeys.STYLE_BOOK,
+				addPortletRepositoryServiceContext);
+		}
+
+		String fileName =
+			copyStyleBookEntry.getStyleBookEntryId() + "_preview." +
+				previewFileEntry.getExtension();
+
+		FileEntry portletFileEntry =
+			PortletFileRepositoryUtil.addPortletFileEntry(
+				null, groupId, userId, StyleBookEntry.class.getName(),
+				copyStyleBookEntry.getStyleBookEntryId(),
+				StyleBookPortletKeys.STYLE_BOOK, repository.getDlFolderId(),
+				previewFileEntry.getContentStream(), fileName,
+				previewFileEntry.getMimeType(), false);
+
+		return portletFileEntry.getFileEntryId();
+	}
+
+	private void _deletePreviewFileEntry(long groupId, long previewFileEntryId)
+		throws PortalException {
+
+		FileEntry previewFileEntry =
+			StyleBookEntryPreviewFileEntryUtil.fetchPreviewFileEntry(
+				groupId, previewFileEntryId);
+
+		if (previewFileEntry != null) {
+			_portletFileRepository.deletePortletFileEntry(previewFileEntryId);
+		}
+	}
+
+	private StyleBookEntry _deleteStyleBookEntryVersions(
+			StyleBookEntry styleBookEntry)
+		throws PortalException {
+
+		List<StyleBookEntryVersion> styleBookEntryVersions = getVersions(
+			styleBookEntry);
+
+		styleBookEntry = styleBookEntryLocalService.publishDraft(
+			getDraft(styleBookEntry));
+
+		for (StyleBookEntryVersion styleBookEntryVersion :
+				styleBookEntryVersions) {
+
+			deleteVersion(styleBookEntryVersion);
+		}
+
+		return styleBookEntry;
+	}
+
+	private FrontendToken.Type _getFrontendTokenType(String frontendTokenType)
+		throws PortalException {
+
+		try {
+			return FrontendToken.Type.parse(frontendTokenType);
+		}
+		catch (IllegalArgumentException illegalArgumentException) {
+			throw new StyleBookEntryFrontendTokenException.MustHaveValidType(
+				frontendTokenType, illegalArgumentException);
+		}
+	}
+
+	private String _getStyleBookEntryKey(String styleBookEntryKey) {
+		if (styleBookEntryKey != null) {
+			styleBookEntryKey = styleBookEntryKey.trim();
+
+			return StringUtil.toLowerCase(styleBookEntryKey);
+		}
+
+		return StringPool.BLANK;
+	}
+
+	private void _unsetDefaultStyleBookEntries(
+			long groupId, long styleBookEntryId, String themeId)
+		throws PortalException {
+
+		for (StyleBookEntry styleBookEntry :
+				styleBookEntryPersistence.findByG_D_T_Head(
+					groupId, true, themeId, true)) {
+
+			if (styleBookEntry.getStyleBookEntryId() == styleBookEntryId) {
+				continue;
+			}
+
+			styleBookEntry.setDefaultStyleBookEntry(false);
+
+			_updateDraftDefaultStyleBookEntry(false, styleBookEntry);
+
+			styleBookEntryPersistence.update(styleBookEntry);
+		}
+	}
+
+	private void _updateDraftDefaultStyleBookEntry(
+			boolean defaultStyleBookEntry, StyleBookEntry styleBookEntry)
+		throws PortalException {
+
+		StyleBookEntry draftStyleBookEntry = fetchDraft(styleBookEntry);
+
+		if (draftStyleBookEntry == null) {
+			return;
+		}
+
+		draftStyleBookEntry.setDefaultStyleBookEntry(defaultStyleBookEntry);
+
+		updateDraft(draftStyleBookEntry);
+	}
+
+	private void _validate(Long groupId, String name, Long styleBookEntryId)
+		throws PortalException {
+
+		if (Validator.isNull(name)) {
+			throw new StyleBookEntryNameException("Name must not be null");
+		}
+
+		if (name.contains(StringPool.PERIOD) ||
+			name.contains(StringPool.SLASH)) {
+
+			throw new StyleBookEntryNameException(
+				"Name contains invalid characters");
+		}
+
+		int nameMaxLength = ModelHintsUtil.getMaxLength(
+			StyleBookEntry.class.getName(), "name");
+
+		if (name.length() > nameMaxLength) {
+			throw new StyleBookEntryNameException(
+				"Maximum length of name exceeded");
+		}
+
+		StyleBookEntry styleBookEntry =
+			styleBookEntryPersistence.fetchByG_N_Head_First(
+				groupId, name, true, null);
+
+		if ((styleBookEntry != null) &&
+			((styleBookEntryId == null) ||
+			 !styleBookEntryId.equals(styleBookEntry.getPrimaryKey()))) {
+
+			throw new DuplicateStyleBookEntryNameException(
+				"Duplicate style book entry name " + name);
+		}
+	}
+
+	private void _validateFrontendToken(
+			String cssVariableMappingValue, String defaultValue,
+			String frontendTokenCategoryLabel, String frontendTokenCategoryName,
+			String frontendTokenLabel, String frontendTokenName,
+			String frontendTokenSetLabel, String frontendTokenSetName,
+			String frontendTokenType)
+		throws PortalException {
+
+		_validateFrontendTokenField(
+			"CSS variable mapping", cssVariableMappingValue);
+		_validateFrontendTokenField(
+			"category label", frontendTokenCategoryLabel);
+		_validateFrontendTokenField("category name", frontendTokenCategoryName);
+		_validateFrontendTokenField("default value", defaultValue);
+		_validateFrontendTokenField("label", frontendTokenLabel);
+		_validateFrontendTokenField("name", frontendTokenName);
+		_validateFrontendTokenField("set label", frontendTokenSetLabel);
+		_validateFrontendTokenField("set name", frontendTokenSetName);
+		_validateFrontendTokenField("type", frontendTokenType);
+	}
+
+	private void _validateFrontendTokenDefinition(
+			String frontendTokenDefinition)
+		throws PortalException {
+
+		if (Validator.isBlank(frontendTokenDefinition)) {
+			return;
+		}
+
+		try {
+			_frontendTokenDefinitionJSONValidator.validate(
+				frontendTokenDefinition);
+		}
+		catch (JSONValidatorException jsonValidatorException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(jsonValidatorException);
+			}
+
+			throw new StyleBookEntryFrontendTokenDefinitionException(
+				"Unable to parse frontend token definition");
+		}
+
+		Set<String> frontendTokenNames = new HashSet<>();
+
+		for (String name :
+				FrontendTokenDefinitionUtil.getFrontendTokenNames(
+					frontendTokenDefinition)) {
+
+			if (frontendTokenNames.contains(name)) {
+				throw new DuplicateStyleBookEntryFrontendTokenException(
+					StringBundler.concat(
+						"Frontend token \"", name,
+						"\" is defined more than once"));
+			}
+
+			frontendTokenNames.add(name);
+		}
+	}
+
+	private void _validateFrontendTokenField(String fieldName, String value)
+		throws PortalException {
+
+		if (Validator.isBlank(value)) {
+			throw new StyleBookEntryFrontendTokenException.MustNotBeNull(
+				fieldName);
+		}
+	}
+
+	private void _validateFrontendTokensValues(
+			String frontendTokensValues, StyleBookEntry styleBookEntry)
+		throws PortalException {
+
+		if (Validator.isBlank(frontendTokensValues) ||
+			((styleBookEntry != null) &&
+			 StringUtil.equals(
+				 styleBookEntry.getFrontendTokensValues(),
+				 frontendTokensValues))) {
+
+			return;
+		}
+
+		JSONObject frontendTokensValuesJSONObject = null;
+
+		try {
+			frontendTokensValuesJSONObject = _jsonFactory.createJSONObject(
+				frontendTokensValues);
+		}
+		catch (JSONException jsonException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(jsonException);
+			}
+
+			throw new StyleBookEntryFrontendTokensValuesException.
+				MustBeValidJSON();
+		}
+
+		for (String key : frontendTokensValuesJSONObject.keySet()) {
+			JSONObject frontendTokenValueJSONObject =
+				frontendTokensValuesJSONObject.getJSONObject(key);
+
+			if (frontendTokenValueJSONObject == null) {
+				continue;
+			}
+
+			String cssVariableMapping = frontendTokenValueJSONObject.getString(
+				"cssVariableMapping");
+			String value = frontendTokenValueJSONObject.getString("value");
+
+			if (cssVariableMapping.contains(StringPool.LESS_THAN) ||
+				value.contains(StringPool.LESS_THAN)) {
+
+				throw new StyleBookEntryFrontendTokensValuesException.
+					MustNotContainInvalidCharacters(key);
+			}
+		}
+	}
+
+	private void _validatePreviewFileEntryId(
+			long previewFileEntryId, StyleBookEntry styleBookEntry)
+		throws PortalException {
+
+		if ((previewFileEntryId == 0) ||
+			(previewFileEntryId == styleBookEntry.getPreviewFileEntryId())) {
+
+			return;
+		}
+
+		FileEntry previewFileEntry =
+			StyleBookEntryPreviewFileEntryUtil.fetchPreviewFileEntry(
+				styleBookEntry.getGroupId(), previewFileEntryId);
+
+		if (previewFileEntry == null) {
+			throw new StyleBookEntryFileException(
+				StringBundler.concat(
+					"File entry ", previewFileEntryId,
+					" is not in the style book repository of group ",
+					styleBookEntry.getGroupId()));
+		}
+	}
+
+	private void _validateStyleBookEntryKey(
+			long groupId, String styleBookEntryKey)
+		throws PortalException {
+
+		styleBookEntryKey = _getStyleBookEntryKey(styleBookEntryKey);
+
+		StyleBookEntry styleBookEntry = fetchStyleBookEntry(
+			groupId, styleBookEntryKey);
+
+		if (styleBookEntry != null) {
+			throw new DuplicateStyleBookEntryKeyException(
+				"Duplicate style book entry key " + styleBookEntryKey);
+		}
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		StyleBookEntryLocalServiceImpl.class);
+
+	@Reference
+	private CustomSQL _customSQL;
+
+	private final FrontendTokenDefinitionJSONValidator
+		_frontendTokenDefinitionJSONValidator =
+			new FrontendTokenDefinitionJSONValidator();
+
+	@Reference
+	private JSONFactory _jsonFactory;
+
+	@Reference
+	private PortletFileRepository _portletFileRepository;
+
+	@Reference
+	private UserLocalService _userLocalService;
+
+}

@@ -1,0 +1,6 @@
+// The backdrop is rendered inside the side panel's stacking context, so -1
+// keeps it under the panel while still covering the page.
+
+.modal-backdrop.side-panel-backdrop {
+	z-index: -1;
+}

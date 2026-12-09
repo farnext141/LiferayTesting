@@ -1,0 +1,54 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.portal.search.query;
+
+import com.liferay.petra.string.StringBundler;
+
+/**
+ * @author Michael C. Han
+ */
+public class PrefixQuery extends Query {
+
+	public PrefixQuery(String field, String prefix) {
+		_field = field;
+		_prefix = prefix;
+	}
+
+	@Override
+	public <T> T accept(QueryVisitor<T> queryVisitor) {
+		return queryVisitor.visit(this);
+	}
+
+	public String getField() {
+		return _field;
+	}
+
+	public String getPrefix() {
+		return _prefix;
+	}
+
+	public String getRewrite() {
+		return _rewrite;
+	}
+
+	public void setRewrite(String rewrite) {
+		_rewrite = rewrite;
+	}
+
+	@Override
+	public String toString() {
+		return StringBundler.concat(
+			"{(", _field, "=", _prefix, ", _rewrite=", _rewrite, "), ",
+			super.toString(), "}");
+	}
+
+	private static final long serialVersionUID = 1L;
+
+	private final String _field;
+	private final String _prefix;
+	private String _rewrite;
+
+}

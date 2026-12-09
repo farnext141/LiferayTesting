@@ -1,0 +1,53 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import com.liferay.portal.kernel.json.JSON;
+import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.jsonwebservice.JSONWebServiceMode;
+import com.liferay.portal.kernel.spring.aop.Skip;
+import com.liferay.portal.kernel.systemevent.SystemEvent;
+import com.liferay.portal.model.SystemEventConstants;
+
+import jakarta.portlet.Portlet;
+
+import org.osgi.service.component.annotations.Component;
+
+/**
+ * @author Hugo Huijser
+ */
+@Component(
+	property = {
+		"com.liferay.portlet.display-category=category.social",
+		"com.liferay.portlet.css-class-wrapper=social-networking-portlet-friends-activities",
+		"jakarta.portlet.display-name=Friends' Activities",
+		"jakarta.portlet.init-param.config-template=/friends_activities/configuration.jsp",
+		"jakarta.portlet.init-param.view-template=/friends_activities/view.jsp",
+		"jakarta.portlet.expiration-cache=0",
+		"jakarta.portlet.supports.mime-type=text/html",
+		"jakarta.portlet.resource-bundle=content.Language",
+		"jakarta.portlet.info.title=Friends' Activities",
+		"jakarta.portlet.info.short-title=Friends' Activities",
+		"jakarta.portlet.info.keywords=Friends' activities",
+		"jakarta.portlet.security-role-ref=administrator,guest,power-user,user"
+	},
+	service = Portlet.class
+)
+public class FormatAnnotations1 {
+
+	@Skip
+	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
+	@JSON
+	public void method1() {
+	}
+
+	@SystemEvent(
+		action = SystemEventConstants.ACTION_SKIP,
+		type = SystemEventConstants.TYPE_DELETE)
+	public void method2() {
+	}
+
+}

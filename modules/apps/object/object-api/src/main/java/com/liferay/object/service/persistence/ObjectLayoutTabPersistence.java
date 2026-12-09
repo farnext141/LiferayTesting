@@ -1,0 +1,542 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.object.service.persistence;
+
+import com.liferay.object.exception.NoSuchObjectLayoutTabException;
+import com.liferay.object.model.ObjectLayoutTab;
+import com.liferay.portal.kernel.service.persistence.BasePersistence;
+
+import org.osgi.annotation.versioning.ProviderType;
+
+/**
+ * The persistence interface for the object layout tab service.
+ *
+ * <p>
+ * Caching information and settings can be found in <code>portal.properties</code>
+ * </p>
+ *
+ * @author Marco Leo
+ * @see ObjectLayoutTabUtil
+ * @generated
+ */
+@ProviderType
+public interface ObjectLayoutTabPersistence
+	extends BasePersistence<ObjectLayoutTab> {
+
+	/*
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never modify or reference this interface directly. Always use {@link ObjectLayoutTabUtil} to access the object layout tab persistence. Modify <code>service.xml</code> and rerun ServiceBuilder to regenerate this interface.
+	 */
+
+	/**
+	 * Returns an ordered range of all the object layout tabs where uuid = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.object.model.impl.ObjectLayoutTabModelImpl</code>.
+	 * </p>
+	 *
+	 * @param uuid the uuid
+	 * @param start the lower bound of the range of object layout tabs
+	 * @param end the upper bound of the range of object layout tabs (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching object layout tabs
+	 */
+	public java.util.List<ObjectLayoutTab> findByUuid(
+		String uuid, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+			orderByComparator,
+		boolean useFinderCache);
+
+	/**
+	 * Returns the first object layout tab in the ordered set where uuid = &#63;.
+	 *
+	 * @param uuid the uuid
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching object layout tab
+	 * @throws NoSuchObjectLayoutTabException if a matching object layout tab could not be found
+	 */
+	public ObjectLayoutTab findByUuid_First(
+			String uuid,
+			com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+				orderByComparator)
+		throws NoSuchObjectLayoutTabException;
+
+	/**
+	 * Returns the first object layout tab in the ordered set where uuid = &#63;.
+	 *
+	 * @param uuid the uuid
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching object layout tab, or <code>null</code> if a matching object layout tab could not be found
+	 */
+	public ObjectLayoutTab fetchByUuid_First(
+		String uuid,
+		com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+			orderByComparator);
+
+	/**
+	 * Removes all the object layout tabs where uuid = &#63; from the database.
+	 *
+	 * @param uuid the uuid
+	 */
+	public void removeByUuid(String uuid);
+
+	/**
+	 * Returns the number of object layout tabs where uuid = &#63;.
+	 *
+	 * @param uuid the uuid
+	 * @return the number of matching object layout tabs
+	 */
+	public int countByUuid(String uuid);
+
+	/**
+	 * Returns an ordered range of all the object layout tabs where uuid = &#63; and companyId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.object.model.impl.ObjectLayoutTabModelImpl</code>.
+	 * </p>
+	 *
+	 * @param uuid the uuid
+	 * @param companyId the company ID
+	 * @param start the lower bound of the range of object layout tabs
+	 * @param end the upper bound of the range of object layout tabs (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching object layout tabs
+	 */
+	public java.util.List<ObjectLayoutTab> findByUuid_C(
+		String uuid, long companyId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+			orderByComparator,
+		boolean useFinderCache);
+
+	/**
+	 * Returns the first object layout tab in the ordered set where uuid = &#63; and companyId = &#63;.
+	 *
+	 * @param uuid the uuid
+	 * @param companyId the company ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching object layout tab
+	 * @throws NoSuchObjectLayoutTabException if a matching object layout tab could not be found
+	 */
+	public ObjectLayoutTab findByUuid_C_First(
+			String uuid, long companyId,
+			com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+				orderByComparator)
+		throws NoSuchObjectLayoutTabException;
+
+	/**
+	 * Returns the first object layout tab in the ordered set where uuid = &#63; and companyId = &#63;.
+	 *
+	 * @param uuid the uuid
+	 * @param companyId the company ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching object layout tab, or <code>null</code> if a matching object layout tab could not be found
+	 */
+	public ObjectLayoutTab fetchByUuid_C_First(
+		String uuid, long companyId,
+		com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+			orderByComparator);
+
+	/**
+	 * Removes all the object layout tabs where uuid = &#63; and companyId = &#63; from the database.
+	 *
+	 * @param uuid the uuid
+	 * @param companyId the company ID
+	 */
+	public void removeByUuid_C(String uuid, long companyId);
+
+	/**
+	 * Returns the number of object layout tabs where uuid = &#63; and companyId = &#63;.
+	 *
+	 * @param uuid the uuid
+	 * @param companyId the company ID
+	 * @return the number of matching object layout tabs
+	 */
+	public int countByUuid_C(String uuid, long companyId);
+
+	/**
+	 * Returns an ordered range of all the object layout tabs where objectLayoutId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.object.model.impl.ObjectLayoutTabModelImpl</code>.
+	 * </p>
+	 *
+	 * @param objectLayoutId the object layout ID
+	 * @param start the lower bound of the range of object layout tabs
+	 * @param end the upper bound of the range of object layout tabs (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching object layout tabs
+	 */
+	public java.util.List<ObjectLayoutTab> findByObjectLayoutId(
+		long objectLayoutId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+			orderByComparator,
+		boolean useFinderCache);
+
+	/**
+	 * Returns the first object layout tab in the ordered set where objectLayoutId = &#63;.
+	 *
+	 * @param objectLayoutId the object layout ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching object layout tab
+	 * @throws NoSuchObjectLayoutTabException if a matching object layout tab could not be found
+	 */
+	public ObjectLayoutTab findByObjectLayoutId_First(
+			long objectLayoutId,
+			com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+				orderByComparator)
+		throws NoSuchObjectLayoutTabException;
+
+	/**
+	 * Returns the first object layout tab in the ordered set where objectLayoutId = &#63;.
+	 *
+	 * @param objectLayoutId the object layout ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching object layout tab, or <code>null</code> if a matching object layout tab could not be found
+	 */
+	public ObjectLayoutTab fetchByObjectLayoutId_First(
+		long objectLayoutId,
+		com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+			orderByComparator);
+
+	/**
+	 * Removes all the object layout tabs where objectLayoutId = &#63; from the database.
+	 *
+	 * @param objectLayoutId the object layout ID
+	 */
+	public void removeByObjectLayoutId(long objectLayoutId);
+
+	/**
+	 * Returns the number of object layout tabs where objectLayoutId = &#63;.
+	 *
+	 * @param objectLayoutId the object layout ID
+	 * @return the number of matching object layout tabs
+	 */
+	public int countByObjectLayoutId(long objectLayoutId);
+
+	/**
+	 * Returns an ordered range of all the object layout tabs where objectRelationshipId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.object.model.impl.ObjectLayoutTabModelImpl</code>.
+	 * </p>
+	 *
+	 * @param objectRelationshipId the object relationship ID
+	 * @param start the lower bound of the range of object layout tabs
+	 * @param end the upper bound of the range of object layout tabs (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching object layout tabs
+	 */
+	public java.util.List<ObjectLayoutTab> findByObjectRelationshipId(
+		long objectRelationshipId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+			orderByComparator,
+		boolean useFinderCache);
+
+	/**
+	 * Returns the first object layout tab in the ordered set where objectRelationshipId = &#63;.
+	 *
+	 * @param objectRelationshipId the object relationship ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching object layout tab
+	 * @throws NoSuchObjectLayoutTabException if a matching object layout tab could not be found
+	 */
+	public ObjectLayoutTab findByObjectRelationshipId_First(
+			long objectRelationshipId,
+			com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+				orderByComparator)
+		throws NoSuchObjectLayoutTabException;
+
+	/**
+	 * Returns the first object layout tab in the ordered set where objectRelationshipId = &#63;.
+	 *
+	 * @param objectRelationshipId the object relationship ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching object layout tab, or <code>null</code> if a matching object layout tab could not be found
+	 */
+	public ObjectLayoutTab fetchByObjectRelationshipId_First(
+		long objectRelationshipId,
+		com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+			orderByComparator);
+
+	/**
+	 * Removes all the object layout tabs where objectRelationshipId = &#63; from the database.
+	 *
+	 * @param objectRelationshipId the object relationship ID
+	 */
+	public void removeByObjectRelationshipId(long objectRelationshipId);
+
+	/**
+	 * Returns the number of object layout tabs where objectRelationshipId = &#63;.
+	 *
+	 * @param objectRelationshipId the object relationship ID
+	 * @return the number of matching object layout tabs
+	 */
+	public int countByObjectRelationshipId(long objectRelationshipId);
+
+	/**
+	 * Creates a new object layout tab with the primary key. Does not add the object layout tab to the database.
+	 *
+	 * @param objectLayoutTabId the primary key for the new object layout tab
+	 * @return the new object layout tab
+	 */
+	public ObjectLayoutTab create(long objectLayoutTabId);
+
+	/**
+	 * Removes the object layout tab with the primary key from the database. Also notifies the appropriate model listeners.
+	 *
+	 * @param objectLayoutTabId the primary key of the object layout tab
+	 * @return the object layout tab that was removed
+	 * @throws NoSuchObjectLayoutTabException if a object layout tab with the primary key could not be found
+	 */
+	public ObjectLayoutTab remove(long objectLayoutTabId)
+		throws NoSuchObjectLayoutTabException;
+
+	public ObjectLayoutTab updateImpl(ObjectLayoutTab objectLayoutTab);
+
+	/**
+	 * Returns the object layout tab with the primary key or throws a <code>NoSuchObjectLayoutTabException</code> if it could not be found.
+	 *
+	 * @param objectLayoutTabId the primary key of the object layout tab
+	 * @return the object layout tab
+	 * @throws NoSuchObjectLayoutTabException if a object layout tab with the primary key could not be found
+	 */
+	public ObjectLayoutTab findByPrimaryKey(long objectLayoutTabId)
+		throws NoSuchObjectLayoutTabException;
+
+	/**
+	 * Returns the object layout tab with the primary key or returns <code>null</code> if it could not be found.
+	 *
+	 * @param objectLayoutTabId the primary key of the object layout tab
+	 * @return the object layout tab, or <code>null</code> if a object layout tab with the primary key could not be found
+	 */
+	public ObjectLayoutTab fetchByPrimaryKey(long objectLayoutTabId);
+
+	/**
+	 * Returns all the object layout tabs where uuid = &#63;.
+	 *
+	 * @param uuid the uuid
+	 * @return the matching object layout tabs
+	 */
+	public default java.util.List<ObjectLayoutTab> findByUuid(String uuid) {
+		return findByUuid(
+			uuid, com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS, null, true);
+	}
+
+	/**
+	 * Returns a range of all the object layout tabs where uuid = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.object.model.impl.ObjectLayoutTabModelImpl</code>.
+	 * </p>
+	 *
+	 * @param uuid the uuid
+	 * @param start the lower bound of the range of object layout tabs
+	 * @param end the upper bound of the range of object layout tabs (not inclusive)
+	 * @return the range of matching object layout tabs
+	 */
+	public default java.util.List<ObjectLayoutTab> findByUuid(
+		String uuid, int start, int end) {
+
+		return findByUuid(uuid, start, end, null, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the object layout tabs where uuid = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.object.model.impl.ObjectLayoutTabModelImpl</code>.
+	 * </p>
+	 *
+	 * @param uuid the uuid
+	 * @param start the lower bound of the range of object layout tabs
+	 * @param end the upper bound of the range of object layout tabs (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching object layout tabs
+	 */
+	public default java.util.List<ObjectLayoutTab> findByUuid(
+		String uuid, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+			orderByComparator) {
+
+		return findByUuid(uuid, start, end, orderByComparator, true);
+	}
+
+	/**
+	 * Returns all the object layout tabs where uuid = &#63; and companyId = &#63;.
+	 *
+	 * @param uuid the uuid
+	 * @param companyId the company ID
+	 * @return the matching object layout tabs
+	 */
+	public default java.util.List<ObjectLayoutTab> findByUuid_C(
+		String uuid, long companyId) {
+
+		return findByUuid_C(
+			uuid, companyId,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS, null, true);
+	}
+
+	/**
+	 * Returns a range of all the object layout tabs where uuid = &#63; and companyId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.object.model.impl.ObjectLayoutTabModelImpl</code>.
+	 * </p>
+	 *
+	 * @param uuid the uuid
+	 * @param companyId the company ID
+	 * @param start the lower bound of the range of object layout tabs
+	 * @param end the upper bound of the range of object layout tabs (not inclusive)
+	 * @return the range of matching object layout tabs
+	 */
+	public default java.util.List<ObjectLayoutTab> findByUuid_C(
+		String uuid, long companyId, int start, int end) {
+
+		return findByUuid_C(uuid, companyId, start, end, null, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the object layout tabs where uuid = &#63; and companyId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.object.model.impl.ObjectLayoutTabModelImpl</code>.
+	 * </p>
+	 *
+	 * @param uuid the uuid
+	 * @param companyId the company ID
+	 * @param start the lower bound of the range of object layout tabs
+	 * @param end the upper bound of the range of object layout tabs (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching object layout tabs
+	 */
+	public default java.util.List<ObjectLayoutTab> findByUuid_C(
+		String uuid, long companyId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+			orderByComparator) {
+
+		return findByUuid_C(
+			uuid, companyId, start, end, orderByComparator, true);
+	}
+
+	/**
+	 * Returns all the object layout tabs where objectLayoutId = &#63;.
+	 *
+	 * @param objectLayoutId the object layout ID
+	 * @return the matching object layout tabs
+	 */
+	public default java.util.List<ObjectLayoutTab> findByObjectLayoutId(
+		long objectLayoutId) {
+
+		return findByObjectLayoutId(
+			objectLayoutId, com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS, null, true);
+	}
+
+	/**
+	 * Returns a range of all the object layout tabs where objectLayoutId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.object.model.impl.ObjectLayoutTabModelImpl</code>.
+	 * </p>
+	 *
+	 * @param objectLayoutId the object layout ID
+	 * @param start the lower bound of the range of object layout tabs
+	 * @param end the upper bound of the range of object layout tabs (not inclusive)
+	 * @return the range of matching object layout tabs
+	 */
+	public default java.util.List<ObjectLayoutTab> findByObjectLayoutId(
+		long objectLayoutId, int start, int end) {
+
+		return findByObjectLayoutId(objectLayoutId, start, end, null, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the object layout tabs where objectLayoutId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.object.model.impl.ObjectLayoutTabModelImpl</code>.
+	 * </p>
+	 *
+	 * @param objectLayoutId the object layout ID
+	 * @param start the lower bound of the range of object layout tabs
+	 * @param end the upper bound of the range of object layout tabs (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching object layout tabs
+	 */
+	public default java.util.List<ObjectLayoutTab> findByObjectLayoutId(
+		long objectLayoutId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+			orderByComparator) {
+
+		return findByObjectLayoutId(
+			objectLayoutId, start, end, orderByComparator, true);
+	}
+
+	/**
+	 * Returns all the object layout tabs where objectRelationshipId = &#63;.
+	 *
+	 * @param objectRelationshipId the object relationship ID
+	 * @return the matching object layout tabs
+	 */
+	public default java.util.List<ObjectLayoutTab> findByObjectRelationshipId(
+		long objectRelationshipId) {
+
+		return findByObjectRelationshipId(
+			objectRelationshipId,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS, null, true);
+	}
+
+	/**
+	 * Returns a range of all the object layout tabs where objectRelationshipId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.object.model.impl.ObjectLayoutTabModelImpl</code>.
+	 * </p>
+	 *
+	 * @param objectRelationshipId the object relationship ID
+	 * @param start the lower bound of the range of object layout tabs
+	 * @param end the upper bound of the range of object layout tabs (not inclusive)
+	 * @return the range of matching object layout tabs
+	 */
+	public default java.util.List<ObjectLayoutTab> findByObjectRelationshipId(
+		long objectRelationshipId, int start, int end) {
+
+		return findByObjectRelationshipId(
+			objectRelationshipId, start, end, null, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the object layout tabs where objectRelationshipId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.object.model.impl.ObjectLayoutTabModelImpl</code>.
+	 * </p>
+	 *
+	 * @param objectRelationshipId the object relationship ID
+	 * @param start the lower bound of the range of object layout tabs
+	 * @param end the upper bound of the range of object layout tabs (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching object layout tabs
+	 */
+	public default java.util.List<ObjectLayoutTab> findByObjectRelationshipId(
+		long objectRelationshipId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<ObjectLayoutTab>
+			orderByComparator) {
+
+		return findByObjectRelationshipId(
+			objectRelationshipId, start, end, orderByComparator, true);
+	}
+
+}
+// LIFERAY-SERVICE-BUILDER-HASH:570665389

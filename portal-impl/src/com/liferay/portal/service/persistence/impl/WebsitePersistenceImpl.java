@@ -1,0 +1,996 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.portal.service.persistence.impl;
+
+import com.liferay.portal.kernel.dao.orm.EntityCache;
+import com.liferay.portal.kernel.dao.orm.EntityCacheUtil;
+import com.liferay.portal.kernel.dao.orm.FinderCache;
+import com.liferay.portal.kernel.dao.orm.FinderCacheUtil;
+import com.liferay.portal.kernel.dao.orm.FinderPath;
+import com.liferay.portal.kernel.dao.orm.Session;
+import com.liferay.portal.kernel.exception.DuplicateWebsiteExternalReferenceCodeException;
+import com.liferay.portal.kernel.exception.NoSuchWebsiteException;
+import com.liferay.portal.kernel.exception.SystemException;
+import com.liferay.portal.kernel.model.Website;
+import com.liferay.portal.kernel.model.WebsiteTable;
+import com.liferay.portal.kernel.sanitizer.Sanitizer;
+import com.liferay.portal.kernel.sanitizer.SanitizerException;
+import com.liferay.portal.kernel.sanitizer.SanitizerUtil;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+import com.liferay.portal.kernel.service.persistence.WebsitePersistence;
+import com.liferay.portal.kernel.service.persistence.WebsiteUtil;
+import com.liferay.portal.kernel.service.persistence.impl.BasePersistenceImpl;
+import com.liferay.portal.kernel.service.persistence.impl.CollectionPersistenceFinder;
+import com.liferay.portal.kernel.service.persistence.impl.FinderColumn;
+import com.liferay.portal.kernel.service.persistence.impl.UniquePersistenceFinder;
+import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portal.kernel.util.ProxyUtil;
+import com.liferay.portal.kernel.util.SetUtil;
+import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
+import com.liferay.portal.model.impl.WebsiteImpl;
+import com.liferay.portal.model.impl.WebsiteModelImpl;
+
+import java.io.Serializable;
+
+import java.lang.reflect.InvocationHandler;
+
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * The persistence implementation for the website service.
+ *
+ * <p>
+ * Caching information and settings can be found in <code>portal.properties</code>
+ * </p>
+ *
+ * @author Brian Wing Shun Chan
+ * @generated
+ */
+public class WebsitePersistenceImpl
+	extends BasePersistenceImpl<Website, NoSuchWebsiteException>
+	implements WebsitePersistence {
+
+	/*
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never modify or reference this class directly. Always use <code>WebsiteUtil</code> to access the website persistence. Modify <code>service.xml</code> and rerun ServiceBuilder to regenerate this class.
+	 */
+	public static final String FINDER_CLASS_NAME_ENTITY =
+		WebsiteImpl.class.getName();
+
+	public static final String FINDER_CLASS_NAME_LIST_WITH_PAGINATION =
+		FINDER_CLASS_NAME_ENTITY + ".List1";
+
+	public static final String FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION =
+		FINDER_CLASS_NAME_ENTITY + ".List2";
+
+	private CollectionPersistenceFinder<Website, NoSuchWebsiteException>
+		_collectionPersistenceFinderByUuid;
+
+	/**
+	 * Returns an ordered range of all the websites where uuid = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>WebsiteModelImpl</code>.
+	 * </p>
+	 *
+	 * @param uuid the uuid
+	 * @param start the lower bound of the range of websites
+	 * @param end the upper bound of the range of websites (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching websites
+	 */
+	@Override
+	public List<Website> findByUuid(
+		String uuid, int start, int end,
+		OrderByComparator<Website> orderByComparator, boolean useFinderCache) {
+
+		return _collectionPersistenceFinderByUuid.find(
+			FinderCacheUtil.getFinderCache(), new Object[] {uuid}, start, end,
+			orderByComparator, useFinderCache);
+	}
+
+	/**
+	 * Returns the first website in the ordered set where uuid = &#63;.
+	 *
+	 * @param uuid the uuid
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching website
+	 * @throws NoSuchWebsiteException if a matching website could not be found
+	 */
+	@Override
+	public Website findByUuid_First(
+			String uuid, OrderByComparator<Website> orderByComparator)
+		throws NoSuchWebsiteException {
+
+		return _collectionPersistenceFinderByUuid.findFirst(
+			FinderCacheUtil.getFinderCache(), new Object[] {uuid},
+			orderByComparator);
+	}
+
+	/**
+	 * Returns the first website in the ordered set where uuid = &#63;.
+	 *
+	 * @param uuid the uuid
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching website, or <code>null</code> if a matching website could not be found
+	 */
+	@Override
+	public Website fetchByUuid_First(
+		String uuid, OrderByComparator<Website> orderByComparator) {
+
+		return _collectionPersistenceFinderByUuid.fetchFirst(
+			FinderCacheUtil.getFinderCache(), new Object[] {uuid},
+			orderByComparator);
+	}
+
+	/**
+	 * Removes all the websites where uuid = &#63; from the database.
+	 *
+	 * @param uuid the uuid
+	 */
+	@Override
+	public void removeByUuid(String uuid) {
+		_collectionPersistenceFinderByUuid.remove(
+			FinderCacheUtil.getFinderCache(), new Object[] {uuid});
+	}
+
+	/**
+	 * Returns the number of websites where uuid = &#63;.
+	 *
+	 * @param uuid the uuid
+	 * @return the number of matching websites
+	 */
+	@Override
+	public int countByUuid(String uuid) {
+		return _collectionPersistenceFinderByUuid.count(
+			FinderCacheUtil.getFinderCache(), new Object[] {uuid});
+	}
+
+	private CollectionPersistenceFinder<Website, NoSuchWebsiteException>
+		_collectionPersistenceFinderByUuid_C;
+
+	/**
+	 * Returns an ordered range of all the websites where uuid = &#63; and companyId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>WebsiteModelImpl</code>.
+	 * </p>
+	 *
+	 * @param uuid the uuid
+	 * @param companyId the company ID
+	 * @param start the lower bound of the range of websites
+	 * @param end the upper bound of the range of websites (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching websites
+	 */
+	@Override
+	public List<Website> findByUuid_C(
+		String uuid, long companyId, int start, int end,
+		OrderByComparator<Website> orderByComparator, boolean useFinderCache) {
+
+		return _collectionPersistenceFinderByUuid_C.find(
+			FinderCacheUtil.getFinderCache(), new Object[] {uuid, companyId},
+			start, end, orderByComparator, useFinderCache);
+	}
+
+	/**
+	 * Returns the first website in the ordered set where uuid = &#63; and companyId = &#63;.
+	 *
+	 * @param uuid the uuid
+	 * @param companyId the company ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching website
+	 * @throws NoSuchWebsiteException if a matching website could not be found
+	 */
+	@Override
+	public Website findByUuid_C_First(
+			String uuid, long companyId,
+			OrderByComparator<Website> orderByComparator)
+		throws NoSuchWebsiteException {
+
+		return _collectionPersistenceFinderByUuid_C.findFirst(
+			FinderCacheUtil.getFinderCache(), new Object[] {uuid, companyId},
+			orderByComparator);
+	}
+
+	/**
+	 * Returns the first website in the ordered set where uuid = &#63; and companyId = &#63;.
+	 *
+	 * @param uuid the uuid
+	 * @param companyId the company ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching website, or <code>null</code> if a matching website could not be found
+	 */
+	@Override
+	public Website fetchByUuid_C_First(
+		String uuid, long companyId,
+		OrderByComparator<Website> orderByComparator) {
+
+		return _collectionPersistenceFinderByUuid_C.fetchFirst(
+			FinderCacheUtil.getFinderCache(), new Object[] {uuid, companyId},
+			orderByComparator);
+	}
+
+	/**
+	 * Removes all the websites where uuid = &#63; and companyId = &#63; from the database.
+	 *
+	 * @param uuid the uuid
+	 * @param companyId the company ID
+	 */
+	@Override
+	public void removeByUuid_C(String uuid, long companyId) {
+		_collectionPersistenceFinderByUuid_C.remove(
+			FinderCacheUtil.getFinderCache(), new Object[] {uuid, companyId});
+	}
+
+	/**
+	 * Returns the number of websites where uuid = &#63; and companyId = &#63;.
+	 *
+	 * @param uuid the uuid
+	 * @param companyId the company ID
+	 * @return the number of matching websites
+	 */
+	@Override
+	public int countByUuid_C(String uuid, long companyId) {
+		return _collectionPersistenceFinderByUuid_C.count(
+			FinderCacheUtil.getFinderCache(), new Object[] {uuid, companyId});
+	}
+
+	private CollectionPersistenceFinder<Website, NoSuchWebsiteException>
+		_collectionPersistenceFinderByC_C_C;
+
+	/**
+	 * Returns an ordered range of all the websites where companyId = &#63; and classNameId = &#63; and classPK = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>WebsiteModelImpl</code>.
+	 * </p>
+	 *
+	 * @param companyId the company ID
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param start the lower bound of the range of websites
+	 * @param end the upper bound of the range of websites (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching websites
+	 */
+	@Override
+	public List<Website> findByC_C_C(
+		long companyId, long classNameId, long classPK, int start, int end,
+		OrderByComparator<Website> orderByComparator, boolean useFinderCache) {
+
+		return _collectionPersistenceFinderByC_C_C.find(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {companyId, classNameId, classPK}, start, end,
+			orderByComparator, useFinderCache);
+	}
+
+	/**
+	 * Returns the first website in the ordered set where companyId = &#63; and classNameId = &#63; and classPK = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching website
+	 * @throws NoSuchWebsiteException if a matching website could not be found
+	 */
+	@Override
+	public Website findByC_C_C_First(
+			long companyId, long classNameId, long classPK,
+			OrderByComparator<Website> orderByComparator)
+		throws NoSuchWebsiteException {
+
+		return _collectionPersistenceFinderByC_C_C.findFirst(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {companyId, classNameId, classPK}, orderByComparator);
+	}
+
+	/**
+	 * Returns the first website in the ordered set where companyId = &#63; and classNameId = &#63; and classPK = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching website, or <code>null</code> if a matching website could not be found
+	 */
+	@Override
+	public Website fetchByC_C_C_First(
+		long companyId, long classNameId, long classPK,
+		OrderByComparator<Website> orderByComparator) {
+
+		return _collectionPersistenceFinderByC_C_C.fetchFirst(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {companyId, classNameId, classPK}, orderByComparator);
+	}
+
+	/**
+	 * Removes all the websites where companyId = &#63; and classNameId = &#63; and classPK = &#63; from the database.
+	 *
+	 * @param companyId the company ID
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 */
+	@Override
+	public void removeByC_C_C(long companyId, long classNameId, long classPK) {
+		_collectionPersistenceFinderByC_C_C.remove(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {companyId, classNameId, classPK});
+	}
+
+	/**
+	 * Returns the number of websites where companyId = &#63; and classNameId = &#63; and classPK = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @return the number of matching websites
+	 */
+	@Override
+	public int countByC_C_C(long companyId, long classNameId, long classPK) {
+		return _collectionPersistenceFinderByC_C_C.count(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {companyId, classNameId, classPK});
+	}
+
+	private CollectionPersistenceFinder<Website, NoSuchWebsiteException>
+		_collectionPersistenceFinderByC_C_C_P;
+
+	/**
+	 * Returns an ordered range of all the websites where companyId = &#63; and classNameId = &#63; and classPK = &#63; and primary = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>WebsiteModelImpl</code>.
+	 * </p>
+	 *
+	 * @param companyId the company ID
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param primary the primary
+	 * @param start the lower bound of the range of websites
+	 * @param end the upper bound of the range of websites (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching websites
+	 */
+	@Override
+	public List<Website> findByC_C_C_P(
+		long companyId, long classNameId, long classPK, boolean primary,
+		int start, int end, OrderByComparator<Website> orderByComparator,
+		boolean useFinderCache) {
+
+		return _collectionPersistenceFinderByC_C_C_P.find(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {companyId, classNameId, classPK, primary}, start, end,
+			orderByComparator, useFinderCache);
+	}
+
+	/**
+	 * Returns the first website in the ordered set where companyId = &#63; and classNameId = &#63; and classPK = &#63; and primary = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param primary the primary
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching website
+	 * @throws NoSuchWebsiteException if a matching website could not be found
+	 */
+	@Override
+	public Website findByC_C_C_P_First(
+			long companyId, long classNameId, long classPK, boolean primary,
+			OrderByComparator<Website> orderByComparator)
+		throws NoSuchWebsiteException {
+
+		return _collectionPersistenceFinderByC_C_C_P.findFirst(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {companyId, classNameId, classPK, primary},
+			orderByComparator);
+	}
+
+	/**
+	 * Returns the first website in the ordered set where companyId = &#63; and classNameId = &#63; and classPK = &#63; and primary = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param primary the primary
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching website, or <code>null</code> if a matching website could not be found
+	 */
+	@Override
+	public Website fetchByC_C_C_P_First(
+		long companyId, long classNameId, long classPK, boolean primary,
+		OrderByComparator<Website> orderByComparator) {
+
+		return _collectionPersistenceFinderByC_C_C_P.fetchFirst(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {companyId, classNameId, classPK, primary},
+			orderByComparator);
+	}
+
+	/**
+	 * Removes all the websites where companyId = &#63; and classNameId = &#63; and classPK = &#63; and primary = &#63; from the database.
+	 *
+	 * @param companyId the company ID
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param primary the primary
+	 */
+	@Override
+	public void removeByC_C_C_P(
+		long companyId, long classNameId, long classPK, boolean primary) {
+
+		_collectionPersistenceFinderByC_C_C_P.remove(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {companyId, classNameId, classPK, primary});
+	}
+
+	/**
+	 * Returns the number of websites where companyId = &#63; and classNameId = &#63; and classPK = &#63; and primary = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param classNameId the class name ID
+	 * @param classPK the class pk
+	 * @param primary the primary
+	 * @return the number of matching websites
+	 */
+	@Override
+	public int countByC_C_C_P(
+		long companyId, long classNameId, long classPK, boolean primary) {
+
+		return _collectionPersistenceFinderByC_C_C_P.count(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {companyId, classNameId, classPK, primary});
+	}
+
+	private UniquePersistenceFinder<Website, NoSuchWebsiteException>
+		_uniquePersistenceFinderByERC_C;
+
+	/**
+	 * Returns the website where externalReferenceCode = &#63; and companyId = &#63; or throws a <code>NoSuchWebsiteException</code> if it could not be found.
+	 *
+	 * @param externalReferenceCode the external reference code
+	 * @param companyId the company ID
+	 * @return the matching website
+	 * @throws NoSuchWebsiteException if a matching website could not be found
+	 */
+	@Override
+	public Website findByERC_C(String externalReferenceCode, long companyId)
+		throws NoSuchWebsiteException {
+
+		return _uniquePersistenceFinderByERC_C.find(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {externalReferenceCode, companyId});
+	}
+
+	/**
+	 * Returns the website where externalReferenceCode = &#63; and companyId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 *
+	 * @param externalReferenceCode the external reference code
+	 * @param companyId the company ID
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the matching website, or <code>null</code> if a matching website could not be found
+	 */
+	@Override
+	public Website fetchByERC_C(
+		String externalReferenceCode, long companyId, boolean useFinderCache) {
+
+		return _uniquePersistenceFinderByERC_C.fetch(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {externalReferenceCode, companyId}, useFinderCache);
+	}
+
+	/**
+	 * Removes the website where externalReferenceCode = &#63; and companyId = &#63; from the database.
+	 *
+	 * @param externalReferenceCode the external reference code
+	 * @param companyId the company ID
+	 * @return the website that was removed
+	 */
+	@Override
+	public Website removeByERC_C(String externalReferenceCode, long companyId)
+		throws NoSuchWebsiteException {
+
+		Website website = findByERC_C(externalReferenceCode, companyId);
+
+		return remove(website);
+	}
+
+	/**
+	 * Returns the number of websites where externalReferenceCode = &#63; and companyId = &#63;.
+	 *
+	 * @param externalReferenceCode the external reference code
+	 * @param companyId the company ID
+	 * @return the number of matching websites
+	 */
+	@Override
+	public int countByERC_C(String externalReferenceCode, long companyId) {
+		return _uniquePersistenceFinderByERC_C.count(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {externalReferenceCode, companyId});
+	}
+
+	public WebsitePersistenceImpl() {
+		Map<String, String> dbColumnNames = new HashMap<String, String>();
+
+		dbColumnNames.put("uuid", "uuid_");
+		dbColumnNames.put("primary", "primary_");
+
+		setDBColumnNames(dbColumnNames);
+
+		setModelClass(Website.class);
+
+		setModelImplClass(WebsiteImpl.class);
+		setModelPKClass(long.class);
+
+		setTable(WebsiteTable.INSTANCE);
+	}
+
+	/**
+	 * Creates a new website with the primary key. Does not add the website to the database.
+	 *
+	 * @param websiteId the primary key for the new website
+	 * @return the new website
+	 */
+	@Override
+	public Website create(long websiteId) {
+		Website website = new WebsiteImpl();
+
+		website.setNew(true);
+		website.setPrimaryKey(websiteId);
+
+		String uuid = PortalUUIDUtil.generate();
+
+		website.setUuid(uuid);
+
+		website.setCompanyId(CompanyThreadLocal.getCompanyId());
+
+		return website;
+	}
+
+	/**
+	 * Removes the website with the primary key from the database. Also notifies the appropriate model listeners.
+	 *
+	 * @param websiteId the primary key of the website
+	 * @return the website that was removed
+	 * @throws NoSuchWebsiteException if a website with the primary key could not be found
+	 */
+	@Override
+	public Website remove(long websiteId) throws NoSuchWebsiteException {
+		return remove((Serializable)websiteId);
+	}
+
+	@Override
+	protected Website removeImpl(Website website) {
+		Session session = null;
+
+		try {
+			session = openSession();
+
+			if (!session.contains(website)) {
+				website = (Website)session.get(
+					WebsiteImpl.class, website.getPrimaryKeyObj());
+			}
+
+			if (website != null) {
+				session.delete(website);
+			}
+		}
+		catch (Exception exception) {
+			throw processException(exception);
+		}
+		finally {
+			closeSession(session);
+		}
+
+		if (website != null) {
+			clearCache(website);
+		}
+
+		return website;
+	}
+
+	@Override
+	public Website updateImpl(Website website) {
+		boolean isNew = website.isNew();
+
+		if (!(website instanceof WebsiteModelImpl)) {
+			InvocationHandler invocationHandler = null;
+
+			if (ProxyUtil.isProxyClass(website.getClass())) {
+				invocationHandler = ProxyUtil.getInvocationHandler(website);
+
+				throw new IllegalArgumentException(
+					"Implement ModelWrapper in website proxy " +
+						invocationHandler.getClass());
+			}
+
+			throw new IllegalArgumentException(
+				"Implement ModelWrapper in custom Website implementation " +
+					website.getClass());
+		}
+
+		WebsiteModelImpl websiteModelImpl = (WebsiteModelImpl)website;
+
+		if (Validator.isNull(website.getUuid())) {
+			String uuid = PortalUUIDUtil.generate();
+
+			website.setUuid(uuid);
+		}
+
+		if (Validator.isNull(website.getExternalReferenceCode())) {
+			website.setExternalReferenceCode(website.getUuid());
+		}
+		else {
+			if (!Objects.equals(
+					website.getUuid(), website.getExternalReferenceCode()) &&
+				!Objects.equals(
+					websiteModelImpl.getColumnOriginalValue(
+						"externalReferenceCode"),
+					website.getExternalReferenceCode())) {
+
+				long userId = GetterUtil.getLong(
+					PrincipalThreadLocal.getName());
+
+				if (userId > 0) {
+					long companyId = website.getCompanyId();
+
+					long groupId = 0;
+
+					long classPK = 0;
+
+					if (!isNew) {
+						classPK = website.getPrimaryKey();
+					}
+
+					try {
+						website.setExternalReferenceCode(
+							SanitizerUtil.sanitize(
+								companyId, groupId, userId,
+								Website.class.getName(), classPK,
+								ContentTypes.TEXT_HTML, Sanitizer.MODE_ALL,
+								website.getExternalReferenceCode(), null));
+					}
+					catch (SanitizerException sanitizerException) {
+						throw new SystemException(sanitizerException);
+					}
+				}
+			}
+
+			Website ercWebsite = fetchByERC_C(
+				website.getExternalReferenceCode(), website.getCompanyId());
+
+			if (isNew) {
+				if (ercWebsite != null) {
+					throw new DuplicateWebsiteExternalReferenceCodeException(
+						"Duplicate website with external reference code " +
+							website.getExternalReferenceCode() +
+								" and company " + website.getCompanyId());
+				}
+			}
+			else {
+				if ((ercWebsite != null) &&
+					(website.getWebsiteId() != ercWebsite.getWebsiteId())) {
+
+					throw new DuplicateWebsiteExternalReferenceCodeException(
+						"Duplicate website with external reference code " +
+							website.getExternalReferenceCode() +
+								" and company " + website.getCompanyId());
+				}
+			}
+		}
+
+		ServiceContext serviceContext =
+			ServiceContextThreadLocal.getServiceContext();
+
+		Date date = new Date();
+
+		if (isNew && (website.getCreateDate() == null)) {
+			if (serviceContext == null) {
+				website.setCreateDate(date);
+			}
+			else {
+				website.setCreateDate(serviceContext.getCreateDate(date));
+			}
+		}
+
+		if (!websiteModelImpl.hasSetModifiedDate()) {
+			if (serviceContext == null) {
+				website.setModifiedDate(date);
+			}
+			else {
+				website.setModifiedDate(serviceContext.getModifiedDate(date));
+			}
+		}
+
+		Session session = null;
+
+		try {
+			session = openSession();
+
+			if (isNew) {
+				session.save(website);
+			}
+			else {
+				website = (Website)session.merge(website);
+			}
+		}
+		catch (Exception exception) {
+			throw processException(exception);
+		}
+		finally {
+			closeSession(session);
+		}
+
+		cacheUniqueFindersResult(website, false);
+
+		if (isNew) {
+			website.setNew(false);
+		}
+
+		website.resetOriginalValues();
+
+		return website;
+	}
+
+	/**
+	 * Returns the website with the primary key or throws a <code>NoSuchWebsiteException</code> if it could not be found.
+	 *
+	 * @param websiteId the primary key of the website
+	 * @return the website
+	 * @throws NoSuchWebsiteException if a website with the primary key could not be found
+	 */
+	@Override
+	public Website findByPrimaryKey(long websiteId)
+		throws NoSuchWebsiteException {
+
+		return findByPrimaryKey((Serializable)websiteId);
+	}
+
+	/**
+	 * Returns the website with the primary key or returns <code>null</code> if it could not be found.
+	 *
+	 * @param websiteId the primary key of the website
+	 * @return the website, or <code>null</code> if a website with the primary key could not be found
+	 */
+	@Override
+	public Website fetchByPrimaryKey(long websiteId) {
+		return fetchByPrimaryKey((Serializable)websiteId);
+	}
+
+	@Override
+	public Set<String> getBadColumnNames() {
+		return _badColumnNames;
+	}
+
+	@Override
+	protected EntityCache getEntityCache() {
+		return EntityCacheUtil.getEntityCache();
+	}
+
+	@Override
+	protected String getPKDBName() {
+		return "websiteId";
+	}
+
+	@Override
+	protected String getSelectSQL() {
+		return _SQL_SELECT_WEBSITE;
+	}
+
+	@Override
+	protected Map<String, Integer> getTableColumnsMap() {
+		return WebsiteModelImpl.TABLE_COLUMNS_MAP;
+	}
+
+	/**
+	 * Initializes the website persistence.
+	 */
+	public void afterPropertiesSet() {
+		_collectionPersistenceFinderByUuid = new CollectionPersistenceFinder<>(
+			this,
+			new FinderPath(
+				FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByUuid",
+				new String[] {
+					String.class.getName(), Integer.class.getName(),
+					Integer.class.getName(), OrderByComparator.class.getName()
+				},
+				new String[] {"uuid_"}, true),
+			new FinderPath(
+				FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByUuid",
+				new String[] {String.class.getName()}, new String[] {"uuid_"},
+				0, 1, true, null),
+			new FinderPath(
+				FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByUuid",
+				new String[] {String.class.getName()}, new String[] {"uuid_"},
+				0, 1, false, null),
+			_SQL_SELECT_WEBSITE_WHERE, _SQL_COUNT_WEBSITE_WHERE,
+			WebsiteModelImpl.ORDER_BY_JPQL, _ENTITY_ALIAS_PREFIX, "", "", null,
+			new FinderColumn<>(
+				"website.", "uuid", "uuid_", FinderColumn.Type.STRING, "=",
+				true, true, Website::getUuid));
+
+		_collectionPersistenceFinderByUuid_C =
+			new CollectionPersistenceFinder<>(
+				this,
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByUuid_C",
+					new String[] {
+						String.class.getName(), Long.class.getName(),
+						Integer.class.getName(), Integer.class.getName(),
+						OrderByComparator.class.getName()
+					},
+					new String[] {"uuid_", "companyId"}, true),
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByUuid_C",
+					new String[] {String.class.getName(), Long.class.getName()},
+					new String[] {"uuid_", "companyId"}, 0, 1, true, null),
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByUuid_C",
+					new String[] {String.class.getName(), Long.class.getName()},
+					new String[] {"uuid_", "companyId"}, 0, 1, false, null),
+				_SQL_SELECT_WEBSITE_WHERE, _SQL_COUNT_WEBSITE_WHERE,
+				WebsiteModelImpl.ORDER_BY_JPQL, _ENTITY_ALIAS_PREFIX, "", "",
+				null,
+				new FinderColumn<>(
+					"website.", "uuid", "uuid_", FinderColumn.Type.STRING, "=",
+					true, true, Website::getUuid),
+				new FinderColumn<>(
+					"website.", "companyId", FinderColumn.Type.LONG, "=", true,
+					true, Website::getCompanyId));
+
+		_collectionPersistenceFinderByC_C_C = new CollectionPersistenceFinder<>(
+			this,
+			new FinderPath(
+				FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByC_C_C",
+				new String[] {
+					Long.class.getName(), Long.class.getName(),
+					Long.class.getName(), Integer.class.getName(),
+					Integer.class.getName(), OrderByComparator.class.getName()
+				},
+				new String[] {"companyId", "classNameId", "classPK"}, true),
+			new FinderPath(
+				FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByC_C_C",
+				new String[] {
+					Long.class.getName(), Long.class.getName(),
+					Long.class.getName()
+				},
+				new String[] {"companyId", "classNameId", "classPK"}, true),
+			new FinderPath(
+				FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByC_C_C",
+				new String[] {
+					Long.class.getName(), Long.class.getName(),
+					Long.class.getName()
+				},
+				new String[] {"companyId", "classNameId", "classPK"}, false),
+			_SQL_SELECT_WEBSITE_WHERE, _SQL_COUNT_WEBSITE_WHERE,
+			WebsiteModelImpl.ORDER_BY_JPQL, _ENTITY_ALIAS_PREFIX, "", "", null,
+			new FinderColumn<>(
+				"website.", "companyId", FinderColumn.Type.LONG, "=", true,
+				true, Website::getCompanyId),
+			new FinderColumn<>(
+				"website.", "classNameId", FinderColumn.Type.LONG, "=", true,
+				true, Website::getClassNameId),
+			new FinderColumn<>(
+				"website.", "classPK", FinderColumn.Type.LONG, "=", true, true,
+				Website::getClassPK));
+
+		_collectionPersistenceFinderByC_C_C_P =
+			new CollectionPersistenceFinder<>(
+				this,
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByC_C_C_P",
+					new String[] {
+						Long.class.getName(), Long.class.getName(),
+						Long.class.getName(), Boolean.class.getName(),
+						Integer.class.getName(), Integer.class.getName(),
+						OrderByComparator.class.getName()
+					},
+					new String[] {
+						"companyId", "classNameId", "classPK", "primary_"
+					},
+					true),
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByC_C_C_P",
+					new String[] {
+						Long.class.getName(), Long.class.getName(),
+						Long.class.getName(), Boolean.class.getName()
+					},
+					new String[] {
+						"companyId", "classNameId", "classPK", "primary_"
+					},
+					true),
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByC_C_C_P",
+					new String[] {
+						Long.class.getName(), Long.class.getName(),
+						Long.class.getName(), Boolean.class.getName()
+					},
+					new String[] {
+						"companyId", "classNameId", "classPK", "primary_"
+					},
+					false),
+				_SQL_SELECT_WEBSITE_WHERE, _SQL_COUNT_WEBSITE_WHERE,
+				WebsiteModelImpl.ORDER_BY_JPQL, _ENTITY_ALIAS_PREFIX, "", "",
+				null,
+				new FinderColumn<>(
+					"website.", "companyId", FinderColumn.Type.LONG, "=", true,
+					true, Website::getCompanyId),
+				new FinderColumn<>(
+					"website.", "classNameId", FinderColumn.Type.LONG, "=",
+					true, true, Website::getClassNameId),
+				new FinderColumn<>(
+					"website.", "classPK", FinderColumn.Type.LONG, "=", true,
+					true, Website::getClassPK),
+				new FinderColumn<>(
+					"website.", "primary", "primary_",
+					FinderColumn.Type.BOOLEAN, "=", true, true,
+					Website::isPrimary));
+
+		_uniquePersistenceFinderByERC_C = new UniquePersistenceFinder<>(
+			this,
+			createUniqueFinderPath(
+				FINDER_CLASS_NAME_ENTITY, "fetchByERC_C",
+				new String[] {String.class.getName(), Long.class.getName()},
+				new String[] {"externalReferenceCode", "companyId"}, 0, 1,
+				false, convertNullFunction(Website::getExternalReferenceCode),
+				Website::getCompanyId),
+			_SQL_SELECT_WEBSITE_WHERE, "",
+			new FinderColumn<>(
+				"website.", "externalReferenceCode", FinderColumn.Type.STRING,
+				"=", true, true, Website::getExternalReferenceCode),
+			new FinderColumn<>(
+				"website.", "companyId", FinderColumn.Type.LONG, "=", true,
+				true, Website::getCompanyId));
+
+		WebsiteUtil.setPersistence(this);
+	}
+
+	public void destroy() {
+		WebsiteUtil.setPersistence(null);
+
+		EntityCacheUtil.removeCache(WebsiteImpl.class.getName());
+	}
+
+	private static final String _ENTITY_ALIAS_PREFIX =
+		WebsiteModelImpl.ENTITY_ALIAS + ".";
+
+	private static final String _SQL_SELECT_WEBSITE =
+		"SELECT website FROM Website website";
+
+	private static final String _SQL_SELECT_WEBSITE_WHERE =
+		"SELECT website FROM Website website WHERE ";
+
+	private static final String _SQL_COUNT_WEBSITE_WHERE =
+		"SELECT COUNT(website) FROM Website website WHERE ";
+
+	private static final Set<String> _badColumnNames = SetUtil.fromArray(
+		new String[] {"uuid", "primary"});
+
+	@Override
+	protected FinderCache getFinderCache() {
+		return FinderCacheUtil.getFinderCache();
+	}
+
+}
+// LIFERAY-SERVICE-BUILDER-HASH:-774975182

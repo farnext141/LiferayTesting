@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+
+<web-fragment
+	version="6.0"
+	xmlns="https://jakarta.ee/xml/ns/jakartaee"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_6_0.xsd"
+>
+	<name>fragment4</name>
+	<ordering>
+		<before>
+			<others/>
+		</before>
+	</ordering>
+	<context-param>
+		<param-name>name</param-name>
+		<param-value>value4</param-value>
+	</context-param>
+</web-fragment>

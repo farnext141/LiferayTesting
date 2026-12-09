@@ -1,0 +1,189 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.analytics.message.storage.service.persistence;
+
+import com.liferay.analytics.message.storage.exception.NoSuchMessageException;
+import com.liferay.analytics.message.storage.model.AnalyticsMessage;
+import com.liferay.portal.kernel.service.persistence.BasePersistence;
+import com.liferay.portal.kernel.service.persistence.change.tracking.CTPersistence;
+
+import org.osgi.annotation.versioning.ProviderType;
+
+/**
+ * The persistence interface for the analytics message service.
+ *
+ * <p>
+ * Caching information and settings can be found in <code>portal.properties</code>
+ * </p>
+ *
+ * @author Brian Wing Shun Chan
+ * @see AnalyticsMessageUtil
+ * @generated
+ */
+@ProviderType
+public interface AnalyticsMessagePersistence
+	extends BasePersistence<AnalyticsMessage>, CTPersistence<AnalyticsMessage> {
+
+	/*
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never modify or reference this interface directly. Always use {@link AnalyticsMessageUtil} to access the analytics message persistence. Modify <code>service.xml</code> and rerun ServiceBuilder to regenerate this interface.
+	 */
+
+	/**
+	 * Returns an ordered range of all the analytics messages where companyId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.analytics.message.storage.model.impl.AnalyticsMessageModelImpl</code>.
+	 * </p>
+	 *
+	 * @param companyId the company ID
+	 * @param start the lower bound of the range of analytics messages
+	 * @param end the upper bound of the range of analytics messages (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching analytics messages
+	 */
+	public java.util.List<AnalyticsMessage> findByCompanyId(
+		long companyId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<AnalyticsMessage>
+			orderByComparator,
+		boolean useFinderCache);
+
+	/**
+	 * Returns the first analytics message in the ordered set where companyId = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching analytics message
+	 * @throws NoSuchMessageException if a matching analytics message could not be found
+	 */
+	public AnalyticsMessage findByCompanyId_First(
+			long companyId,
+			com.liferay.portal.kernel.util.OrderByComparator<AnalyticsMessage>
+				orderByComparator)
+		throws NoSuchMessageException;
+
+	/**
+	 * Returns the first analytics message in the ordered set where companyId = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching analytics message, or <code>null</code> if a matching analytics message could not be found
+	 */
+	public AnalyticsMessage fetchByCompanyId_First(
+		long companyId,
+		com.liferay.portal.kernel.util.OrderByComparator<AnalyticsMessage>
+			orderByComparator);
+
+	/**
+	 * Removes all the analytics messages where companyId = &#63; from the database.
+	 *
+	 * @param companyId the company ID
+	 */
+	public void removeByCompanyId(long companyId);
+
+	/**
+	 * Returns the number of analytics messages where companyId = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @return the number of matching analytics messages
+	 */
+	public int countByCompanyId(long companyId);
+
+	/**
+	 * Creates a new analytics message with the primary key. Does not add the analytics message to the database.
+	 *
+	 * @param analyticsMessageId the primary key for the new analytics message
+	 * @return the new analytics message
+	 */
+	public AnalyticsMessage create(long analyticsMessageId);
+
+	/**
+	 * Removes the analytics message with the primary key from the database. Also notifies the appropriate model listeners.
+	 *
+	 * @param analyticsMessageId the primary key of the analytics message
+	 * @return the analytics message that was removed
+	 * @throws NoSuchMessageException if a analytics message with the primary key could not be found
+	 */
+	public AnalyticsMessage remove(long analyticsMessageId)
+		throws NoSuchMessageException;
+
+	public AnalyticsMessage updateImpl(AnalyticsMessage analyticsMessage);
+
+	/**
+	 * Returns the analytics message with the primary key or throws a <code>NoSuchMessageException</code> if it could not be found.
+	 *
+	 * @param analyticsMessageId the primary key of the analytics message
+	 * @return the analytics message
+	 * @throws NoSuchMessageException if a analytics message with the primary key could not be found
+	 */
+	public AnalyticsMessage findByPrimaryKey(long analyticsMessageId)
+		throws NoSuchMessageException;
+
+	/**
+	 * Returns the analytics message with the primary key or returns <code>null</code> if it could not be found.
+	 *
+	 * @param analyticsMessageId the primary key of the analytics message
+	 * @return the analytics message, or <code>null</code> if a analytics message with the primary key could not be found
+	 */
+	public AnalyticsMessage fetchByPrimaryKey(long analyticsMessageId);
+
+	/**
+	 * Returns all the analytics messages where companyId = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @return the matching analytics messages
+	 */
+	public default java.util.List<AnalyticsMessage> findByCompanyId(
+		long companyId) {
+
+		return findByCompanyId(
+			companyId, com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS, null, true);
+	}
+
+	/**
+	 * Returns a range of all the analytics messages where companyId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.analytics.message.storage.model.impl.AnalyticsMessageModelImpl</code>.
+	 * </p>
+	 *
+	 * @param companyId the company ID
+	 * @param start the lower bound of the range of analytics messages
+	 * @param end the upper bound of the range of analytics messages (not inclusive)
+	 * @return the range of matching analytics messages
+	 */
+	public default java.util.List<AnalyticsMessage> findByCompanyId(
+		long companyId, int start, int end) {
+
+		return findByCompanyId(companyId, start, end, null, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the analytics messages where companyId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.analytics.message.storage.model.impl.AnalyticsMessageModelImpl</code>.
+	 * </p>
+	 *
+	 * @param companyId the company ID
+	 * @param start the lower bound of the range of analytics messages
+	 * @param end the upper bound of the range of analytics messages (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching analytics messages
+	 */
+	public default java.util.List<AnalyticsMessage> findByCompanyId(
+		long companyId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<AnalyticsMessage>
+			orderByComparator) {
+
+		return findByCompanyId(companyId, start, end, orderByComparator, true);
+	}
+
+}
+// LIFERAY-SERVICE-BUILDER-HASH:255857213

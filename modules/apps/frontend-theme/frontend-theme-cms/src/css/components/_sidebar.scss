@@ -1,0 +1,24 @@
+.sidebar-container {
+	background-color: $light-l1;
+	border-right: 1px solid $c-divider-color;
+
+	.lfr-layout-structure-item-sidebar & {
+		position: fixed;
+	}
+}
+
+.cms-sidebar-nav {
+	@include media-breakpoint-up(md) {
+		background-color: $gray-100;
+		border-right: 1px solid $c-divider-color;
+		max-width: var(--sidebar-layout-width, 280px);
+		min-height: var(--sidebar-layout-height);
+		min-width: var(--sidebar-layout-width, 280px);
+		scroll-behavior: smooth;
+	}
+}
+
+.fds .sidebar-light {
+	border-left: 1px solid $c-divider-color;
+	box-shadow: none;
+}

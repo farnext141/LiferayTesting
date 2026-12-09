@@ -1,0 +1,68 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2023 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.portal.search.collapse;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * @author Petteri Karttunen
+ */
+public class Collapse {
+
+	public String getField() {
+		return _field;
+	}
+
+	public List<InnerHit> getInnerHits() {
+		return _innerHits;
+	}
+
+	public Integer getMaxConcurrentGroupRequests() {
+		return _maxConcurrentGroupRequests;
+	}
+
+	public static class Builder {
+
+		public Builder(String field) {
+			_field = field;
+		}
+
+		public Builder addInnerHit(InnerHit innerHit) {
+			_innerHits.add(innerHit);
+
+			return this;
+		}
+
+		public Collapse build() {
+			return new Collapse(this);
+		}
+
+		public Builder maxConcurrentGroupRequests(
+			Integer maxConcurrentGroupRequests) {
+
+			_maxConcurrentGroupRequests = maxConcurrentGroupRequests;
+
+			return this;
+		}
+
+		private final String _field;
+		private final List<InnerHit> _innerHits = new ArrayList<>();
+		private Integer _maxConcurrentGroupRequests;
+
+	}
+
+	private Collapse(Builder builder) {
+		_field = builder._field;
+		_innerHits = builder._innerHits;
+		_maxConcurrentGroupRequests = builder._maxConcurrentGroupRequests;
+	}
+
+	private final String _field;
+	private final List<InnerHit> _innerHits;
+	private final Integer _maxConcurrentGroupRequests;
+
+}

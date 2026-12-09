@@ -1,0 +1,107 @@
+@component-name = "portal-content-management"
+definition {
+
+	property browser.chrome.version = "139.0";
+	property custom.properties = "jsonws.web.service.paths.excludes=";
+	property portal.release = "true";
+	property portal.upstream = "true";
+	property testray.main.component.name = "Asset Sharing";
+
+	setUp {
+		TestCase.setUpPortalInstance();
+
+		User.firstLoginPG();
+
+		HeadlessSite.addSite(siteName = "Test Site");
+
+		JSONLayout.addPublicLayout(
+			groupName = "Test Site",
+			layoutName = "Test Page");
+
+		JSONUser.addUser(
+			userEmailAddress = "userea@liferay.com",
+			userFirstName = "userfn",
+			userLastName = "userln",
+			userScreenName = "usersn");
+
+		JSONUser.setFirstPassword(
+			agreeToTermsAndAnswerReminderQuery = "true",
+			requireReset = "false",
+			userEmailAddress = "userea@liferay.com");
+	}
+
+	tearDown {
+		var testLiferayVirtualInstance = PropsUtil.get("test.liferay.virtual.instance");
+
+		if (${testLiferayVirtualInstance} == "true") {
+			PortalInstances.tearDownCP();
+		}
+		else {
+			JSONGroup.deleteGroupByName(groupName = "Test Site");
+
+			JSONUser.tearDownNonAdminUsers();
+		}
+	}
+
+	@description = "This test ensures that Sharing can be disabled at the system level."
+	@priority = 4
+	@refactordone
+	test CanDisableSharingAtSystemScope {
+		property custom.properties = "dl.actions.visible=true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		SystemSettings.openSystemSettingsAdmin();
+
+		SystemSettings.gotoConfiguration(
+			configurationCategory = "Sharing",
+			configurationName = "Sharing",
+			configurationScope = "System Scope");
+
+		FormFields.disableCheckbox(fieldName = "enabled");
+
+		SystemSettings.saveConfiguration();
+
+		JSONLayout.addWidgetToPublicLayout(
+			column = 1,
+			groupName = "Test Site",
+			layoutName = "Test Page",
+			widgetName = "Documents and Media");
+
+		Navigator.gotoSitePage(
+			pageName = "Test Page",
+			siteName = "Test Site");
+
+		JSONDocument.addFileWithUploadedFile(
+			dmDocumentTitle = "Document with sharing disabled",
+			groupName = "Test Site",
+			mimeType = "application/msword",
+			sourceFileName = "Document_1.doc");
+
+		JSONBlog.addEntry(
+			entryContent = "Blogs Entry Content",
+			entryTitle = "Blogs with sharing disabled",
+			groupName = "Test Site");
+
+		Navigator.gotoSitePage(
+			pageName = "Test Page",
+			siteName = "Test Site");
+
+		LexiconEntry.viewNoEntryMenuItem(
+			menuItem = "Share",
+			rowEntry = "Document with sharing disabled");
+
+		DMNavigator.gotoDocumentPG(dmDocumentTitle = "Document with sharing disabled");
+
+		AssertElementNotPresent(
+			key_text = "Share",
+			locator1 = "Button#ANY");
+
+		BlogsNavigator.openBlogsAdmin(siteURLKey = "test-site");
+
+		LexiconEntry.viewNoEntryMenuItem(
+			menuItem = "Share",
+			rowEntry = "Blogs with sharing disabled");
+	}
+
+}

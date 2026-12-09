@@ -1,0 +1,41 @@
+definition {
+
+	@summary = "Default summary"
+	macro viewLDAPConfiguration() {
+		ApplicationsMenu.gotoRootPortlet(
+			panel = "Control Panel",
+			portlet = "System Settings");
+
+		SystemSettings.gotoConfiguration(
+			configurationCategory = "LDAP",
+			configurationName = "General",
+			configurationScope = "System Scope");
+
+		FormFields.viewCheckboxChecked(fieldName = "enabled");
+
+		ApplicationsMenu.gotoRootPortlet(
+			panel = "Control Panel",
+			portlet = "System Settings");
+
+		SystemSettings.gotoConfiguration(
+			configurationCategory = "LDAP",
+			configurationName = "Import",
+			configurationScope = "System Scope");
+
+		FormFields.viewCheckboxChecked(fieldName = "importEnabled");
+
+		FormFields.viewCheckboxChecked(fieldName = "importOnStartup");
+
+		ApplicationsMenu.gotoRootPortlet(
+			panel = "Control Panel",
+			portlet = "System Settings");
+
+		SystemSettings.gotoConfiguration(
+			configurationCategory = "LDAP",
+			configurationName = "Export",
+			configurationScope = "System Scope");
+
+		FormFields.viewCheckboxChecked(fieldName = "exportEnabled");
+	}
+
+}

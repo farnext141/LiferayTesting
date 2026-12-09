@@ -1,0 +1,280 @@
+@component-name = "portal-content-management"
+definition {
+
+	property browser.chrome.version = "139.0";
+	property ci.retries.disabled = "true";
+	property portal.release = "true";
+	property portal.upstream = "true";
+	property testray.main.component.name = "Web Content";
+
+	setUp {
+		TestCase.setUpPortalInstance();
+
+		User.firstLoginPG();
+
+		HeadlessSite.addSite(siteName = "Test Site Name");
+	}
+
+	@priority = 5
+	test AddAndViewStructureAndTemplateWithPermissions {
+		property custom.properties = "jsonws.web.service.paths.excludes=";
+		property portal.acceptance = "true";
+
+		JSONLayout.addPublicLayout(
+			groupName = "Test Site Name",
+			layoutName = "Home");
+
+		JSONRole.addRegularRole(
+			roleKey = "Regular Role Name",
+			roleTitle = "Regular Role Name");
+
+		Permissions.definePermissionsViaJSONAPI(
+			resourceNameActionList = "com.liferay.portal.kernel.model.Group,VIEW_SITE_ADMINISTRATION:com_liferay_journal_web_portlet_JournalPortlet,ACCESS_IN_CONTROL_PANEL,VIEW:com.liferay.journal,ADD_ARTICLE,VIEW",
+			roleTitle = "Regular Role Name",
+			roleType = "regular");
+
+		Permissions.definePermissionsViaJSONAPI(
+			resourceNameActionList = "com.liferay.portal.kernel.model.Group,VIEW_SITE_ADMINISTRATION:com_liferay_journal_web_portlet_JournalPortlet,ACCESS_IN_CONTROL_PANEL,VIEW:com.liferay.journal,ADD_ARTICLE,VIEW",
+			roleTitle = "Site Member",
+			roleType = "site");
+
+		WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+		NavItem.gotoStructures();
+
+		WebContentStructures.addCP(structureName = "WC Structure Name");
+
+		DataEngine.addField(fieldName = "Text");
+
+		WebContentStructures.saveCP(
+			addRoleViewPermissions = "Regular Role Name",
+			structureName = "WC Structure Name");
+
+		SelectFrame(locator1 = "IFrame#MODAL_BODY");
+
+		PermissionsInline.addOrRemoveViewPermissionFromAllRoles(
+			addOrRemoveViewPermission = "Remove",
+			roleList = "Guest,Site Member");
+
+		IFrame.closeFrame();
+
+		WebContentNavigator.gotoManageTemplatesViaStructures(structureName = "WC Structure Name");
+
+		WebContentTemplates.addCP(
+			templateFieldNames = "Text",
+			templateName = "WC Template Name");
+
+		WebContentTemplates.gotoTemplateEllipsisItem(
+			item = "Permissions",
+			templateName = "WC Template Name");
+
+		SelectFrame(locator1 = "IFrame#MODAL_BODY");
+
+		PermissionsInline.addOrRemoveViewPermissionFromAllRoles(
+			addOrRemoveViewPermission = "Add",
+			roleList = "Regular Role Name");
+
+		PermissionsInline.addOrRemoveViewPermissionFromAllRoles(
+			addOrRemoveViewPermission = "Remove",
+			roleList = "Guest,Site Member");
+
+		IFrame.closeFrame();
+
+		for (var number : list "1,2") {
+			JSONUser.addUser(
+				userEmailAddress = "user${number}@liferay.com",
+				userFirstName = "userfn${number}",
+				userLastName = "userln${number}",
+				userScreenName = "usersn${number}");
+
+			JSONUser.setFirstPassword(
+				agreeToTermsAndAnswerReminderQuery = "true",
+				requireReset = "false",
+				userEmailAddress = "user${number}@liferay.com");
+
+			JSONUser.addUserToSite(
+				groupName = "Test Site Name",
+				userEmailAddress = "user${number}@liferay.com");
+		}
+
+		JSONRole.assignRoleToUser(
+			roleTitle = "Regular Role Name",
+			userEmailAddress = "user1@liferay.com");
+
+		User.logoutAndLoginPG(userLoginEmailAddress = "user1@liferay.com");
+
+		WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+		NavItem.gotoStructures();
+
+		WebContentStructures.viewCP(structureName = "WC Structure Name");
+
+		Navigator.gotoNavItem(navItem = "Templates");
+
+		WebContentTemplates.viewCP(
+			templateName = "WC Template Name",
+			userEditPermission = "noEditPermission");
+
+		User.logoutAndLoginPG(userLoginEmailAddress = "user2@liferay.com");
+
+		WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+		NavItem.gotoStructures();
+
+		AssertTextNotPresent(value1 = "WC Structure Name");
+
+		NavItem.gotoTemplates();
+
+		AssertTextNotPresent(value1 = "WC Template Name");
+
+		User.logoutAndLoginPG(
+			userLoginEmailAddress = "test@liferay.com",
+			userLoginFullName = "Test Test");
+
+		Permissions.definePermissionsViaJSONAPI(
+			resourceNameActionList = "com.liferay.journal.model.JournalFolder,ADD_SUBFOLDER,ADD_ARTICLE,VIEW:com.liferay.journal.model.JournalArticle,UPDATE",
+			roleTitle = "Regular Role Name",
+			roleType = "regular");
+
+		WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+		WebContentNavigator.gotoAddWithStructureCP(structureName = "WC Structure Name");
+
+		WebContent.addWithStructureCP(
+			webContentText = "WC WebContent Text",
+			webContentTitle = "WC WebContent Title");
+
+		WebContent.publishWithPermissions();
+
+		WebContent.viewTitle(webContentTitle = "WC WebContent Title");
+
+		WebContent.viewWithStructureCP(
+			webContentText = "WC WebContent Text",
+			webContentTitle = "WC WebContent Title");
+
+		JSONWebcontent.addFolder(
+			folderName = "WC Folder Name",
+			groupName = "Test Site Name");
+
+		User.logoutAndLoginPG(userLoginEmailAddress = "user1@liferay.com");
+
+		WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+		WebContentNavigator.gotoEditCP(webContentTitle = "WC WebContent Title");
+
+		WebContent.editCP(
+			webContentTitle = "WC WebContent Title",
+			webContentTitleEdit = "WC WebContent Title Edit");
+
+		WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+		WebContentFolder.addSubfolderCP(
+			folderName = "WC Folder Name",
+			subfolderDescription = "WC SubFolder Description",
+			subfolderName = "WC SubFolder Name");
+	}
+
+	@description = "A new user with power user role can add a web content based on global structure with edited default values."
+	@priority = 3
+	test AddWebContentBasedOnGlobalStructureAndEditedDefaultValues {
+		property custom.properties = "jsonws.web.service.paths.excludes=";
+
+		task ("Add a web content structure with a Text field in global site") {
+			WebContentNavigator.openWebContentStructuresAdmin(siteURLKey = "global");
+
+			WebContentStructures.addCP(
+				structureDescription = "Structure Description",
+				structureName = "Global Structure Name");
+
+			DataEngine.addField(
+				fieldFieldLabel = "Text",
+				fieldName = "Text");
+
+			WebContentStructures.saveCP(
+				addRoleViewPermissions = "Power User",
+				structureName = "Global Structure Name");
+		}
+
+		task ("Add a web content template associated with new structure in global site") {
+			WebContentNavigator.openWebContentTemplatesAdmin(siteURLKey = "global");
+
+			WebContentTemplates.addCP(
+				structureName = "Global Structure Name",
+				templateDescription = "Global Template Description",
+				templateName = "Global Template Name");
+		}
+
+		task ("Add permissions to Power User role") {
+			WebContentTemplates.addRoleViewPermissions(
+				roles = "Power User",
+				templateName = "Template Name");
+
+			IFrame.closeFrame();
+		}
+
+		task ("Edit the default values of new structure") {
+			NavItem.gotoStructures();
+
+			WebContentStructures.editStructureDefaultValuesCP(structureName = "Global Structure Name");
+
+			WebContent.addWithStructureCP(webContentText = "Edited Text Field");
+
+			PortletEntry.save();
+		}
+
+		task ("Add a new user") {
+			JSONUser.addUser(
+				userEmailAddress = "userea@liferay.com",
+				userFirstName = "Userfn",
+				userLastName = "Userln",
+				userScreenName = "usersn");
+
+			JSONUser.setFirstPassword(
+				agreeToTermsAndAnswerReminderQuery = "true",
+				requireReset = "false",
+				userEmailAddress = "userea@liferay.com");
+		}
+
+		task ("Assign the user to Power User role") {
+			JSONRole.assignRoleToUser(
+				roleTitle = "Power User",
+				userEmailAddress = "userea@liferay.com");
+		}
+
+		task ("Assign the user to site") {
+			JSONUser.addUserToSite(
+				groupName = "Test Site Name",
+				userEmailAddress = "userea@liferay.com");
+		}
+
+		task ("Assign the administrator role to new user") {
+			JSONRole.assignSiteRoleToUser(
+				groupName = "Test Site Name",
+				roleTitle = "Site Administrator",
+				userEmailAddress = "userea@liferay.com");
+		}
+
+		task ("Sign in as new user") {
+			User.logoutAndLoginPG(userLoginEmailAddress = "userea@liferay.com");
+		}
+
+		task ("Add a draft web content based on global structure") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+			WebContentNavigator.gotoAddWithStructureCP(structureName = "Global Structure Name");
+
+			WebContent.addWithStructureCP(
+				saveAsDraft = "true",
+				structureName = "Global Structure",
+				webContentText = "Web Content Text",
+				webContentTitle = "Web Content Title");
+		}
+
+		task ("View web content is shown in web content admin after published") {
+			WebContent.publishExistingWCArticleWithPermissions();
+
+			WebContent.viewTitle(webContentTitle = "Web Content Title");
+		}
+	}
+
+}

@@ -1,0 +1,115 @@
+@component-name = "portal-headless"
+definition {
+
+	property browser.chrome.version = "139.0";
+	property portal.release = "true";
+	property portal.upstream = "true";
+	property testray.main.component.name = "Object Entries REST APIs";
+
+	setUp {
+		TestCase.setUpPortalInstanceNoSelenium();
+
+		task ("Given a custom object Subject created and published") {
+			var subjectObjectDefinitionId = ObjectDefinitionAPI.createAndPublishObjectDefinition(
+				en_US_label = "subject",
+				en_US_plural_label = "subjects",
+				name = "Subject",
+				requiredStringFieldName = "name");
+		}
+
+		task ("And Given a one-to-many mainSubjects relationship created between Subject and itself") {
+			ObjectDefinitionAPI.createRelationship(
+				deletionType = "cascade",
+				en_US_label = "mainSubjects",
+				name = "mainSubjects",
+				objectDefinitionId1 = ${subjectObjectDefinitionId},
+				objectDefinitionId2 = ${subjectObjectDefinitionId},
+				type = "oneToMany");
+		}
+	}
+
+	tearDown {
+		var testLiferayVirtualInstance = PropsUtil.get("test.liferay.virtual.instance");
+
+		ObjectAdmin.deleteAllCustomObjectsViaAPI();
+
+		if (${testLiferayVirtualInstance} == "true") {
+			PortalInstances.tearDownCP();
+		}
+	}
+
+	@disable-webdriver = "true"
+	@priority = 4
+	test CanReturnCustomObjectsWithPostSubjectInManyToOneRelationshipWithItself {
+		property portal.acceptance = "true";
+
+		task ("When with postSubject to create a subject including a related subject in mainSubjects{}") {
+			var response = CustomObjectAPI.createObjectEntryAndRelatedObjects(
+				en_US_plural_label = "subjects",
+				fieldName = "name",
+				fieldValue = "Math",
+				nestedField = "mainSubjects",
+				numberOfRelatedObjectEntries = 1,
+				oneToManyChild = "true",
+				relatedEntryFieldName = "name");
+		}
+
+		task ("Then in response I can retrieve detailed information of subject and its related subject") {
+			CustomObjectAPI.assertCorrectObjectEntryValuesInResponse(
+				expectedValues = "Math",
+				objectJsonPath = "$.name",
+				response = ${response});
+
+			CustomObjectAPI.assertCorrectObjectEntryValuesInResponse(
+				expectedValues = "name0",
+				objectJsonPath = "$.mainSubjects[*].name",
+				response = ${response});
+		}
+	}
+
+	@disable-webdriver = "true"
+	@priority = 4
+	test CanReturnUpdatedCustomObjectsWithPatchSubjectInOneToManyRelationshipWithItself {
+		property portal.acceptance = "true";
+
+		task ("And Given with postSubject I create a subject and one related subject in one request") {
+			var response = CustomObjectAPI.createObjectEntryAndRelatedObjects(
+				en_US_plural_label = "subjects",
+				fieldName = "name",
+				fieldValue = "Math",
+				nestedField = "mainSubjects",
+				numberOfRelatedObjectEntries = 1,
+				oneToManyChild = "true",
+				relatedEntryExternalReferenceCode = "subjectErc",
+				relatedEntryFieldName = "name");
+		}
+
+		task ("When with patchSubject and subjectId to update the existing subject including mainSubjects{} with updated subject name and original externalReferenceCode") {
+			var subjectId = JSONPathUtil.getIdValue(response = ${response});
+
+			var response = CustomObjectAPI.updateObjectEntryAndRelatedObjectsByPatch(
+				en_US_plural_label = "subjects",
+				fieldName = "name",
+				fieldValue = "English",
+				nestedField = "mainSubjects",
+				numberOfRelatedObjectEntries = 1,
+				objectEntryId = ${subjectId},
+				oneToManyChild = "true",
+				relatedEntryExternalReferenceCode = "subjectErc",
+				relatedEntryFieldName = "name");
+		}
+
+		task ("Then in response I can retrieve detailed information of the updated subjects in mainSubjects and r_mainSubjects_c_subject") {
+			CustomObjectAPI.assertCorrectObjectEntryValuesInResponse(
+				expectedValues = "English",
+				objectJsonPath = "$.name",
+				response = ${response});
+
+			CustomObjectAPI.assertCorrectObjectEntryValuesInResponse(
+				expectedValues = "name0-update",
+				objectJsonPath = "$.mainSubjects[*].name",
+				response = ${response});
+		}
+	}
+
+}

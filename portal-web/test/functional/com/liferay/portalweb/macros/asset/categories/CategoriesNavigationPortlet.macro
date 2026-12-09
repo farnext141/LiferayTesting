@@ -1,0 +1,21 @@
+definition {
+
+	@summary = "Default summary"
+	macro selectCategoryPG(categoryName = null) {
+		Portlet.expandTree();
+
+		AssertClick(
+			key_nodeName = ${categoryName},
+			locator1 = "Treeview#NODE_UNSELECTED",
+			value1 = ${categoryName});
+	}
+
+	@summary = "Default summary"
+	macro viewNoCategory() {
+		AssertTextEquals.assertPartialText(
+			key_infoMessage = "There are no categories.",
+			locator1 = "Message#INFO_SPECIFIC",
+			value1 = "There are no categories.");
+	}
+
+}

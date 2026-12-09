@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+
+<struts-config>
+
+	<!-- Global Forwards -->
+
+	<global-forwards>
+		<forward name="/common/forward_jsp.jsp" path="/common/forward_jsp.jsp" />
+		<forward name="/common/referer_js.jsp" path="/common/referer_js.jsp" />
+		<forward name="/common/referer_jsp.jsp" path="/common/referer_jsp.jsp" />
+		<forward name="/portal/error" path="portal.error" />
+	</global-forwards>
+
+	<!-- Action Mappings -->
+
+	<action-mappings>
+
+		<!-- Portal -->
+
+		<action forward="portal.error" path="/portal/error" />
+		<action forward="/portal/expire_session.jsp" layout-required="false" path="/portal/expire_session" />
+		<action forward="/portal/extend_session.jsp" layout-required="false" path="/portal/extend_session" />
+		<action forward="/portal/j_login.jsp" layout-required="false" path="/portal/j_login" />
+		<action forward="portal.j_login_error" path="/portal/j_login_error" />
+		<action layout-required="false" path="/portal/json_service" type="com.liferay.portal.action.JSONServiceAction" />
+
+		<action path="/portal/layout" type="com.liferay.portal.action.LayoutAction">
+			<forward name="portal.layout" path="portal.layout" />
+		</action>
+
+		<action path="/portal/license" type="com.liferay.portal.action.UpdateLicenseAction">
+			<forward name="portal.license" path="portal.license" />
+		</action>
+
+		<action path="/portal/login" type="com.liferay.portal.action.LoginAction" />
+		<action forward="portal.login_disabled" path="/portal/login_disabled" />
+		<action layout-required="false" path="/portal/logout" type="com.liferay.portal.action.LogoutAction" />
+		<action forward="/portal/protected.jsp" path="/portal/protected" />
+		<action path="/portal/rate_entry" type="com.liferay.portal.action.RateEntryAction" />
+		<action path="/portal/render_portlet" type="com.liferay.portal.action.RenderPortletAction" />
+		<action layout-required="false" path="/portal/session_click" type="com.liferay.portal.action.SessionClickAction" />
+
+		<action path="/portal/setup_wizard" type="com.liferay.portal.action.SetupWizardAction">
+			<forward name="portal.setup_wizard" path="portal.setup_wizard" />
+		</action>
+
+		<action forward="/portal/touch_protected.jsp" path="/portal/touch_protected" />
+
+		<action path="/portal/update_email_address" type="com.liferay.portal.action.UpdateEmailAddressAction">
+			<forward name="portal.update_email_address" path="portal.update_email_address" />
+		</action>
+
+		<action path="/portal/update_language" type="com.liferay.portal.action.UpdateLanguageAction" />
+
+		<action path="/portal/update_password" type="com.liferay.portal.action.UpdatePasswordAction">
+			<forward name="portal.update_password" path="portal.update_password" />
+			<forward name="portal.update_password_utility_page" path="portal.update_password_utility_page" />
+		</action>
+
+		<action path="/portal/update_reminder_query" type="com.liferay.portal.action.UpdateReminderQueryAction">
+			<forward name="portal.update_reminder_query" path="portal.update_reminder_query" />
+		</action>
+
+		<action path="/portal/update_terms_of_use" type="com.liferay.portal.action.UpdateTermsOfUseAction" />
+
+		<action path="/portal/verify_email_address" type="com.liferay.portal.action.VerifyEmailAddressAction">
+			<forward name="portal.verify_email_address" path="portal.verify_email_address" />
+		</action>
+	</action-mappings>
+</struts-config>

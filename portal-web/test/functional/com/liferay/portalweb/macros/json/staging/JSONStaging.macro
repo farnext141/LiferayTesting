@@ -1,0 +1,117 @@
+definition {
+
+	@summary = "Default summary"
+	macro assignUserToStagingGroup(site = null, userEmailAddress = null, groupKey = null) {
+		Variables.assertDefined(parameterList = "${groupKey},${userEmailAddress}");
+
+		var groupId = JSONStagingSetter.setGroupId(
+			groupKey = ${groupKey},
+			site = ${site});
+		var userId = JSONUserAPI._getUserIdByEmailAddress(userEmailAddress = ${userEmailAddress});
+
+		JSONGroupAPI._assignUserToGroup(
+			groupId = ${groupId},
+			userId = ${userId});
+	}
+
+	@summary = "Default summary"
+	macro enableLocalStaging(groupName = null, grandParentGroupName = null, unCheckedContent = null, parentGroupName = null) {
+		Variables.assertDefined(parameterList = ${groupName});
+
+		if (!(isSet(site))) {
+			var site = "true";
+		}
+
+		var liveGroupId = JSONGroupAPI._getGroupIdByName(
+			grandParentGroupName = ${grandParentGroupName},
+			groupName = ${groupName},
+			parentGroupName = ${parentGroupName},
+			site = ${site});
+
+		if (!(isSet(branchingPrivate))) {
+			var branchingPrivate = "false";
+		}
+
+		if (!(isSet(branchingPublic))) {
+			var branchingPublic = "false";
+		}
+
+		JSONStagingAPI._enableLocalStaging(
+			branchingPrivate = ${branchingPrivate},
+			branchingPublic = ${branchingPublic},
+			groupId = ${liveGroupId},
+			unCheckedContent = ${unCheckedContent});
+
+		var stagingGroupId = JSONGroupAPI._getGroupIdByNameNoError(
+			grandParentGroupName = ${grandParentGroupName},
+			groupName = "${groupName} (Staging)",
+			parentGroupName = ${parentGroupName},
+			site = "false");
+
+		while ((${stagingGroupId} == "")) {
+			var stagingGroupId = JSONGroupAPI._getGroupIdByNameNoError(
+				grandParentGroupName = ${grandParentGroupName},
+				groupName = "${groupName} (Staging)",
+				parentGroupName = ${parentGroupName},
+				site = "false");
+		}
+
+		var portalURL = JSONCompany.getPortalURL();
+		var userLoginInfo = JSONUtil2.formatJSONUser();
+
+		var liveLayoutsCurl = '''
+			${portalURL}/api/jsonws/layout/get-layouts \
+				-u ${userLoginInfo} \
+				-d groupId=${liveGroupId} \
+				-d privateLayout=false
+		''';
+
+		var liveLayoutNames = JSONCurlUtil.post(${liveLayoutsCurl}, "$.[?(@['nameCurrentValue'] != '')]['nameCurrentValue']");
+
+		if (${liveLayoutNames} != "") {
+			var stagingLayoutsCurl = '''
+				${portalURL}/api/jsonws/layout/get-layouts \
+					-u ${userLoginInfo} \
+					-d groupId=${stagingGroupId} \
+					-d privateLayout=false
+			''';
+
+			var stagingLayoutNames = JSONCurlUtil.post(${stagingLayoutsCurl}, "$.[?(@['nameCurrentValue'] != '')]['nameCurrentValue']");
+
+			while ((${stagingLayoutNames} != ${liveLayoutNames}) && (maxIterations = "100")) {
+				var stagingLayoutNames = JSONCurlUtil.post(${stagingLayoutsCurl}, "$.[?(@['nameCurrentValue'] != '')]['nameCurrentValue']");
+			}
+		}
+	}
+
+	@summary = "Default summary"
+	macro enableRemoteStaging(groupName = null, remoteGroupId = null, grandParentGroupName = null, remotePort = null, parentGroupName = null) {
+		Variables.assertDefined(parameterList = "${groupName},${remoteGroupId}");
+
+		if (!(isSet(site))) {
+			var site = "true";
+		}
+
+		var groupId = JSONGroupAPI._getGroupIdByName(
+			grandParentGroupName = ${grandParentGroupName},
+			groupName = ${groupName},
+			parentGroupName = ${parentGroupName},
+			site = ${site});
+
+		if (!(isSet(branchingPrivate))) {
+			var branchingPrivate = "false";
+		}
+
+		if (!(isSet(branchingPublic))) {
+			var branchingPublic = "false";
+		}
+
+		JSONStagingAPI._enableRemoteStaging(
+			branchingPrivate = ${branchingPrivate},
+			branchingPublic = ${branchingPublic},
+			groupId = ${groupId},
+			remoteGroupId = ${remoteGroupId},
+			remotePort = ${remotePort});
+	}
+
+}

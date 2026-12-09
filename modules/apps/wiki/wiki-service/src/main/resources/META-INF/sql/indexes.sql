@@ -1,0 +1,30 @@
+create unique index IX_F48C86E9 on WikiNode (groupId, externalReferenceCode[$COLUMN_LENGTH:75$], ctCollectionId);
+create unique index IX_A83A2D0F on WikiNode (groupId, name[$COLUMN_LENGTH:75$], ctCollectionId);
+create index IX_23325358 on WikiNode (groupId, status);
+create unique index IX_73235160 on WikiNode (groupId, uuid_[$COLUMN_LENGTH:75$], ctCollectionId);
+create index IX_6C112D7C on WikiNode (uuid_[$COLUMN_LENGTH:75$]);
+
+create index IX_8DBCF518 on WikiPage (externalReferenceCode[$COLUMN_LENGTH:75$]);
+create unique index IX_7F58A2AD on WikiPage (groupId, uuid_[$COLUMN_LENGTH:75$], ctCollectionId);
+create unique index IX_45260458 on WikiPage (groupId, version, externalReferenceCode[$COLUMN_LENGTH:75$], ctCollectionId);
+create index IX_F8CFBCE8 on WikiPage (nodeId, head, groupId, title[$COLUMN_LENGTH:255$]);
+create index IX_65E84AF4 on WikiPage (nodeId, head, parentTitle[$COLUMN_LENGTH:255$]);
+create index IX_64CCB282 on WikiPage (nodeId, head, redirectTitle[$COLUMN_LENGTH:255$]);
+create index IX_E30FDBD1 on WikiPage (nodeId, head, resourcePrimKey);
+create index IX_FCA31EC4 on WikiPage (nodeId, head, status, groupId, parentTitle[$COLUMN_LENGTH:255$]);
+create index IX_9DEB1BCE on WikiPage (nodeId, head, status, parentTitle[$COLUMN_LENGTH:255$]);
+create index IX_A75EB4DC on WikiPage (nodeId, head, status, redirectTitle[$COLUMN_LENGTH:255$]);
+create index IX_676415FE on WikiPage (nodeId, head, title[$COLUMN_LENGTH:255$]);
+create index IX_46EEF3C8 on WikiPage (nodeId, parentTitle[$COLUMN_LENGTH:255$]);
+create index IX_1ECC7656 on WikiPage (nodeId, redirectTitle[$COLUMN_LENGTH:255$]);
+create unique index IX_5AD01561 on WikiPage (nodeId, resourcePrimKey, version, ctCollectionId);
+create index IX_6F9E3908 on WikiPage (nodeId, status, groupId, userId);
+create index IX_D1F6BA7F on WikiPage (nodeId, status, resourcePrimKey);
+create index IX_4A2D62C on WikiPage (nodeId, status, title[$COLUMN_LENGTH:255$]);
+create unique index IX_149A1ED4 on WikiPage (nodeId, title[$COLUMN_LENGTH:255$], version, ctCollectionId);
+create index IX_85E7CC76 on WikiPage (resourcePrimKey);
+create index IX_5D2E2B50 on WikiPage (status, resourcePrimKey);
+create index IX_9C0E478F on WikiPage (uuid_[$COLUMN_LENGTH:75$]);
+
+create unique index IX_574104C2 on WikiPageResource (nodeId, title[$COLUMN_LENGTH:255$], ctCollectionId);
+create unique index IX_2E262C07 on WikiPageResource (uuid_[$COLUMN_LENGTH:75$], groupId, ctCollectionId);

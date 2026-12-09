@@ -1,0 +1,23 @@
+<FindBugsFilter>
+	<Match>
+		<Bug pattern="XSS_SERVLET" />
+		<Class name="com.liferay.osb.faro.web.internal.servlet.GraphQLAsahServlet" />
+		<Or>
+			<Method name="doGet" />
+			<Method name="doPost" />
+		</Or>
+	</Match>
+	<Match>
+		<Bug pattern="XSS_SERVLET" />
+		<Class name="com.liferay.osb.faro.web.internal.servlet.ProxyDownloadAsahServlet" />
+		<Or>
+			<Method name="doGet" />
+			<Method name="doPost" />
+		</Or>
+	</Match>
+	<Match>
+		<Bug pattern="UNVALIDATED_REDIRECT" />
+		<Class name="com.liferay.osb.faro.web.internal.servlet.filter.FaroFilter" />
+		<Method name="processFilter" />
+	</Match>
+</FindBugsFilter>

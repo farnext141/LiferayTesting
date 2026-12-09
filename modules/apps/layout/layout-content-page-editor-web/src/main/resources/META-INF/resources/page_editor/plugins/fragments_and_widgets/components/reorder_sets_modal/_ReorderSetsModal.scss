@@ -1,0 +1,9 @@
+@import 'ReorderList';
+
+html#{$cadmin-selector} .page-editor__reorder-set-modal {
+	@include reorder-list;
+
+	.dropdown-menu {
+		min-width: 192px;
+	}
+}

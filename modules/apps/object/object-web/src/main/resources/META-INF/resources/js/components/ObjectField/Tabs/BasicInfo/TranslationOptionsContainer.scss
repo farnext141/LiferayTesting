@@ -1,0 +1,10 @@
+@import 'atlas-custom-properties/_variables';
+
+.lfr__objects-translation-options-container {
+	display: flex;
+	gap: 10px;
+
+	&-icon {
+		color: $gray-500;
+	}
+}

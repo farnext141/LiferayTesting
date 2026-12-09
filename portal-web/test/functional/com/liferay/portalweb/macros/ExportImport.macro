@@ -1,0 +1,48 @@
+definition {
+
+	@summary = "Default summary"
+	macro configureURLPattern(errorMessage = null, multipleURL = null, urlPattern = null) {
+		Type(
+			locator1 = "ExportImport#URL_PATTERN",
+			value1 = ${urlPattern});
+
+		if (isSet(multipleURL)) {
+			Click.javaScriptClick(
+				key_title = "Duplicate",
+				locator1 = "Button#ANY_TITLE");
+
+			FormFields.editRepeatableTextMultiline(
+				fieldName = "URLPatterns",
+				fieldValue = ${multipleURL},
+				repeatableFieldNumber = 2);
+		}
+
+		if (IsElementPresent(locator1 = "Button#SAVE")) {
+			PortletEntry.save();
+		}
+		else {
+			Button.clickUpdate();
+		}
+
+		if (isSet(errorMessage)) {
+			AssertTextEquals.assertPartialText(
+				locator1 = "Message#ERROR_DISMISSIBLE",
+				value1 = ${errorMessage});
+		}
+		else {
+			Alert.viewSuccessMessage();
+		}
+	}
+
+	@summary = "Default summary"
+	macro viewValidationMessage(urlPattern = null, url = null) {
+		AssertTextPresent(
+			locator1 = "Message#ERROR",
+			value1 = "Your request failed to complete.");
+
+		AssertTextEquals.assertPartialText(
+			locator1 = "Message#ERROR_DISMISSIBLE",
+			value1 = "Unable to validate referenced page with URL ${url} because the page group with URL ${urlPattern} cannot be found");
+	}
+
+}

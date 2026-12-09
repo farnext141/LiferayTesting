@@ -1,0 +1,63 @@
+{{- if .Values.envoyGateway.enabled -}}
+{{- $envoyProxy := .Values.gateway.envoyProxy }}
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+    annotations:
+        argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+        argocd.argoproj.io/sync-wave: "-90"
+    labels:
+        {{- include "liferay-platform.labels" . | nindent 8 }}
+        app.kubernetes.io/name: {{ $envoyProxy.name }}
+    name: {{ $envoyProxy.name }}
+    namespace: {{ .Values.envoyGateway.namespace }}
+spec:
+    provider:
+        kubernetes:
+            envoyDeployment:
+                pod:
+                    {{- with $envoyProxy.podAnnotations }}
+                    annotations:
+                        {{- toYaml . | nindent 24 }}
+                    {{- end }}
+                    topologySpreadConstraints:
+                        -   labelSelector:
+                                matchLabels:
+                                    app.kubernetes.io/name: envoy
+                            maxSkew: 1
+                            topologyKey: kubernetes.io/hostname
+                            whenUnsatisfiable: ScheduleAnyway
+            envoyHpa:
+                maxReplicas: {{ $envoyProxy.maxReplicas }}
+                metrics:
+                    -   resource:
+                            name: cpu
+                            target:
+                                averageUtilization: 75
+                                type: Utilization
+                        type: Resource
+                minReplicas: {{ $envoyProxy.minReplicas }}
+            envoyPDB:
+                maxUnavailable: 1
+            envoyService:
+                {{- include "liferay-platform.envoyService" (dict "envoyProxy" $envoyProxy "root" .) | nindent 16 }}
+        type: Kubernetes
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+    annotations:
+        argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+        argocd.argoproj.io/sync-wave: "-90"
+    labels:
+        {{- include "liferay-platform.labels" . | nindent 8 }}
+        app.kubernetes.io/name: {{ .Values.gateway.className }}
+    name: {{ .Values.gateway.className }}
+spec:
+    controllerName: gateway.envoyproxy.io/gatewayclass-controller
+    parametersRef:
+        group: gateway.envoyproxy.io
+        kind: EnvoyProxy
+        name: {{ $envoyProxy.name }}
+        namespace: {{ .Values.envoyGateway.namespace }}
+{{- end -}}

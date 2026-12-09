@@ -1,0 +1,4 @@
+dependencies {
+	testIntegrationImplementation project(":apps:portal-rules-engine:portal-rules-engine-api")
+	testIntegrationImplementation project(":test:arquillian-extension-junit-bridge")
+}

@@ -1,0 +1,34 @@
+import com.liferay.gradle.plugins.node.task.ExecuteNodeScriptTask
+
+import org.apache.tools.ant.types.Commandline
+
+buildscript {
+	dependencies {
+		classpath group: "com.liferay", name: "com.liferay.gradle.plugins.defaults", version: "latest.release"
+	}
+
+	repositories {
+		mavenLocal()
+
+		maven {
+			url "https://repository-cdn.liferay.com/nexus/content/groups/public"
+		}
+	}
+}
+
+apply plugin: "com.liferay.node"
+
+node {
+	nodeVersion = "20.20.2"
+}
+
+task runPlaywright(type: ExecuteNodeScriptTask)
+
+runPlaywright {
+	if (project.hasProperty("playwright.args")) {
+		args Commandline.translateCommandline(project.property("playwright.args"))
+	}
+
+	dependsOn "npmInstall"
+	scriptFile = "node_modules/.bin/playwright"
+}

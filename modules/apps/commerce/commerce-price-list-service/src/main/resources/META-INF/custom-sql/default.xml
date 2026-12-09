@@ -1,0 +1,154 @@
+<?xml version="1.0"?>
+
+<custom-sql>
+	<sql id="com.liferay.commerce.price.list.service.persistence.CommercePriceListAccountRelFinder.countByCommercePriceListId">
+		<![CDATA[
+			SELECT
+				COUNT(DISTINCT CommercePriceListAccountRel.commercePriceListAccountRelId) AS COUNT_VALUE
+			FROM
+				CommercePriceListAccountRel
+			JOIN
+				AccountEntry ON
+					CommercePriceListAccountRel.commerceAccountId = AccountEntry.accountEntryId
+			JOIN
+				CommercePriceList ON
+					CommercePriceListAccountRel.commercePriceListId = CommercePriceList.commercePriceListId
+			WHERE
+				(CommercePriceList.commercePriceListId = ?) AND
+				(LOWER(AccountEntry.name) LIKE ? [$AND_OR_NULL_CHECK$])
+		]]>
+	</sql>
+	<sql id="com.liferay.commerce.price.list.service.persistence.CommercePriceListAccountRelFinder.findByCommercePriceListId">
+		<![CDATA[
+			SELECT
+				DISTINCT CommercePriceListAccountRel.*
+			FROM
+				CommercePriceListAccountRel
+			JOIN
+				AccountEntry ON
+					CommercePriceListAccountRel.commerceAccountId = AccountEntry.accountEntryId
+			JOIN
+				CommercePriceList ON
+					CommercePriceListAccountRel.commercePriceListId = CommercePriceList.commercePriceListId
+			WHERE
+				(CommercePriceList.commercePriceListId = ?) AND
+				(LOWER(AccountEntry.name) LIKE ? [$AND_OR_NULL_CHECK$])
+		]]>
+	</sql>
+	<sql id="com.liferay.commerce.price.list.service.persistence.CommercePriceListChannelRelFinder.countByCommercePriceListId">
+		<![CDATA[
+			SELECT
+				COUNT(DISTINCT CommercePriceListChannelRel.CommercePriceListChannelRelId) AS COUNT_VALUE
+			FROM
+				CommercePriceListChannelRel
+			JOIN
+				CommercePriceList ON
+					CommercePriceListChannelRel.commercePriceListId = CommercePriceList.commercePriceListId
+			JOIN
+				CommerceChannel ON
+					CommercePriceListChannelRel.commerceChannelId = CommerceChannel.commerceChannelId
+			WHERE
+				(CommercePriceList.commercePriceListId = ?) AND
+				(LOWER(CommerceChannel.name) LIKE ? [$AND_OR_NULL_CHECK$])
+		]]>
+	</sql>
+	<sql id="com.liferay.commerce.price.list.service.persistence.CommercePriceListChannelRelFinder.findByCommercePriceListId">
+		<![CDATA[
+			SELECT
+				DISTINCT CommercePriceListChannelRel.*
+			FROM
+				CommercePriceListChannelRel
+			JOIN
+				CommercePriceList ON
+					CommercePriceListChannelRel.commercePriceListId = CommercePriceList.commercePriceListId
+			JOIN
+				CommerceChannel ON
+					CommercePriceListChannelRel.commerceChannelId = CommerceChannel.commerceChannelId
+			WHERE
+				(CommercePriceList.commercePriceListId = ?) AND
+				(LOWER(CommerceChannel.name) LIKE ? [$AND_OR_NULL_CHECK$])
+		]]>
+	</sql>
+	<sql id="com.liferay.commerce.price.list.service.persistence.CommercePriceListCommerceAccountGroupRelFinder.countByCommercePriceListId">
+		<![CDATA[
+			SELECT
+				COUNT(DISTINCT CPLCommerceGroupAccountRel.CPLCommerceAccountGroupRelId) AS COUNT_VALUE
+			FROM
+				CPLCommerceGroupAccountRel
+			JOIN
+				CommercePriceList ON
+					CPLCommerceGroupAccountRel.commercePriceListId = CommercePriceList.commercePriceListId
+			JOIN
+				AccountGroup ON
+					CPLCommerceGroupAccountRel.commerceAccountGroupId = AccountGroup.accountGroupId
+			WHERE
+				(CommercePriceList.commercePriceListId = ?) AND
+				(LOWER(AccountGroup.name) LIKE ? [$AND_OR_NULL_CHECK$])
+		]]>
+	</sql>
+	<sql id="com.liferay.commerce.price.list.service.persistence.CommercePriceListCommerceAccountGroupRelFinder.findByCommercePriceListId">
+		<![CDATA[
+			SELECT
+				DISTINCT CPLCommerceGroupAccountRel.*
+			FROM
+				CPLCommerceGroupAccountRel
+			JOIN
+				CommercePriceList ON
+					CPLCommerceGroupAccountRel.commercePriceListId = CommercePriceList.commercePriceListId
+			JOIN
+				AccountGroup ON
+					CPLCommerceGroupAccountRel.commerceAccountGroupId = AccountGroup.accountGroupId
+			WHERE
+				(CommercePriceList.commercePriceListId = ?) AND
+				(LOWER(AccountGroup.name) LIKE ? [$AND_OR_NULL_CHECK$])
+		]]>
+	</sql>
+	<sql id="com.liferay.commerce.price.list.service.persistence.CommercePriceListFinder.countByCommercePricingClassId">
+		<![CDATA[
+			SELECT
+				COUNT(DISTINCT CommercePriceList.commercePriceListId) AS COUNT_VALUE
+			FROM
+				CommercePriceList
+			INNER JOIN
+				CommercePriceModifier ON
+					CommercePriceList.commercePriceListId = CommercePriceModifier.commercePriceListId
+			INNER JOIN
+				CommercePriceModifierRel ON
+					CommercePriceModifier.commercePriceModifierId = CommercePriceModifierRel.commercePriceModifierId
+			WHERE
+				(CommercePriceModifierRel.classNameId = ?) AND
+				(CommercePriceModifierRel.classPK = ?) AND
+				(LOWER(CommercePriceList.name) LIKE ? [$AND_OR_NULL_CHECK$])
+		]]>
+	</sql>
+	<sql id="com.liferay.commerce.price.list.service.persistence.CommercePriceListFinder.findByExpirationDate">
+		<![CDATA[
+			SELECT
+				CommercePriceList.*
+			FROM
+				CommercePriceList
+			WHERE
+				(CommercePriceList.expirationDate < ?) AND
+				(CommercePriceList.expirationDate IS NOT NULL) AND
+				([$OWNER_USER_ID$] [$OWNER_USER_ID_AND_OR_CONNECTOR$] ([$STATUS$]))
+		]]>
+	</sql>
+	<sql id="com.liferay.commerce.price.list.service.persistence.CommercePriceListFinder.findByCommercePricingClassId">
+		<![CDATA[
+			SELECT
+				DISTINCT CommercePriceList.*
+			FROM
+				CommercePriceList
+			INNER JOIN
+				CommercePriceModifier ON
+					CommercePriceList.commercePriceListId = CommercePriceModifier.commercePriceListId
+			INNER JOIN
+				CommercePriceModifierRel ON
+					CommercePriceModifier.commercePriceModifierId = CommercePriceModifierRel.commercePriceModifierId
+			WHERE
+				(CommercePriceModifierRel.classNameId = ?) AND
+				(CommercePriceModifierRel.classPK = ?) AND
+				(LOWER(CommercePriceList.name) LIKE ? [$AND_OR_NULL_CHECK$])
+		]]>
+	</sql>
+</custom-sql>

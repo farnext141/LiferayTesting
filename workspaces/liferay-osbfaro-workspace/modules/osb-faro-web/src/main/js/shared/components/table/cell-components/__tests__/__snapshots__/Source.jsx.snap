@@ -1,0 +1,16 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SourceCell should render 1`] = `
+<div>
+  <td
+    class="table-cell-expand"
+  >
+    <a
+      class="text-truncate"
+      href="/data-source?id=456"
+    >
+      Test Data Source
+    </a>
+  </td>
+</div>
+`;

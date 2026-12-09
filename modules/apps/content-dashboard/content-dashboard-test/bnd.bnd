@@ -1,0 +1,25 @@
+Bundle-Name: Liferay Content Dashboard Test
+Bundle-SymbolicName: com.liferay.content.dashboard.test
+Bundle-Version: 1.0.0
+Import-Package:\
+	!com.graphbuilder.*,\
+	\
+	!com.microsoft.schemas.office.*,\
+	\
+	!com.zaxxer.sparsebits.*,\
+	\
+	!de.rototor.pdfbox.graphics2d,\
+	\
+	!org.apache.batik.*,\
+	!org.apache.jcp.*,\
+	!org.apache.xml.*,\
+	\
+	!org.bouncycastle.*,\
+	\
+	!org.etsi.*,\
+	\
+	!org.openxmlformats.*,\
+	\
+	!org.w3c.dom.svg,\
+	\
+	*

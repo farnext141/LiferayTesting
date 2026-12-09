@@ -1,0 +1,87 @@
+@component-name = "portal-content-management"
+definition {
+
+	property portal.release = "true";
+	property portal.upstream = "true";
+	property testray.main.component.name = "Asset Libraries";
+
+	setUp {
+		TestCase.setUpPortalInstance();
+
+		User.firstLoginPG();
+
+		JSONDepot.addDepot(
+			depotDescription = "This is the description of a depot",
+			depotName = "Test Depot Name");
+	}
+
+	tearDown {
+		var testLiferayVirtualInstance = PropsUtil.get("test.liferay.virtual.instance");
+
+		if (${testLiferayVirtualInstance} == "true") {
+			PortalInstances.tearDownCP();
+		}
+		else {
+			JSONDepot.deleteDepot(depotName = "Test Depot Name");
+
+			Site.tearDownCP();
+
+			DMDocument.tearDownCP();
+
+			DMFolder.tearDownCP();
+
+			WebContent.tearDownCP();
+
+			User.logoutPG();
+		}
+	}
+
+	@description = "This ensures that the depot auto-tagging can be disabled and enabled at the instance level."
+	@priority = 4
+	@refactordone
+	test CanDisableAtInstanceScope {
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		AutoTagging.disableAutoTagging(disableAutoTaggingFor = "Instance Settings");
+
+		DepotNavigator.openDepotSettingsGeneral(depotName = "Test Depot Name");
+
+		Depot.viewNoPanel(panelName = "Asset Auto Tagging");
+
+		AutoTagging.enableAutoTagging(enableAutoTaggingFor = "Instance Settings");
+
+		DepotNavigator.openDepotSettingsGeneral(depotName = "Test Depot Name");
+
+		Panel.expandPanel(panel = "Asset Auto Tagging");
+
+		Depot.viewDepotConfiguration(
+			configuration = "enabled",
+			toggleSwitchLabel = "Enable Auto Tagging");
+	}
+
+	@description = "This ensures that the depot auto-tagging can be disabled and enabled at the system level."
+	@priority = 4
+	@refactordone
+	test CanDisableAtSystemScope {
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		AutoTagging.disableAutoTagging(disableAutoTaggingFor = "System Settings");
+
+		DepotNavigator.openDepotSettingsGeneral(depotName = "Test Depot Name");
+
+		Depot.viewNoPanel(panelName = "Asset Auto Tagging");
+
+		AutoTagging.enableAutoTagging(enableAutoTaggingFor = "System Settings");
+
+		DepotNavigator.openDepotSettingsGeneral(depotName = "Test Depot Name");
+
+		Panel.expandPanel(panel = "Asset Auto Tagging");
+
+		Depot.viewDepotConfiguration(
+			configuration = "enabled",
+			toggleSwitchLabel = "Enable Auto Tagging");
+	}
+
+}

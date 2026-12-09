@@ -1,0 +1,477 @@
+@component-name = "portal-content-management"
+definition {
+
+	property browser.chrome.version = "139.0";
+	property custom.properties = "feature.flag.LPD-35013=false${line.separator}feature.flag.LPD-57655=false";
+	property osgi.modules.includes = "wiki";
+	property portal.release = "false";
+	property portal.upstream = "true";
+	property testray.main.component.name = "Ratings";
+
+	setUp {
+		TestCase.setUpPortalInstance();
+
+		User.firstLoginPG();
+
+		WikiPortlet.enableWiki();
+	}
+
+	tearDown {
+		var testLiferayVirtualInstance = PropsUtil.get("test.liferay.virtual.instance");
+
+		if (${testLiferayVirtualInstance} == "true") {
+			PortalInstances.tearDownCP();
+		}
+		else {
+			PagesAdmin.tearDownCP();
+
+			WikiPage.tearDownCP();
+
+			WikiNode.tearDownCP();
+
+			User.logoutPG();
+		}
+	}
+
+	@description = "This test covers LPS-181857. It ensures that the document folder rating type can be changed from site settings."
+	@priority = 4
+	test CanChangeDocumentFolderRatingTypeFromSiteSetting {
+		Ratings.configureRatingType(
+			applications = "document",
+			portlet = "Ratings",
+			ratingType = "Like",
+			siteName = "Guest");
+
+		DMNavigator.openToFolderInAdmin(
+			dmFolderName = "Provided by Liferay",
+			groupName = "Guest",
+			siteURLKey = "guest");
+
+		DMDocument.expandInfo();
+
+		AssertVisible(locator1 = "Ratings#LIKE");
+	}
+
+	@priority = 5
+	@refactordone
+	test CanRateAndEditWikiPageComment {
+		property custom.properties = "default.layout.template.id=1_column${line.separator}feature.flag.LPD-35013=true";
+
+		JSONLayout.addPublicLayout(
+			groupName = "Guest",
+			layoutName = "Wiki Test Page");
+
+		JSONLayout.updateLayoutTemplateOfPublicLayout(
+			groupName = "Guest",
+			layoutName = "Wiki Test Page",
+			layoutTemplate = "1 Column");
+
+		JSONLayout.addWidgetToPublicLayout(
+			column = 1,
+			groupName = "Guest",
+			layoutName = "Wiki Test Page",
+			widgetName = "Wiki");
+
+		JSONWiki.addWikiPage(
+			groupName = "Guest",
+			wikiNodeName = "Main",
+			wikiPageContent = "Wiki Page Content 1",
+			wikiPageName = "Wiki Page 1");
+
+		WikiNavigator.openToWikiPage(
+			layoutURLKey = "wiki-test-page",
+			siteURLKey = "guest",
+			wikiNodeName = "Main",
+			wikiPageTitle = "Wiki Page 1");
+
+		WikiPage.addComment(entryComment = "Wiki Page Comment");
+
+		Ratings.rateThumb(
+			commentRating = "true",
+			ratingResult = "Rate this as good");
+
+		Comments.edit(
+			entryComment = "Wiki Page Comment",
+			entryCommentEdit = "Wiki Page Comment Edited");
+
+		WikiNavigator.openToWikiPage(
+			layoutURLKey = "wiki-test-page",
+			siteURLKey = "guest",
+			wikiNodeName = "Main",
+			wikiPageTitle = "Wiki Page 1");
+
+		Ratings.viewRateThumb(
+			commentRating = "true",
+			ratingResult = "You have rated this as good",
+			voteCount = 1);
+
+		Ratings.viewRateThumb(
+			commentRating = "true",
+			ratingResult = "Rate this as bad",
+			voteCount = 0);
+	}
+
+	@priority = 4
+	@refactordone
+	test CanRateMBThreadAndReply {
+		task ("Enable Message Boards") {
+			MessageboardsPortlet.enableMessageBoards();
+		}
+
+		JSONLayout.addPublicLayout(
+			groupName = "Guest",
+			layoutName = "Message Boards Page");
+
+		JSONLayout.addWidgetToPublicLayout(
+			column = 1,
+			groupName = "Guest",
+			layoutName = "Message Boards Page",
+			widgetName = "Message Boards");
+
+		JSONMBMessage.addMessage(
+			groupName = "Guest",
+			threadBody = "MB Thread Message Body",
+			threadSubject = "MB Thread Message Subject");
+
+		MessageboardsThread.openToThread(
+			groupName = "Guest",
+			layoutName = "message-boards-page",
+			siteURLKey = "guest",
+			threadSubject = "MB Thread Message Subject");
+
+		Ratings.rateThumb(ratingResult = "Rate this as good");
+
+		Ratings.viewRateThumb(
+			ratingResult = "You have rated this as good",
+			voteCount = 1);
+
+		JSONMBMessage.addMessageReply(
+			groupName = "Guest",
+			replyBody = "MB Thread Message Reply Body",
+			threadSubject = "MB Thread Message Subject");
+
+		MessageboardsThread.openToThread(
+			groupName = "Guest",
+			layoutName = "message-boards-page",
+			siteURLKey = "guest",
+			threadSubject = "MB Thread Message Subject");
+
+		Ratings.rateThumb(
+			ratingResult = "Rate this as bad",
+			replyRating = "true",
+			threadSubject = "MB Thread Message Subject");
+
+		Ratings.viewRateThumb(
+			ratingResult = "You have rated this as bad",
+			voteCount = 1);
+	}
+
+	@priority = 5
+	@refactordone
+	test CanRateWikiPage {
+		JSONLayout.addPublicLayout(
+			groupName = "Guest",
+			layoutName = "Wiki Test Page");
+
+		JSONLayout.addWidgetToPublicLayout(
+			column = 1,
+			groupName = "Guest",
+			layoutName = "Wiki Test Page",
+			widgetName = "Wiki");
+
+		JSONWiki.addWikiPage(
+			groupName = "Guest",
+			wikiNodeName = "Main",
+			wikiPageContent = "Wiki Page Content 1",
+			wikiPageName = "Wiki Page 1");
+
+		WikiNavigator.openToWikiPage(
+			layoutURLKey = "wiki-test-page",
+			siteURLKey = "guest",
+			wikiNodeName = "Main",
+			wikiPageTitle = "Wiki Page 1");
+
+		Ratings.rateStar(ratingStarCount = 4);
+
+		WikiNavigator.openToWikiPage(
+			layoutURLKey = "wiki-test-page",
+			siteURLKey = "guest",
+			wikiNodeName = "Main",
+			wikiPageTitle = "Wiki Page 1");
+
+		Ratings.viewRateStar(
+			averageRatingStarCount = "4.0",
+			ratingStarCount = 4);
+	}
+
+	@description = "This ensures that the stars rating can be revoked."
+	@priority = 5
+	@refactordone
+	test CanRevokeBlogsStarsRating {
+		property custom.properties = "feature.flag.LPD-35013=true${line.separator}jsonws.web.service.paths.excludes=";
+		property portal.acceptance = "true";
+
+		JSONLayout.addPublicLayout(
+			groupName = "Guest",
+			layoutName = "Blogs Page");
+
+		JSONLayout.addWidgetToPublicLayout(
+			column = 1,
+			groupName = "Guest",
+			layoutName = "Blogs Page",
+			widgetName = "Blogs");
+
+		JSONBlog.addEntry(
+			entryContent = "Blogs Entry Content",
+			entryTitle = "Blogs Entry Title",
+			groupName = "Guest");
+
+		JSONUser.addUser(
+			userEmailAddress = "userea@liferay.com",
+			userFirstName = "userfn",
+			userLastName = "userln",
+			userScreenName = "usersn");
+
+		JSONUser.setFirstPassword(
+			agreeToTermsAndAnswerReminderQuery = "true",
+			requireReset = "false",
+			userEmailAddress = "userea@liferay.com");
+
+		JSONRole.assignRoleToUser(
+			roleTitle = "Administrator",
+			userEmailAddress = "userea@liferay.com");
+
+		Ratings.configureRatingType(
+			applications = "Blogs",
+			portlet = "Ratings",
+			ratingType = "Stars",
+			siteURLKey = "guest");
+
+		Navigator.gotoPage(pageName = "Blogs Page");
+
+		Ratings.rateStar(
+			checkDeleteButton = "true",
+			ratingStarCount = 3);
+
+		Ratings.revokeStarsRating();
+
+		Ratings.rateStar(ratingStarCount = 4);
+
+		User.logoutAndLoginPG(
+			userLoginEmailAddress = "userea@liferay.com",
+			userLoginFullName = "userfn userln");
+
+		Navigator.gotoPage(pageName = "Blogs Page");
+
+		Ratings.rateStar(ratingStarCount = 5);
+
+		Ratings.viewRateStar(
+			averageRatingStarCount = "4.5 (2 Votes)",
+			ratingStarCount = 5);
+	}
+
+	@description = "This is a test for LPS-136949. It checks that Stacked stars can be added and removed from comments."
+	@priority = 5
+	test CanRevokeStackedStarsFromComments {
+		Ratings.configureRatingType(
+			applications = "MBDiscussion",
+			portlet = "Ratings",
+			ratingType = "Stacked Stars",
+			siteURLKey = "guest");
+
+		JSONLayout.addPublicLayout(
+			groupName = "Guest",
+			layoutName = "Wiki Test Page");
+
+		JSONLayout.addWidgetToPublicLayout(
+			column = 1,
+			groupName = "Guest",
+			layoutName = "Wiki Test Page",
+			widgetName = "Wiki");
+
+		JSONWiki.addWikiPage(
+			groupName = "Guest",
+			wikiNodeName = "Main",
+			wikiPageContent = "Wiki Page Content 1",
+			wikiPageName = "Wiki Page 1");
+
+		WikiNavigator.openToWikiPage(
+			layoutURLKey = "wiki-test-page",
+			siteURLKey = "guest",
+			wikiNodeName = "Main",
+			wikiPageTitle = "Wiki Page 1");
+
+		Comments.addPG(entryComment = "Wiki FrontPage Comment");
+
+		Ratings.rateStackedStars(ratingStarCount = 3);
+
+		Ratings.viewRateStackedStar(
+			averageStarCount = "3.0",
+			ratingStarCount = 3);
+
+		Ratings.revokeStackedStarsRating();
+
+		Ratings.viewNoRateStackedStar(averageStarCount = "0.0");
+	}
+
+	@description = "This is a test for LPS-136954. It checks that stars can be added and removed from a document."
+	@priority = 5
+	test CanRevokeStarsFromDocument {
+		property portal.acceptance = "true";
+
+		Ratings.configureRatingType(
+			applications = "document",
+			portlet = "Ratings",
+			ratingType = "Stacked Stars",
+			siteURLKey = "guest");
+
+		JSONDocument.addFileWithUploadedFile(
+			dmDocumentDescription = "DM Document Description",
+			dmDocumentTitle = "DM Title",
+			groupName = "Guest",
+			mimeType = "text/plain",
+			sourceFileName = "Document_1.txt");
+
+		DMNavigator.openToEntryInAdmin(
+			dmDocumentTitle = "DM Title",
+			groupName = "Guest",
+			siteURLKey = "guest");
+
+		DMDocument.expandInfo();
+
+		Ratings.rateStackedStars(ratingStarCount = 3);
+
+		Ratings.viewRateStackedStar(
+			averageStarCount = "3.0",
+			ratingStarCount = 3);
+
+		Ratings.revokeStackedStarsRating();
+
+		Ratings.viewNoRateStackedStar(averageStarCount = "0.0");
+	}
+
+	@priority = 4
+	@refactordone
+	test CanViewKBArticleWithStarRatings {
+		property portal.acceptance = "true";
+
+		JSONLayout.addPublicLayout(
+			groupName = "Guest",
+			layoutName = "Knowledge Base Display Page");
+
+		JSONLayout.addWidgetToPublicLayout(
+			column = 1,
+			groupName = "Guest",
+			layoutName = "Knowledge Base Display Page",
+			widgetName = "Knowledge Base Display");
+
+		JSONKnowledgeBase.addkBArticle(
+			groupName = "Guest",
+			kbArticleContent = "Knowledge Base Article Content",
+			kbArticleTitle = "Knowledge Base Article Title");
+
+		Navigator.gotoPage(pageName = "Knowledge Base Display Page");
+
+		Ratings.rateThumb(ratingResult = "Rate this as good");
+
+		Ratings.viewRateThumb(
+			ratingResult = "You have rated this as good",
+			voteCount = 1);
+
+		Ratings.openToConfigInInstanceSettings(portlet = "Ratings");
+
+		PortalSettings.configureRatingType(
+			configureKbRatingType = "true",
+			ratingType = "Stars");
+
+		Navigator.gotoPage(pageName = "Knowledge Base Display Page");
+
+		Ratings.viewRateStar(
+			averageRatingStarCount = "5.0",
+			ratingStarCount = 5);
+
+		Ratings.openToConfigInInstanceSettings(portlet = "Ratings");
+
+		PortalSettings.configureRatingType(
+			configureKbRatingType = "true",
+			ratingType = "Thumbs");
+
+		Navigator.gotoPage(pageName = "Knowledge Base Display Page");
+
+		Ratings.viewRateThumb(
+			ratingResult = "You have rated this as good",
+			voteCount = 1);
+	}
+
+	@priority = 4
+	@refactordone
+	test CanViewLikeCountForDocument {
+		property custom.properties = "feature.flag.LPD-35013=true${line.separator}jsonws.web.service.paths.excludes=";
+		property portal.acceptance = "true";
+
+		Ratings.configureRatingType(
+			applications = "document",
+			portlet = "Ratings",
+			ratingType = "Like",
+			siteURLKey = "guest");
+
+		JSONLayout.addPublicLayout(
+			groupName = "Guest",
+			layoutName = "Documents and Media Page");
+
+		JSONLayout.addWidgetToPublicLayout(
+			column = 1,
+			groupName = "Guest",
+			layoutName = "Documents and Media Page",
+			widgetName = "Documents and Media");
+
+		JSONDocument.addFileWithUploadedFile(
+			dmDocumentDescription = "DM Document Description",
+			dmDocumentTitle = "DM Title",
+			groupName = "Guest",
+			mimeType = "text/plain",
+			sourceFileName = "Document_1.txt");
+
+		DMNavigator.openToEntryInAdmin(
+			dmDocumentTitle = "DM Title",
+			groupName = "Guest",
+			siteURLKey = "guest");
+
+		DMDocument.expandInfo();
+
+		Ratings.rateLike();
+
+		Ratings.viewRateLike(ratingLikeCount = 1);
+
+		JSONUser.addUser(
+			userEmailAddress = "userea@liferay.com",
+			userFirstName = "userfn",
+			userLastName = "userln",
+			userScreenName = "usersn");
+
+		JSONUser.setFirstPassword(
+			agreeToTermsAndAnswerReminderQuery = "true",
+			requireReset = "false",
+			userEmailAddress = "userea@liferay.com");
+
+		JSONRole.assignRoleToUser(
+			roleTitle = "Administrator",
+			userEmailAddress = "userea@liferay.com");
+
+		User.logoutAndLoginPG(
+			userLoginEmailAddress = "userea@liferay.com",
+			userLoginFullName = "userfn userln");
+
+		DMNavigator.openToEntryInAdmin(
+			dmDocumentTitle = "DM Title",
+			groupName = "Guest",
+			siteURLKey = "guest");
+
+		DMDocument.expandInfo();
+
+		Ratings.rateLike();
+
+		Ratings.viewRateLike(ratingLikeCount = 2);
+	}
+
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+
+<suppressions>
+	<source-check>
+		<suppress checks="BNDDirectoryNameCheck" files=".*" />
+		<suppress checks="JavaClassNameCheck" files=".*" />
+		<suppress checks="JavaInternalPackageCheck" files=".*" />
+	</source-check>
+</suppressions>

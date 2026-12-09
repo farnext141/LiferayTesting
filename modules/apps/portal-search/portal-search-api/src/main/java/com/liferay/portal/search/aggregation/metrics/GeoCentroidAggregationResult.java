@@ -1,0 +1,36 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.portal.search.aggregation.metrics;
+
+import com.liferay.portal.search.aggregation.AggregationResult;
+import com.liferay.portal.search.geolocation.GeoLocationPoint;
+
+/**
+ * @author Michael C. Han
+ */
+public class GeoCentroidAggregationResult extends AggregationResult {
+
+	public GeoCentroidAggregationResult(
+		String name, GeoLocationPoint centroidGeoLocationPoint, long count) {
+
+		super(name);
+
+		_centroidGeoLocationPoint = centroidGeoLocationPoint;
+		_count = count;
+	}
+
+	public GeoLocationPoint getCentroid() {
+		return _centroidGeoLocationPoint;
+	}
+
+	public long getCount() {
+		return _count;
+	}
+
+	private final GeoLocationPoint _centroidGeoLocationPoint;
+	private final long _count;
+
+}

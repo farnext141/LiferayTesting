@@ -1,0 +1,46 @@
+{
+	"items": {
+		"DROP-ZONE-UUID": {
+			"children": [
+			],
+			"config": {
+				"allowNewFragmentEntries": true,
+				"fragmentEntries": [
+					{
+						"fragmentEntryRendererKey": "BASIC_COMPONENT-button"
+					},
+					{
+						"fragmentEntryRendererKey": "BASIC_COMPONENT-card"
+					},
+					{
+						"fragmentEntryRendererKey": "BASIC_COMPONENT"
+					},
+					{
+						"fragmentEntryRendererKey": "com.liferay.fragment.internal.renderer.ContentObjectFragmentRenderer"
+					},
+					{
+						"fragmentEntryRendererKey": "content-display"
+					}
+				]
+			},
+			"itemId": "DROP-ZONE-UUID",
+			"parentId": "MAIN-UUID",
+			"type": "drop-zone"
+		},
+		"MAIN-UUID": {
+			"children": [
+				"DROP-ZONE-UUID"
+			],
+			"config": {
+			},
+			"itemId": "MAIN-UUID",
+			"parentId": "",
+			"type": "root"
+		}
+	},
+	"rootItems": {
+		"dropZone": "DROP-ZONE-UUID",
+		"main": "MAIN-UUID"
+	},
+	"version": 1
+}

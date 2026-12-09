@@ -1,0 +1,22 @@
+database:
+    engine: ""
+deploymentContext:
+    accountId: ""
+    clusterSecurityGroupId: ""
+    clusterSubnetIds: ""
+    crossplaneDataRoleArn: ""
+    crossplaneIamBoundaryArn: ""
+    crossplaneIamPath: ""
+    crossplaneIamRoleArn: ""
+    deploymentName: ""
+    efsFileSystemId: ""
+    oidcIssuerUrl: ""
+    partition: ""
+    region: ""
+    vpcId: ""
+liferay-subchart-backup-restore:
+    enabled: true
+marketplace:
+    enabled: false
+providers:
+    enabled: true

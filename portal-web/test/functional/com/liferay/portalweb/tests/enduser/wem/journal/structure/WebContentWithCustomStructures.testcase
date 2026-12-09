@@ -1,0 +1,865 @@
+@component-name = "portal-content-management"
+definition {
+
+	property browser.chrome.version = "139.0";
+	property ci.retries.disabled = "true";
+	property portal.release = "true";
+	property portal.upstream = "true";
+	property testray.main.component.name = "Web Content";
+
+	setUp {
+		task ("Set up instance and sign in") {
+			TestCase.setUpPortalInstance();
+
+			User.firstLoginPG();
+		}
+
+		task ("Enable widget pages") {
+			PagesAdmin.enableWidgetPages();
+		}
+
+		task ("Add a site") {
+			HeadlessSite.addSite(siteName = "Test Site Name");
+		}
+	}
+
+	tearDown {
+		var testLiferayVirtualInstance = PropsUtil.get("test.liferay.virtual.instance");
+
+		if (${testLiferayVirtualInstance} == "true") {
+			PortalInstances.tearDownCP();
+		}
+		else {
+			JSONGroup.deleteGroupByName(groupName = "Test Site Name");
+		}
+	}
+
+	@description = "The user can add a web content via Web Content Display widget based on global structure and local template."
+	@priority = 4
+	test AddWebContentViaWCDWithGlobalStructureAndLocalTemplate {
+		task ("Add a web content global structure with a text field") {
+			WebContentNavigator.openWebContentStructuresAdmin(siteURLKey = "global");
+
+			WebContentStructures.addCP(
+				structureDescription = "Global WC Structure Description",
+				structureName = "Global WC Structure Name");
+
+			DataEngine.addField(
+				fieldFieldLabel = "Text",
+				fieldName = "Text");
+
+			WebContentStructures.saveCP();
+		}
+
+		task ("Add a web content template in local site associated to global structure") {
+			WebContentNavigator.openWebContentTemplatesAdmin(siteURLKey = "test-site-name");
+
+			WebContentTemplates.addCP(
+				structureName = "Global WC Structure Name",
+				templateDescription = "Local WC Template Description",
+				templateFieldNames = "Text",
+				templateName = "Local WC Template Name");
+		}
+
+		task ("Add a Web Content Display widget to widget page") {
+			JSONLayout.addPublicLayout(
+				groupName = "Test Site Name",
+				layoutName = "Test Page Name");
+
+			JSONLayout.addWidgetToPublicLayout(
+				groupName = "Test Site Name",
+				layoutName = "Test Page Name",
+				widgetName = "Web Content Display");
+		}
+
+		task ("Add a web content via Web Content Display based on global structure and local template") {
+			Navigator.gotoSitePage(
+				pageName = "Test Page Name",
+				siteName = "Test Site Name");
+
+			WebContentDisplayPortlet.add(
+				fieldLabelList = "Text",
+				structureName = "Global WC Structure Name",
+				templateName = "Local WC Template Name",
+				webContentTextSingleLine = "Web Content Text",
+				webContentTitle = "Web Content Title");
+		}
+
+		task ("View web content is shown in WCD") {
+			WebContentDisplayPortlet.viewContent(
+				webContentContent = "Web Content Text",
+				webContentTitle = "Web Content Title");
+		}
+	}
+
+	@description = "Can edit a global web content template via Web Content Display widget then view edited template is shown in web content admin"
+	@priority = 4
+	test EditGlobalWebContentTemplate {
+		task ("Add a global web content structure with a text field") {
+			WebContentNavigator.openWebContentStructuresAdmin(siteURLKey = "global");
+
+			NavItem.gotoStructures();
+
+			WebContentStructures.addCP(
+				structureDescription = "Global WC Structure Description",
+				structureName = "Global WC Structure Name");
+
+			DataEngine.addField(
+				fieldFieldLabel = "Text",
+				fieldName = "Text");
+
+			WebContentStructures.saveCP();
+		}
+
+		task ("Add a global web content template associated with new structure") {
+			WebContentNavigator.openWebContentTemplatesAdmin(siteURLKey = "global");
+
+			WebContentTemplates.addCP(
+				structureName = "Global WC Structure Name",
+				templateDescription = "Global WC Template Description",
+				templateFieldNames = "Text",
+				templateName = "Global WC Template Name");
+		}
+
+		task ("Add a Web Content Display to widget page") {
+			JSONLayout.addPublicLayout(
+				groupName = "Test Site Name",
+				layoutName = "Test Page Name");
+
+			JSONLayout.addWidgetToPublicLayout(
+				groupName = "Test Site Name",
+				layoutName = "Test Page Name",
+				widgetName = "Web Content Display");
+		}
+
+		task ("Add a web content via WCD based on global structure") {
+			Navigator.gotoSitePage(
+				pageName = "Test Page Name",
+				siteName = "Test Site Name");
+
+			WebContentDisplayPortlet.add(
+				fieldLabelList = "Text",
+				structureName = "Global WC Structure Name",
+				templateName = "Global WC Template Name",
+				webContentTextSingleLine = "Web Content Text",
+				webContentTitle = "Web Content Title");
+		}
+
+		task ("View web content is shown in WCD") {
+			WebContentDisplayPortlet.viewContent(
+				webContentContent = "Web Content Text",
+				webContentTitle = "Web Content Title");
+		}
+
+		task ("Edit global template via WCD") {
+			WebContentDisplayPortlet.editTemplate(
+				editTemplateButton = "true",
+				structureName = "Global WC Structure Name",
+				templateName = "Template Edit",
+				webContentContent = "Web Content Text",
+				webContentTitle = "Web Content Title");
+		}
+
+		task ("View edited web content is shown in web content admin") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+			WebContentNavigator.gotoEditCP(webContentTitle = "Web Content Title");
+
+			WebContent.viewSelectedTemplateCP(
+				templateName = "Template Edit",
+				webContentTitle = "Web Content Title");
+		}
+	}
+
+	@description = "Can edit a web content from global structure in web content display widget."
+	@priority = 4
+	test EditWebContentBasedOnGlobalStructure {
+		task ("Add a web content structure with a Text field in global site") {
+			WebContentNavigator.openWebContentStructuresAdmin(siteURLKey = "global");
+
+			WebContentStructures.addCP(structureName = "Global WC Structure Name");
+
+			DataEngine.addField(
+				fieldFieldLabel = "Text",
+				fieldName = "Text");
+
+			WebContentStructures.saveCP(structureName = "Global WC Structure Name");
+		}
+
+		task ("Add a web content template in global site associated to global structure") {
+			WebContentNavigator.openWebContentTemplatesAdmin(siteURLKey = "global");
+
+			WebContentTemplates.addCP(
+				structureName = "Global WC Structure Name",
+				templateFieldNames = "Text",
+				templateName = "Global WC Template Name");
+		}
+
+		task ("Add a Web Content Display widget to widget page") {
+			JSONLayout.addPublicLayout(
+				groupName = "Test Site Name",
+				layoutName = "Test Page Name");
+
+			JSONLayout.addWidgetToPublicLayout(
+				groupName = "Test Site Name",
+				layoutName = "Test Page Name",
+				widgetName = "Web Content Display");
+		}
+
+		task ("Add a web content via Web Content Display based on global structure and global template") {
+			Navigator.gotoSitePage(
+				pageName = "Test Page Name",
+				siteName = "Test Site Name");
+
+			WebContentDisplayPortlet.add(
+				fieldLabelList = "Text",
+				structureName = "Global WC Structure Name",
+				templateName = "Global WC Template Name",
+				webContentTextSingleLine = "Web Content Text",
+				webContentTitle = "Web Content Title");
+		}
+
+		task ("View web content is shown in WCD") {
+			WebContentDisplayPortlet.viewContent(
+				webContentContent = "Web Content Text",
+				webContentTitle = "Web Content Title");
+		}
+
+		task ("Edit the web content via WCD") {
+			WebContentDisplayPortletNavigator.gotoEdit(
+				menuItem = "Edit Web Content",
+				webContentTitle = "Web Content Title");
+
+			WebContentDisplayPortlet.edit(
+				webContentTextSingleLine = "Web Content Text Edit",
+				webContentTitleEdit = "Web Content Title Edit");
+		}
+
+		task ("View edited web contet is shown in WCD") {
+			WebContentDisplayPortlet.viewContent(
+				webContentContent = "Web Content Text Edit",
+				webContentTitle = "Web Content Title Edit");
+		}
+	}
+
+	@description = "The user can edit a web content title even though the fields are empty."
+	@priority = 5
+	test EditWebContentTitleWithEmptyFields {
+		property portal.acceptance = "true";
+
+		task ("Add a web content structure with custom fields") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+			NavItem.gotoStructures();
+
+			WebContentStructures.importStructure(
+				structureName = "WC Structure Name",
+				uploadFileName = "Structure_All_Fields.json");
+		}
+
+		task ("Add a web content based on new structure") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+			WebContentNavigator.gotoAddWithStructureCP(structureName = "WC Structure Name");
+
+			WebContent.addWithStructureCP(webContentTitle = "Web Content Title");
+
+			WebContent.publishWithPermissions();
+		}
+
+		task ("View web content is shown") {
+			WebContent.viewTitle(webContentTitle = "Web Content Title");
+		}
+
+		task ("Edit the web content title") {
+			WebContentNavigator.gotoEditCP(webContentTitle = "Web Content Title");
+
+			WebContent.editCP(
+				webContentTitle = "Web Content Title",
+				webContentTitleEdit = "Web Content Title Edit");
+		}
+	}
+
+	@description = "This is a test for LPS-96545. Cancel reset and reset the default values when edit default values in imported web content structure."
+	@priority = 4
+	test ResetStructureDefaultValues {
+		task ("Add a widget page") {
+			JSONLayout.addPublicLayout(
+				groupName = "Test Site Name",
+				layoutName = "Test Page Name");
+		}
+
+		task ("Add a web content based on Basic Web Content") {
+			JSONWebcontent.addWebContent(
+				content = "WC Content",
+				groupName = "Test Site Name",
+				title = "WC Title");
+		}
+
+		task ("Add a blogs entry") {
+			HeadlessBlog.addBlogEntry(
+				content = "Blogs Entry Content",
+				groupName = "Test Site Name",
+				title = "Blogs Entry Title");
+		}
+
+		task ("Add a web content structure with all fields") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+			NavItem.gotoStructures();
+
+			WebContentStructures.importStructure(
+				structureName = "WC Structure Name",
+				uploadFileName = "Structure_All_Fields.json");
+		}
+
+		task ("Edit the default values of new structure") {
+			WebContentStructures.editStructureDefaultValuesCP(structureName = "WC Structure Name");
+
+			WebContent.addWithStructureCP(
+				column = 1,
+				dmNavTab = "User Personal Folder",
+				navTab = "Web Content Images",
+				row = 1,
+				webContentColor = "FF0D0D",
+				webContentDate = "10/10/2020",
+				webContentGrid = "true",
+				webContentImage = "Document_3.png",
+				webContentLinkToPage = "Test Page Name",
+				webContentMultipleSelection = "Option 1",
+				webContentNumeric = 9,
+				webContentRichText = "This is a Rich Text field",
+				webContentSelectFromList = "Option 2",
+				webContentSingleSelection = "Option 3",
+				webContentText = "Enter Text Here",
+				webContentUpload = "Document_1.jpg",
+				webContentWebContent = "WC Title");
+
+			PortletEntry.save();
+		}
+
+		task ("Edit the default values of web content structure again") {
+			WebContentStructures.editStructureDefaultValuesCP(structureName = "WC Structure Name");
+
+			RelatedAssets.selectAsset(assetTitle = "Blogs Entry Title");
+		}
+
+		task ("Cancel reset the default values") {
+			WebContentStructures.resetStructureDefaultValuesCP(
+				assetTitle = "Blogs Entry Title",
+				cancel = "true");
+
+			WebContent.viewWithStructureCP(
+				column = 1,
+				predefinedValue = "true",
+				row = 1,
+				webContentColor = "FF0D0D",
+				webContentDate = "10/10/2020",
+				webContentGrid = "true",
+				webContentImage = "Document_3.png",
+				webContentLinkToPage = "Test Page Name",
+				webContentMultipleSelection = "Option 1",
+				webContentNumeric = 9,
+				webContentRichText = "This is a Rich Text field",
+				webContentSelectFromList = "Option 2",
+				webContentSingleSelection = "Option 3",
+				webContentText = "Enter Text Here",
+				webContentUpload = "Document_1.jpg",
+				webContentWebContent = "WC Title");
+		}
+
+		task ("Reset the default values") {
+			WebContentStructures.resetStructureDefaultValuesCP(assetTitle = "Blogs Entry Title");
+
+			WebContent.viewWithStructureCP(
+				column = 1,
+				predefinedValue = "true",
+				row = 1,
+				webContentColor = 000000,
+				webContentDate = "__/__/____",
+				webContentGrid = "false",
+				webContentLinkToPage = "",
+				webContentNumeric = "",
+				webContentRichText = "",
+				webContentSelectFromList = "Choose an Option",
+				webContentText = "",
+				webContentUpload = "",
+				webContentWebContent = "");
+
+			AssertTextEquals(
+				key_fieldFieldLabel = "Image",
+				locator1 = "TextInput#SELECTOR_INPUT",
+				value1 = "");
+
+			AssertNotChecked.assertNotCheckedNotVisible(
+				key_fieldFieldLabel = "Single Selection",
+				key_optionValue = "Option 3",
+				locator1 = "WCEditWebContent#SELECTION_OPTION");
+
+			AssertNotChecked.assertNotCheckedNotVisible(
+				key_fieldFieldLabel = "Multiple Selection",
+				key_optionValue = "Option 1",
+				locator1 = "WCEditWebContent#SELECTION_OPTION");
+		}
+	}
+
+	@description = "This is a test for LPS-162313. The user is able to select Hidden Pages for Web Content structure."
+	@priority = 4
+	test SelectHiddenPageInLinkToPageField {
+		task ("Given a user has a widget page hidden from Menu Display") {
+			PagesAdmin.openPagesAdmin(siteURLKey = "Test Site Name");
+
+			PagesAdmin.addPage(
+				pageName = "Test Widget Page",
+				sitePageType = "Widget Page");
+
+			Check.checkToggleSwitch(
+				key_toggleSwitchLabel = "Hidden from Menu Display",
+				locator1 = "ToggleSwitch#ANY_TOGGLE_SWITCH");
+
+			PortletEntry.save();
+		}
+
+		task ("When the user creates a web content based on structure with Link a Page field") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+			NavItem.gotoStructures();
+
+			WebContentStructures.addCP(structureName = "WC Structure Name");
+
+			DataEngine.addField(
+				fieldFieldLabel = "Link to Page",
+				fieldName = "Link to Page");
+
+			WebContentStructures.saveCP();
+
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+			WebContentNavigator.gotoAddWithStructureCP(structureName = "WC Structure Name");
+
+			WebContent.addWithStructureCP(webContentTitle = "WC WebContent Title");
+		}
+
+		task ("Then the user could select the hidden page in Link a Page field") {
+			DERenderer.inputDataInLinkToPageField(
+				linkToPageContent = "Test Widget Page",
+				linkToPageFieldLabel = "Link to Page");
+
+			DERenderer.assertContentInLinktoPageField(
+				linkToPageContent = "Pages > Test Widget Page",
+				linkToPageFieldLabel = "Link to Page");
+
+			WebContent.publishWithPermissions();
+		}
+	}
+
+	@description = "This is a test for LPS-125933. Create, read, update and delete a Web Content from a Structure with all possible fields and using a Template with all posible fields."
+	@priority = 5
+	test ViewAndEditAsWellAsDeleteContentWithTitleAndAllFields {
+		property portal.acceptance = "true";
+
+		task ("Add two widget pages") {
+			for (var i : list "1,2") {
+				JSONLayout.addPublicLayout(
+					groupName = "Test Site Name",
+					layoutName = "Test Page Name ${i}");
+			}
+		}
+
+		task ("Add two web content based on Basic Web Content") {
+			for (var i : list "1,2") {
+				JSONWebcontent.addWebContent(
+					content = "WC Content",
+					groupName = "Test Site Name",
+					title = "WC ${i}");
+			}
+		}
+
+		task ("Add a web content structure with all fields") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+			NavItem.gotoStructures();
+
+			WebContentStructures.importStructure(
+				structureName = "WC Structure Name",
+				uploadFileName = "Structure_All_Fields.json");
+		}
+
+		task ("Add a web content based on new structure and template") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+			WebContentNavigator.gotoAddWithStructureCP(structureName = "WC Structure Name");
+
+			WebContent.addWithStructureCP(
+				column = 1,
+				dmNavTab = "User Personal Folder",
+				navTab = "Web Content Images",
+				row = 1,
+				webContentColor = "FF0D0D",
+				webContentDate = "10/10/2020",
+				webContentGrid = "true",
+				webContentImage = "Document_3.png",
+				webContentLinkToPage = "Test Page Name 1",
+				webContentMultipleSelection = "Option 1",
+				webContentNumeric = 9,
+				webContentRichText = "This is a Rich Text field",
+				webContentSelectFromList = "Option 2",
+				webContentSingleSelection = "Option 3",
+				webContentText = "This is a Text field",
+				webContentTitle = "Web Content Title",
+				webContentUpload = "Document_1.doc",
+				webContentWebContent = "WC 1");
+
+			WebContent.publishWithPermissions();
+		}
+
+		task ("View web content") {
+			WebContent.viewWithStructureCP(
+				column = 1,
+				row = 1,
+				webContentColor = "FF0D0D",
+				webContentDate = "10/10/2020",
+				webContentGeolocation = "true",
+				webContentGrid = "true",
+				webContentImage = "Document_3.png",
+				webContentLinkToPage = "Test Page Name 1",
+				webContentMultipleSelection = "Option 1",
+				webContentNumeric = 9,
+				webContentRichText = "This is a Rich Text field",
+				webContentSelectFromList = "Option 2",
+				webContentSeparator = "true",
+				webContentSingleSelection = "Option 3",
+				webContentText = "This is a Text field",
+				webContentTitle = "Web Content Title",
+				webContentUpload = "Document_1.doc",
+				webContentWebContent = "WC 1");
+
+			Button.clickCancel();
+		}
+
+		task ("Edit web content") {
+			WebContent.editWithStructureCP(
+				column = 2,
+				dmNavTab = "User Personal Folder",
+				navTab = "Web Content Images",
+				row = 2,
+				webContentColor = "5F5F5F",
+				webContentDate = "11/11/2019",
+				webContentGrid = "true",
+				webContentLinkToPage = "Test Page Name 2",
+				webContentMultipleSelection = "Option 2",
+				webContentNumeric = 8,
+				webContentRichText = "This is a Edited Rich Text field",
+				webContentSelectFromList = "Option 1",
+				webContentSingleSelection = "Option 4",
+				webContentText = "This is an edited Text field",
+				webContentTitle = "Web Content Title",
+				webContentTitleEdit = "Web Content Title Edit",
+				webContentUpload = "Document_3.doc",
+				webContentWebContent = "WC 2");
+		}
+
+		task ("Assert web content has been edited") {
+			WebContent.viewWithStructureCP(
+				column = 2,
+				row = 2,
+				webContentColor = "5F5F5F",
+				webContentDate = "11/11/2019",
+				webContentGrid = "true",
+				webContentLinkToPage = "Test Page Name 2",
+				webContentMultipleSelection = "Option 2",
+				webContentNumeric = 8,
+				webContentRichText = "This is a Edited Rich Text field",
+				webContentSelectFromList = "Option 1",
+				webContentSingleSelection = "Option 4",
+				webContentText = "This is an edited Text field",
+				webContentTitle = "Web Content Title Edit",
+				webContentUpload = "Document_3.doc",
+				webContentWebContent = "WC 2");
+
+			Button.clickCancel();
+		}
+
+		task ("Delete web content") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+			WebContent.deleteCP(
+				siteURLKey = "test-site-name",
+				webContentTitle = "Web Content Title Edit");
+		}
+	}
+
+	@description = "This is a use case for LRQA-61632. View structure field with predefined value."
+	@priority = 4
+	test ViewFieldWithPredefinedValue {
+		task ("Add a web content article based on Basic Web Content") {
+			JSONWebcontent.addWebContent(
+				content = "Web Content Content",
+				groupName = "Test Site Name",
+				title = "Web Content Title");
+		}
+
+		task ("Add a new structure") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+			NavItem.gotoStructures();
+
+			WebContentStructures.importStructure(
+				structureName = "WC Structure Name",
+				uploadFileName = "Structure_All_Fields.json");
+		}
+
+		task ("Edit Structure Default Values") {
+			WebContentStructures.editStructureDefaultValuesCP(structureName = "WC Structure Name");
+
+			WebContent.addWithStructureCP(
+				dmNavTab = "User Personal Folder",
+				webContentColor = "FF0D0D",
+				webContentDate = "10/10/2020",
+				webContentMultipleSelection = "Option 1",
+				webContentNumeric = 9,
+				webContentRichText = "This is a Rich Text field",
+				webContentSelectFromList = "Option 2",
+				webContentSingleSelection = "Option 3",
+				webContentText = "This is a Text field",
+				webContentUpload = "Document_1.jpg",
+				webContentWebContent = "Web Content Title");
+
+			WebContent.addWithStructureCP(
+				numericType = "Decimal",
+				webContentNumeric = "0.5",
+				webContentNumericFieldLabel = "Decimal");
+
+			WebContent.addWithStructureCP(
+				fieldType = "Multiple Lines",
+				webContentText = "This is a Text Box field",
+				webContentTextFieldLabel = "Text Box");
+
+			PortletEntry.save();
+		}
+
+		task ("Add a web content article based on new structure") {
+			NavItem.click(navItem = "Web Content");
+
+			WebContentNavigator.gotoAddWithStructureCP(structureName = "WC Structure Name");
+		}
+
+		task ("Assert the predefined value are shown in each field") {
+			AssertVisible(locator1 = "WCEditWebContent#SIDEBAR");
+
+			WebContent.viewWithStructureCP(
+				predefinedValue = "true",
+				webContentColor = "FF0D0D",
+				webContentDate = "10/10/2020",
+				webContentMultipleSelection = "Option 1",
+				webContentNumeric = 9,
+				webContentRichText = "This is a Rich Text field",
+				webContentSelectFromList = "Option 2",
+				webContentSingleSelection = "Option 3",
+				webContentText = "This is a Text field",
+				webContentUpload = "Document_1.jpg",
+				webContentWebContent = "Web Content Title");
+
+			WebContent.viewWithStructureCP(
+				predefinedValue = "true",
+				webContentNumeric = "0.5",
+				webContentNumericFieldLabel = "Decimal");
+
+			WebContent.viewWithStructureCP(
+				fieldType = "Multiple Lines",
+				predefinedValue = "true",
+				webContentText = "This is a Text Box field",
+				webContentTextFieldLabel = "Text Box");
+		}
+	}
+
+	@description = "This is a use case for LPS-102867. View Select From List cannot lose the selection after add repeatable fields."
+	@priority = 4
+	test ViewSelectedOptionsInRepeatableFields {
+		task ("Add a web content structure with custom fields") {
+			WebContentNavigator.openWebContentStructuresAdmin(siteURLKey = "test-site-name");
+
+			WebContentStructures.addCP(
+				structureDescription = "WC Structure Description",
+				structureName = "WC Structure Name");
+
+			for (var fieldName : list "Select from List,Color,Geolocation") {
+				DataEngine.addField(fieldName = ${fieldName});
+
+				DataEngine.toggleFieldRepeatable(fieldFieldLabel = ${fieldName});
+			}
+
+			for (var i : list "1,2,3") {
+				DataEngine.addFieldOption(
+					fieldFieldLabel = "Select from List",
+					index = ${i},
+					optionValue = "option ${i}");
+			}
+
+			WebContentStructures.saveCP();
+		}
+
+		task ("Add a web content based on new structure") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+			WebContentNavigator.gotoAddWithStructureCP(structureName = "WC Structure Name");
+
+			WebContent.addWithStructureCP(
+				webContentSelectFromList = "option 1",
+				webContentSelectFromListFieldLabel = "Select from List",
+				webContentTitle = "Web Content Title");
+		}
+
+		task ("View options are shown in Select From List") {
+			Click(
+				key_fieldFieldLabel = "Select from List",
+				locator1 = "WCEditWebContent#SELECT_FIELD_TRIGGER");
+
+			for (var selectFromListOption : list "option 1,option 2,option 3") {
+				AssertElementPresent(
+					key_menuItem = ${selectFromListOption},
+					locator1 = "MenuItem#DROPDOWN_MENU_ITEM");
+			}
+		}
+
+		task ("Add a repeatable field in each Field") {
+			for (var fieldLabel : list "Color,Geolocation,Select from List") {
+				DataEngine.addRepeatableField(fieldLabel = ${fieldLabel});
+			}
+		}
+
+		task ("View options are shown in Select From List after add repeatable fields") {
+			for (var selectFromListOption : list "option 1,option 2,option 3") {
+				Click(
+					key_fieldFieldLabel = "Select from List",
+					locator1 = "WCEditWebContent#SELECT_FIELD_TRIGGER_2");
+
+				DropdownMenuItem.click(menuItem = ${selectFromListOption});
+			}
+		}
+	}
+
+	@description = "This is a test for LPS-71204 and LPS-189318. Web content structure with localization cannot save garbage data in place of images."
+	@priority = 4
+	test ViewSourceContainsNoGarbageData {
+		property timeout.explicit.wait = "20";
+
+		task ("Add a web content structure with custom fields") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+			NavItem.gotoStructures();
+
+			WebContentStructures.addCP(structureName = "WC Structure Name");
+
+			DataEngine.addField(fieldName = "Text");
+
+			DataEngine.addField(
+				fieldLocation = 2,
+				fieldName = "Image");
+
+			WebContentStructures.saveCP();
+		}
+
+		task ("Add a web content template associated with new structure") {
+			NavItem.gotoTemplates();
+
+			WebContentTemplates.addCP(
+				structureName = "WC Structure Name",
+				templateFieldNames = "Text,Image",
+				templateName = "WC Template Name");
+		}
+
+		task ("Add a web content based on new structure") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+			WebContentNavigator.gotoAddWithStructureCP(structureName = "WC Structure Name");
+
+			WebContent.addWithStructureCP(
+				webContentText = "Web Content Text",
+				webContentTitle = "Web Content Title");
+
+			WebContent.publishWithPermissions();
+		}
+
+		task ("Edit the web content") {
+			WebContent.viewTitle(webContentTitle = "Web Content Title");
+
+			WebContentNavigator.gotoEditCP(webContentTitle = "Web Content Title");
+
+			WebContent.addWithStructureCP(
+				navTab = "Web Content Images",
+				webContentImage = "Document_3.png",
+				webContentImageDescription = "English (United States) Image Description",
+				webContentTitle = "English (United States) Title");
+		}
+
+		task ("Add a Spanish translation") {
+			PortletEntry.changeLocale(
+				locale = "es-ES",
+				translated = "true");
+
+			AssertElementPresent(
+				key_fieldFieldLabel = "Image",
+				key_languageId = "es_ES",
+				locator1 = "WCEditWebContent#IMAGE_DESCRIPTION_LANGUAGE");
+
+			PortletEntry.inputTitle(title = "Spanish (Spain) Title");
+
+			Type(
+				key_fieldFieldLabel = "Image",
+				locator1 = "WCEditWebContent#IMAGE_DESCRIPTION",
+				value1 = "Spanish (Spain) Image Description");
+		}
+
+		task ("View English translation is shown") {
+			PortletEntry.changeLocale(
+				locale = "en-US",
+				translated = "true");
+
+			AssertTextEquals(
+				locator1 = "TextInput#TITLE",
+				value1 = "English (United States) Title");
+
+			AssertTextEquals(
+				key_fieldFieldLabel = "Image",
+				locator1 = "WCEditWebContent#IMAGE_DESCRIPTION",
+				value1 = "English (United States) Image Description");
+		}
+
+		task ("View Spanish translation is shown then publish") {
+			PortletEntry.changeLocale(
+				locale = "es-ES",
+				translated = "true");
+
+			AssertTextEquals(
+				locator1 = "TextInput#TITLE",
+				value1 = "Spanish (Spain) Title");
+
+			AssertTextEquals(
+				key_fieldFieldLabel = "Image",
+				locator1 = "WCEditWebContent#IMAGE_DESCRIPTION",
+				value1 = "Spanish (Spain) Image Description");
+
+			WebContent.publishWithPermissions();
+		}
+
+		task ("View no garbage data is shown") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "test-site-name");
+
+			WebContentNavigator.gotoEditCP(webContentTitle = "English (United States) Title");
+
+			LexiconEntry.gotoHeaderMenuItem(menuItem = "View Source");
+
+			AssertElementNotPresent(locator1 = "WC#SOURCE_GARBAGE_DATA");
+		}
+
+		task ("View the web content editor is rendered well after close the modal") {
+			IFrame.closeFrame();
+
+			WebContent.viewWithStructureCP(
+				predefinedValue = "true",
+				webContentText = "Web Content Text");
+		}
+	}
+
+}

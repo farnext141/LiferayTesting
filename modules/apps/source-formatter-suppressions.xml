@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+
+<suppressions>
+	<checkstyle>
+		<suppress checks="ComponentExposureCheck" files="asset/asset-publisher-web/src/main/java/com/liferay/asset/publisher/web/internal/configuration/AssetPublisherSelectionStyleConfigurationUtil\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="data-engine/data-engine-rest-api/src/main/java/com/liferay/data/engine/rest/resource/exception/DataDefinitionValidationException\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="data-engine/data-engine-rest-api/src/main/java/com/liferay/data/engine/rest/resource/exception/DataLayoutValidationException\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="dynamic-data-mapping/dynamic-data-mapping-api/src/main/java/com/liferay/dynamic/data/mapping/exception/StorageFieldValueException\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="dynamic-data-mapping/dynamic-data-mapping-api/src/main/java/com/liferay/dynamic/data/mapping/expression/DDMExpressionException\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="dynamic-data-mapping/dynamic-data-mapping-api/src/main/java/com/liferay/dynamic/data/mapping/validator/DDMFormLayoutValidationException\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="dynamic-data-mapping/dynamic-data-mapping-api/src/main/java/com/liferay/dynamic/data/mapping/validator/DDMFormValidationException\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="dynamic-data-mapping/dynamic-data-mapping-api/src/main/java/com/liferay/dynamic/data/mapping/validator/DDMFormValuesValidationException\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="info/info-api/src/main/java/com/liferay/info/exception/InfoFormValidationException\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="journal/journal-api/src/main/java/com/liferay/journal/exception/ArticleTitleException\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="knowledge-base/knowledge-base-api/src/main/java/com/liferay/knowledge/base/exception/KBArticleImportException\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="knowledge-base/knowledge-base-api/src/main/java/com/liferay/knowledge/base/exception/KBArticleUrlTitleException\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="layout/layout-page-template-api/src/main/java/com/liferay/layout/page/template/exception/LayoutPageTemplateEntryNameException\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="object/object-api/src/main/java/com/liferay/object/exception/ObjectRelationshipDeletionTypeException\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="object/object-api/src/main/java/com/liferay/object/exception/ObjectValidationRuleEngineException\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="portal/portal-json-web-service-client/src/main/java/com/liferay/portal/json/web/service/client/JSONWebServiceTransportException\.java" />
+		<suppress checks="InnerExceptionClassCheck" files="portal-workflow/portal-workflow-kaleo-definition-api/src/main/java/com/liferay/portal/workflow/kaleo/definition/exception/KaleoDefinitionValidationException\.java" />
+		<suppress checks="ModifiedServiceMethodCheck" files="frontend-js/frontend-js-spa-web/src/main/java/com/liferay/frontend/js/spa/web/internal/servlet/taglib/SPATopHeadJSPDynamicInclude\.java" />
+		<suppress checks="ModifiedServiceMethodCheck" files="headless/headless-builder/headless-builder-impl/src/main/java/com/liferay/headless/builder/internal/object/deployer/APIPropertyObjectDefinitionDeployerImpl\.java" />
+		<suppress checks="ModifiedServiceMethodCheck" files="portal-remote/portal-remote-json-web-service-web/src/main/java/com/liferay/portal/remote/json/web/service/web/internal/JSONWebServiceActionsManagerImpl\.java" />
+		<suppress checks="ModifiedServiceMethodCheck" files="portal-search/portal-search/src/main/java/com/liferay/portal/search/internal/osgi/util/tracker/ModelSearchConfiguratorServiceTrackerCustomizer\.java" />
+		<suppress checks="ModifiedServiceMethodCheck" files="segments/segments-service/src/main/java/com/liferay/segments/internal/context/RequestContextMapperImpl\.java" />
+		<suppress checks="ModifiedServiceMethodCheck" files="site-navigation/site-navigation-menu-item-display-page/src/main/java/com/liferay/site/navigation/menu/item/display/page/internal/type/provider/DisplayPageSiteNavigationMenuItemTypeProviderTracker\.java" />
+		<suppress checks="ModifiedServiceMethodCheck" files="template/template-service/src/main/java/com/liferay/template/internal/info/item/provider/TemplateInfoItemCapabilitiesProviderTracker\.java" />
+		<suppress checks="ModifiedServiceMethodCheck" files="websocket/websocket-whiteboard/src/main/java/com/liferay/websocket/whiteboard/internal/WebSocketEndpointTracker\.java" />
+	</checkstyle>
+	<source-check>
+		<suppress checks="JavaReferenceAnnotationsCheck" files="feature-flag/feature-flag-web/src/main/java/com/liferay/feature/flag/web/internal/feature/flag/FeatureFlagManagerImpl\.java" />
+	</source-check>
+</suppressions>

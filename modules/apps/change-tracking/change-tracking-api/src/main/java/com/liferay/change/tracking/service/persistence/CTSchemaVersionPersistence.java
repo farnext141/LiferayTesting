@@ -1,0 +1,188 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.change.tracking.service.persistence;
+
+import com.liferay.change.tracking.exception.NoSuchSchemaVersionException;
+import com.liferay.change.tracking.model.CTSchemaVersion;
+import com.liferay.portal.kernel.service.persistence.BasePersistence;
+
+import org.osgi.annotation.versioning.ProviderType;
+
+/**
+ * The persistence interface for the ct schema version service.
+ *
+ * <p>
+ * Caching information and settings can be found in <code>portal.properties</code>
+ * </p>
+ *
+ * @author Brian Wing Shun Chan
+ * @see CTSchemaVersionUtil
+ * @generated
+ */
+@ProviderType
+public interface CTSchemaVersionPersistence
+	extends BasePersistence<CTSchemaVersion> {
+
+	/*
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never modify or reference this interface directly. Always use {@link CTSchemaVersionUtil} to access the ct schema version persistence. Modify <code>service.xml</code> and rerun ServiceBuilder to regenerate this interface.
+	 */
+
+	/**
+	 * Returns an ordered range of all the ct schema versions where companyId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.change.tracking.model.impl.CTSchemaVersionModelImpl</code>.
+	 * </p>
+	 *
+	 * @param companyId the company ID
+	 * @param start the lower bound of the range of ct schema versions
+	 * @param end the upper bound of the range of ct schema versions (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching ct schema versions
+	 */
+	public java.util.List<CTSchemaVersion> findByCompanyId(
+		long companyId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<CTSchemaVersion>
+			orderByComparator,
+		boolean useFinderCache);
+
+	/**
+	 * Returns the first ct schema version in the ordered set where companyId = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching ct schema version
+	 * @throws NoSuchSchemaVersionException if a matching ct schema version could not be found
+	 */
+	public CTSchemaVersion findByCompanyId_First(
+			long companyId,
+			com.liferay.portal.kernel.util.OrderByComparator<CTSchemaVersion>
+				orderByComparator)
+		throws NoSuchSchemaVersionException;
+
+	/**
+	 * Returns the first ct schema version in the ordered set where companyId = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching ct schema version, or <code>null</code> if a matching ct schema version could not be found
+	 */
+	public CTSchemaVersion fetchByCompanyId_First(
+		long companyId,
+		com.liferay.portal.kernel.util.OrderByComparator<CTSchemaVersion>
+			orderByComparator);
+
+	/**
+	 * Removes all the ct schema versions where companyId = &#63; from the database.
+	 *
+	 * @param companyId the company ID
+	 */
+	public void removeByCompanyId(long companyId);
+
+	/**
+	 * Returns the number of ct schema versions where companyId = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @return the number of matching ct schema versions
+	 */
+	public int countByCompanyId(long companyId);
+
+	/**
+	 * Creates a new ct schema version with the primary key. Does not add the ct schema version to the database.
+	 *
+	 * @param schemaVersionId the primary key for the new ct schema version
+	 * @return the new ct schema version
+	 */
+	public CTSchemaVersion create(long schemaVersionId);
+
+	/**
+	 * Removes the ct schema version with the primary key from the database. Also notifies the appropriate model listeners.
+	 *
+	 * @param schemaVersionId the primary key of the ct schema version
+	 * @return the ct schema version that was removed
+	 * @throws NoSuchSchemaVersionException if a ct schema version with the primary key could not be found
+	 */
+	public CTSchemaVersion remove(long schemaVersionId)
+		throws NoSuchSchemaVersionException;
+
+	public CTSchemaVersion updateImpl(CTSchemaVersion ctSchemaVersion);
+
+	/**
+	 * Returns the ct schema version with the primary key or throws a <code>NoSuchSchemaVersionException</code> if it could not be found.
+	 *
+	 * @param schemaVersionId the primary key of the ct schema version
+	 * @return the ct schema version
+	 * @throws NoSuchSchemaVersionException if a ct schema version with the primary key could not be found
+	 */
+	public CTSchemaVersion findByPrimaryKey(long schemaVersionId)
+		throws NoSuchSchemaVersionException;
+
+	/**
+	 * Returns the ct schema version with the primary key or returns <code>null</code> if it could not be found.
+	 *
+	 * @param schemaVersionId the primary key of the ct schema version
+	 * @return the ct schema version, or <code>null</code> if a ct schema version with the primary key could not be found
+	 */
+	public CTSchemaVersion fetchByPrimaryKey(long schemaVersionId);
+
+	/**
+	 * Returns all the ct schema versions where companyId = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @return the matching ct schema versions
+	 */
+	public default java.util.List<CTSchemaVersion> findByCompanyId(
+		long companyId) {
+
+		return findByCompanyId(
+			companyId, com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS, null, true);
+	}
+
+	/**
+	 * Returns a range of all the ct schema versions where companyId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.change.tracking.model.impl.CTSchemaVersionModelImpl</code>.
+	 * </p>
+	 *
+	 * @param companyId the company ID
+	 * @param start the lower bound of the range of ct schema versions
+	 * @param end the upper bound of the range of ct schema versions (not inclusive)
+	 * @return the range of matching ct schema versions
+	 */
+	public default java.util.List<CTSchemaVersion> findByCompanyId(
+		long companyId, int start, int end) {
+
+		return findByCompanyId(companyId, start, end, null, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the ct schema versions where companyId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.change.tracking.model.impl.CTSchemaVersionModelImpl</code>.
+	 * </p>
+	 *
+	 * @param companyId the company ID
+	 * @param start the lower bound of the range of ct schema versions
+	 * @param end the upper bound of the range of ct schema versions (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching ct schema versions
+	 */
+	public default java.util.List<CTSchemaVersion> findByCompanyId(
+		long companyId, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<CTSchemaVersion>
+			orderByComparator) {
+
+		return findByCompanyId(companyId, start, end, orderByComparator, true);
+	}
+
+}
+// LIFERAY-SERVICE-BUILDER-HASH:-290828659

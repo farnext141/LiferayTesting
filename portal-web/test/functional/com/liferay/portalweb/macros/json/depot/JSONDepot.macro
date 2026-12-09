@@ -1,0 +1,133 @@
+definition {
+
+	@summary = "Default summary"
+	macro addDepot(depotName = null, depotDescription = null) {
+		if (!(isSet(portalURL))) {
+			var portalURL = JSONCompany.getPortalURL();
+		}
+
+		var userLoginInfo = JSONUtil2.formatJSONUser();
+
+		var curl = '''
+			${portalURL}/api/jsonws/depot.depotentry/add-depot-entry \
+				-u ${userLoginInfo} \
+				-d nameMap={"en_US": "${depotName}"} \
+				-d descriptionMap={"en_US": "${depotDescription}"} \
+				-d "type=0"
+		''';
+
+		echo("## Adding a 'Depot' with the following info using JSONWS:");
+
+		echo("## * Title: ${depotName}");
+
+		echo("## * Description: ${depotDescription}");
+
+		var messageId = JSONCurlUtil.post(${curl});
+	}
+
+	@summary = "Default summary"
+	macro connectSite(depotName = null, groupName = null) {
+		var depotId = JSONGroupAPI._getDepotIdByName(depotName = ${depotName});
+
+		if (!(isSet(site))) {
+			var site = "true";
+		}
+
+		var groupId = JSONGroupAPI._getGroupIdByName(
+			groupName = ${groupName},
+			site = ${site});
+		var portalURL = JSONCompany.getPortalURL();
+		var userLoginInfo = JSONUtil2.formatJSONUser();
+
+		var curl = '''
+			${portalURL}/api/jsonws/depot.depotentrygrouprel/add-depot-entry-group-rel \
+				-u ${userLoginInfo} \
+				-d depotEntryId=${depotId}
+				-d toGroupId=${groupId}
+		''';
+
+		echo("## Connect a 'Depot' to a site with the following info using JSONWS:");
+
+		echo("## * ID: ${depotId}");
+
+		echo("## * ID: ${groupId}");
+
+		var messageId = JSONCurlUtil.post(${curl});
+	}
+
+	@summary = "Default summary"
+	macro deleteDepot(noSelenium = null, depotName = null, portalURL = null) {
+		if (!(isSet(portalURL))) {
+			var portalURL = JSONCompany.getPortalURL();
+		}
+
+		var depotId = JSONGroupAPI._getDepotIdByName(
+			depotName = ${depotName},
+			noSelenium = ${noSelenium},
+			portalURL = ${portalURL});
+		var userLoginInfo = JSONUtil2.formatJSONUser();
+
+		var curl = '''
+			${portalURL}/api/jsonws/depot.depotentry/delete-depot-entry \
+				-u ${userLoginInfo} \
+				-d depotEntryId=${depotId}
+		''';
+
+		echo("## Deleting a 'Depot' with the following info using JSONWS:");
+
+		echo("## * ID: ${depotId}");
+
+		var messageId = JSONCurlUtil.post(${curl});
+	}
+
+	@summary = "Default summary"
+	macro disconnectSite(groupName = null, groupId = null) {
+		if (!(isSet(site))) {
+			var site = "true";
+		}
+
+		var depotEntryGroupRelId = JSONGroupAPI._getDepotEntryGroupRelIdByGroupName(
+			groupName = ${groupName},
+			site = ${site});
+		var portalURL = JSONCompany.getPortalURL();
+		var userLoginInfo = JSONUtil2.formatJSONUser();
+
+		var curl = '''
+			${portalURL}/api/jsonws/depot.depotentrygrouprel/delete-depot-entry-group-rel \
+				-u ${userLoginInfo} \
+				-d depotEntryGroupRelId=${depotEntryGroupRelId}
+		''';
+
+		echo("## Disconnect a 'Depot' to a site with the following info using JSONWS:");
+
+		echo("## * ID: ${groupId}");
+
+		var messageId = JSONCurlUtil.post(${curl});
+	}
+
+	@summary = "Default summary"
+	macro remoteStagingSetUp(site = null, branchingPublic = null, groupName = null, branchingPrivate = null) {
+		if (!(isSet(remotePort))) {
+			var remotePort = 8080;
+		}
+
+		JSONDepot.addDepot(
+			depotDescription = "This is the description of a remote depot",
+			depotName = "Remote Depot",
+			portalURL = "http://localhost:${remotePort}");
+
+		var remoteGroupId = JSONGroupSetter.setGroupId(
+			groupName = "Remote Depot",
+			portalURL = "http://localhost:${remotePort}",
+			site = ${site});
+
+		JSONStaging.enableRemoteStaging(
+			branchingPrivate = ${branchingPrivate},
+			branchingPublic = ${branchingPublic},
+			groupName = ${groupName},
+			remoteGroupId = ${remoteGroupId},
+			remotePort = ${remotePort},
+			site = ${site});
+	}
+
+}

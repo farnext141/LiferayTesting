@@ -1,0 +1,89 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2023 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.change.tracking.web.internal.frontend.data.set.filter;
+
+import com.liferay.change.tracking.model.CTEntryTable;
+import com.liferay.change.tracking.web.internal.constants.PublicationsFDSNames;
+import com.liferay.change.tracking.web.internal.display.context.DisplayContextUtil;
+import com.liferay.frontend.data.set.filter.BaseSelectionFDSFilter;
+import com.liferay.frontend.data.set.filter.FDSFilter;
+import com.liferay.frontend.data.set.filter.SelectionFDSFilterItem;
+import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.model.UserTable;
+import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.WebKeys;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+
+/**
+ * @author Noor Najjar
+ */
+@Component(
+	property = "frontend.data.set.name=" + PublicationsFDSNames.PUBLICATIONS_CHANGES,
+	service = FDSFilter.class
+)
+public class UserSelectionFDSFilter extends BaseSelectionFDSFilter {
+
+	@Override
+	public String getId() {
+		return "ownerId";
+	}
+
+	@Override
+	public String getLabel() {
+		return "users";
+	}
+
+	@Override
+	public List<SelectionFDSFilterItem> getSelectionFDSFilterItems(
+		Locale locale) {
+
+		ServiceContext serviceContext =
+			ServiceContextThreadLocal.getServiceContext();
+
+		LiferayPortletRequest liferayPortletRequest =
+			serviceContext.getLiferayPortletRequest();
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)liferayPortletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		long ctCollectionId = ParamUtil.getLong(
+			liferayPortletRequest, "ctCollectionId");
+
+		JSONObject jsonObject = DisplayContextUtil.getUserInfoJSONObject(
+			CTEntryTable.INSTANCE.userId.eq(UserTable.INSTANCE.userId),
+			CTEntryTable.INSTANCE, themeDisplay, _userLocalService,
+			CTEntryTable.INSTANCE.ctCollectionId.eq(ctCollectionId));
+
+		Map<String, Object> map = jsonObject.toMap();
+
+		return TransformUtil.transform(
+			map.entrySet(),
+			entry -> {
+				Map<String, String> user =
+					(Map<String, String>)entry.getValue();
+
+				return new SelectionFDSFilterItem(
+					user.get("userName"), String.valueOf(entry.getKey()));
+			});
+	}
+
+	@Reference
+	private UserLocalService _userLocalService;
+
+}

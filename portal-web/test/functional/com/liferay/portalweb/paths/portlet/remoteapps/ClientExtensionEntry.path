@@ -1,0 +1,21 @@
+<html>
+<head>
+<title>ClientExtensionEntry</title>
+</head>
+
+<body>
+<table border="1" cellpadding="1" cellspacing="1">
+<thead>
+<tr><td rowspan="1" colspan="3">ClientExtensionEntry</td></tr>
+</thead>
+
+<tbody>
+<tr>
+	<td>REMOTE_APPS_ERROR_WITH_MESSAGE</td>
+	<td>//div[contains(@class, 'alert alert-dismissible alert-danger') and contains(.,'${text}')]</td>
+	<td></td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

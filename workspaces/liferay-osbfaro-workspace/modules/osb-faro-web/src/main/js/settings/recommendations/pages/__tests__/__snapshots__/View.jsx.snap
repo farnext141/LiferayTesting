@@ -1,0 +1,304 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`View should render 1`] = `
+<div>
+  <div
+    class="row"
+  >
+    <div
+      class="col-xl-8"
+    >
+      <div
+        class="settings-root"
+      >
+        <div
+          class="content section-main"
+        >
+          <div
+            class="settings-base-page-root"
+          >
+            <div
+              class="maintenance-alert-root"
+            />
+            <ol
+              class="breadcrumb breadcrumbs-root"
+            >
+              <li
+                class="breadcrumb-item"
+              >
+                <a
+                  class="breadcrumb-text-truncate breadcrumb-link"
+                  href="/recommendations"
+                >
+                  Recommendations
+                </a>
+              </li>
+              <li
+                class="breadcrumb-item active"
+              >
+                <span
+                  class="breadcrumb-text-truncate"
+                >
+                  Recommendation Job Name 321
+                </span>
+              </li>
+            </ol>
+            <div
+              class="content-header has-page-actions"
+            >
+              <div
+                class="header-text"
+              >
+                <div
+                  class="d-flex"
+                >
+                  <h3
+                    class="title-text text-truncate"
+                  >
+                    <span
+                      class="text-truncate"
+                      data-tooltip="false"
+                      title=""
+                    >
+                      Recommendation Job Name 321
+                    </span>
+                  </h3>
+                </div>
+              </div>
+              <div
+                class="page-actions-container"
+              >
+                <button
+                  class="button-root btn btn-secondary"
+                  type="button"
+                >
+                  Retrain
+                </button>
+                <a
+                  class="button-root btn btn-secondary"
+                  href="/edit-recommendation?jobId=321"
+                >
+                  Edit
+                </a>
+                <button
+                  class="button-root btn btn-secondary"
+                  type="button"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+            <div>
+              <div
+                class="card card-root output-versions-card-root"
+              >
+                <div
+                  class="card-header d-flex justify-content-between"
+                >
+                  <div
+                    class="card-title"
+                  >
+                    Output Versions
+                  </div>
+                  <div
+                    class="training-frequency"
+                  >
+                    Training Frequency
+                    <b>
+                      Every 30 days
+                    </b>
+                    <b>
+                      (Next now)
+                    </b>
+                  </div>
+                </div>
+                <div
+                  class="card-body"
+                >
+                  <div
+                    class="flex-grow-1 mx-4 table-root"
+                  >
+                    <div
+                      class="table-responsive"
+                    >
+                      <table
+                        class="table table-autofit table-list table-nowrap table-head-bordered table-hover table-striped"
+                      >
+                        <thead>
+                          <tr>
+                            <th
+                              class="table-head-title table-cell-expand"
+                            >
+                              Training Date
+                            </th>
+                            <th
+                              class="table-head-title table-column-text-end"
+                            >
+                              Events
+                            </th>
+                            <th
+                              class="table-head-title table-column-text-end"
+                            >
+                              Items
+                            </th>
+                            <th
+                              class="table-head-title"
+                            >
+                              Status
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr
+                            class=""
+                          >
+                            <td
+                              class="table-cell-expand"
+                            >
+                              <div
+                                class="h4 table-title text-truncate"
+                              >
+                                Apr 24, 2020
+                              </div>
+                            </td>
+                            <td
+                              class="table-column-text-end"
+                            >
+                              321
+                            </td>
+                            <td
+                              class="table-column-text-end"
+                            >
+                              123
+                            </td>
+                            <td>
+                              <span
+                                class="label status label-lg label-inverse-success"
+                              >
+                                <span
+                                  class="label-item label-item-expand"
+                                >
+                                  Completed
+                                </span>
+                              </span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <nav
+                    class="navbar navbar-root pagination-bar-root"
+                  >
+                    <div
+                      class="container-fluid"
+                    >
+                      <div
+                        class="pagination-results"
+                      >
+                        Showing 1 to 1 of 1 entry.
+                      </div>
+                      <ul
+                        class="pagination pagination-root"
+                      >
+                        <li
+                          class="page-item disabled"
+                        >
+                          <button
+                            aria-label="Previous"
+                            class="button-root btn btn-unstyled page-link btn btn-primary"
+                            disabled=""
+                            href=""
+                            type="button"
+                          >
+                            <svg
+                              class="lexicon-icon lexicon-icon-angle-left-small icon-root"
+                              role="presentation"
+                            >
+                              <use
+                                href="#angle-left-small"
+                              />
+                            </svg>
+                          </button>
+                        </li>
+                        <li
+                          class="page-item active"
+                        >
+                          <button
+                            class="button-root btn btn-unstyled page-link btn btn-primary"
+                            href=""
+                            type="button"
+                          >
+                            1
+                          </button>
+                        </li>
+                        <li
+                          class="page-item disabled"
+                        >
+                          <button
+                            aria-label="Next"
+                            class="button-root btn btn-unstyled page-link btn btn-primary"
+                            disabled=""
+                            href=""
+                            type="button"
+                          >
+                            <svg
+                              class="lexicon-icon lexicon-icon-angle-right-small icon-root"
+                              role="presentation"
+                            >
+                              <use
+                                href="#angle-right-small"
+                              />
+                            </svg>
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </nav>
+                </div>
+              </div>
+              <div
+                class="card card-root training-items-card-root"
+              >
+                <div
+                  class="card-header"
+                >
+                  <div
+                    class="card-title"
+                  >
+                    Training Items
+                  </div>
+                </div>
+                <div
+                  class="card-body"
+                >
+                  <div
+                    class="total-training-urls d-flex align-items-center"
+                  >
+                    <button
+                      aria-label="Watch"
+                      class="button-root btn btn-outline-borderless btn-outline-secondary"
+                      type="button"
+                    >
+                      <svg
+                        class="lexicon-icon lexicon-icon-view icon-root"
+                        role="presentation"
+                      >
+                        <use
+                          href="#view"
+                        />
+                      </svg>
+                    </button>
+                    Total Training URLs: 
+                    0
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

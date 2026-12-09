@@ -1,0 +1,57 @@
+@component-name = "portal-headless"
+definition {
+
+	property browser.chrome.version = "139.0";
+	property portal.release = "true";
+	property portal.upstream = "true";
+	property testray.main.component.name = "Headless Batch Engine API";
+
+	setUp {
+		TestCase.setUpPortalInstanceNoSelenium();
+	}
+
+	tearDown {
+		BlogPostingAPI.deleteAllBlogPostings();
+
+		ObjectAdmin.deleteAllCustomObjectsViaAPI();
+
+		JSONDepot.deleteDepot(
+			depotName = "Test Depot Name",
+			noSelenium = "true");
+
+		var testLiferayVirtualInstance = PropsUtil.get("test.liferay.virtual.instance");
+
+		if (${testLiferayVirtualInstance} == "true") {
+			PortalInstances.tearDownCPNoSelenium();
+		}
+	}
+
+	@disable-webdriver = "true"
+	@priority = 3
+	test CanGetExportTaskDataFromExportBatchContainingAssetLibraryIdParameter {
+		task ("Given Asset Library created") {
+			JSONDepot.addDepot(depotName = "Test Depot Name");
+		}
+
+		task ("And Given postAssetLibraryKeywordsPageExportBatch with valid assetLibraryId") {
+			var response = TaxonomyVocabularyAPI.createAssetLibraryWithKeyWords(
+				depotName = "Test Depot Name",
+				exportBatch = "true",
+				name = "Liferay",
+				noSelenium = "true");
+		}
+
+		task ("When getExportTask with the id from postAssetLibraryKeywordsPageExportBatch response") {
+			var exportTaskId = JSONPathUtil.getIdValue(response = ${response});
+
+			var response = ExportTask.getExportTaskById(exportTaskId = ${exportTaskId});
+		}
+
+		task ("Then processedItemsCount is 0 with executeStatus is "COMPLETED"") {
+			ExportTask.assertProcessedItemsCountWithCompletedStatus(
+				expectedCount = 0,
+				response = ${response});
+		}
+	}
+
+}

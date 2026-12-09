@@ -1,0 +1,22 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`BasePage should render 1`] = `
+<div>
+  <div
+    class="settings-root"
+  >
+    <div
+      class="content section-main"
+    >
+      <div
+        class="settings-base-page-root"
+      >
+        <div
+          class="maintenance-alert-root"
+        />
+        <div />
+      </div>
+    </div>
+  </div>
+</div>
+`;

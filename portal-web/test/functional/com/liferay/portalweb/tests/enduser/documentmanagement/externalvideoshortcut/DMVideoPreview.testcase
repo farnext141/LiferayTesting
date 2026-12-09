@@ -1,0 +1,423 @@
+@component-name = "portal-content-management"
+definition {
+
+	property browser.chrome.version = "139.0";
+	property portal.release = "true";
+	property portal.upstream = "true";
+	property testray.main.component.name = "Documents and Media";
+
+	setUp {
+		TestCase.setUpPortalInstance();
+
+		User.firstLoginPG();
+
+		DMNavigator.openToConfigInSystemSettings(portlet = "FFMPEG Video Converter");
+
+		FormFields.enableCheckbox(fieldName = "enabled");
+
+		SystemSettings.saveConfiguration();
+
+		HeadlessSite.addSite(siteName = "Site Name");
+
+		JSONDocument.addFileWithUploadedFile(
+			dmDocumentDescription = "DM Document Description",
+			dmDocumentTitle = "DM Video Title In Site",
+			groupName = "Site Name",
+			mimeType = "video/mp4",
+			sourceFileName = "Document_1.mp4");
+	}
+
+	tearDown {
+		var testLiferayVirtualInstance = PropsUtil.get("test.liferay.virtual.instance");
+
+		if (${testLiferayVirtualInstance} == "true") {
+			PortalInstances.tearDownCP();
+		}
+		else {
+			JSONDepot.deleteDepot(depotName = "Test Depot Name");
+
+			JSONGroup.deleteGroupByName(groupName = "Site Name");
+
+			User.logoutPG();
+		}
+	}
+
+	@description = "This test ensures that no internal video is not listed via item selector after disabling FFMPEG."
+	@priority = 3
+	@refactordone
+	test AssertNoVideoInItemSelectorAfterDisablingFFmpeg {
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		DMNavigator.openToConfigInSystemSettings(portlet = "FFMPEG Video Converter");
+
+		FormFields.disableCheckbox(fieldName = "enabled");
+
+		PortletEntry.update();
+
+		BlogsNavigator.openToAddEntry(siteURLKey = "site-name");
+
+		BlogsEntry.addTitle(entryTitle = "Blogs Entry Title");
+
+		ItemSelector.gotoItemSelectorViaAlloyEditor(video = "true");
+
+		ItemSelector.configureFilterViaSelectFile(
+			filterBy = "Everywhere",
+			navTab = "Documents and Media");
+
+		AssertElementNotPresent(
+			key_card = "DM Video Title In Site",
+			locator1 = "Card#CARD_TITLE");
+	}
+
+	@description = "This test ensures that an internal video can be selected via item selector when creating Blog."
+	@priority = 5
+	@refactordone
+	test CanAddBlogEntryWithEmbeddedVideo {
+		property portal.acceptance = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		BlogsNavigator.openBlogsAdmin(siteURLKey = "Site Name");
+
+		Blogs.addEntry(
+			embedVideo = "true",
+			entryContent = "Blogs Entry Content",
+			entryTitle = "Blogs Entry Title",
+			navTab = "Documents and Media",
+			videoName = "Document_1.mp4",
+			videoShortcutTitle = "DM Video Title In Site",
+			viewInternalVideoPreview = "true");
+
+		BlogsNavigator.openToEditEntryInSite(
+			entryTitle = "Blogs Entry Title",
+			groupName = "Site Name",
+			siteURLKey = "site-name");
+
+		BlogsEntry.viewEntryCP(
+			embedVideo = "true",
+			entryContent = "Blogs Entry Content",
+			entryTitle = "Blogs Entry Title",
+			internalVideo = "true",
+			videoName = "Document_1.mp4");
+	}
+
+	@description = "This test ensures that an internal video can be selected via item selector when creating KB article."
+	@priority = 5
+	@refactordone
+	test CanAddKBArticleWithEmbeddedVideo {
+		property portal.acceptance = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		KBAdmin.openKBAdmin(siteURLKey = "Site Name");
+
+		KBArticle.addCP(
+			embedVideo = "true",
+			kbArticleContent = "Knowledge Base Video Content",
+			kbArticleTitle = "Knowledge Base Article Title",
+			navTab = "Documents and Media",
+			videoName = "Document_1.mp4",
+			videoShortcutTitle = "DM Video Title In Site",
+			viewInternalVideoPreview = "true");
+
+		KBAdmin.openKBAdmin(siteURLKey = "Site Name");
+
+		KBArticle.viewCP(
+			embedVideo = "true",
+			internalVideo = "true",
+			kbArticleContent = "Knowledge Base Video Content",
+			kbArticleTitle = "Knowledge Base Article Title",
+			videoName = "Document_1.mp4");
+	}
+
+	@description = "This test ensures that an internal video can be selected via item selector when creating Web Content."
+	@priority = 5
+	@refactordone
+	test CanAddWCWithEmbeddedVideo {
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		JSONDepot.addDepot(
+			depotDescription = "This is the description of a depot",
+			depotName = "Test Depot Name");
+
+		JSONDepot.connectSite(
+			depotName = "Test Depot Name",
+			groupName = "Site Name");
+
+		JSONDocument.addFileWithUploadedFile(
+			dmDocumentDescription = "DM Document Description",
+			dmDocumentTitle = "DM Video Title In Depot",
+			groupName = "Test Depot Name",
+			mimeType = "video/mp4",
+			sourceFileName = "Document_1.mp4");
+
+		var depotId = JSONGroupAPI._getDepotIdByName(depotName = "Test Depot Name");
+
+		DMNavigator.openToEntryInAdmin(
+			dmDocumentTitle = "DM Video Title In Depot",
+			groupName = "Test Depot Name",
+			site = "false",
+			siteURLKey = "asset-library-${depotId}");
+
+		DMDocument.viewVideoPreviewGeneratingInfo();
+
+		WebContentNavigator.openToAddBasicArticle(
+			groupName = "Site Name",
+			siteURLKey = "site-name");
+
+		WebContent.addCP(
+			depotName = "Test Depot Name",
+			embedVideo = "true",
+			navTab = "Documents and Media",
+			videoShortcutTitle = "DM Video Title In Depot",
+			webContentContent = "WC WebContent Content",
+			webContentTitle = "WC WebContent Title");
+
+		DMDocument.viewInternalVideoPreview(videoName = "Document_1.mp4");
+
+		WebContent.publishWithPermissions();
+
+		WebContentNavigator.openWebContentAdmin(siteURLKey = "Site Name");
+
+		WebContentNavigator.gotoPreviewEntryCP(webContentTitle = "WC WebContent Title");
+
+		WaitForVisible(locator1 = "IFrame#MODAL_BODY");
+
+		SelectFrame(locator1 = "IFrame#MODAL_BODY");
+
+		DMDocument.viewInternalVideoPreview(videoName = "Document_1.mp4");
+
+		DepotNavigator.openDepotWebContentAdmin(depotName = "Test Depot Name");
+
+		WebContentNavigator.gotoAddCP();
+
+		WebContent.addCP(
+			embedVideo = "true",
+			navTab = "Documents and Media",
+			videoShortcutTitle = "DM Video Title In Depot",
+			webContentContent = "WC WebContent Content",
+			webContentTitle = "WC WebContent Title In Depot");
+
+		DMDocument.viewInternalVideoPreview(videoName = "Document_1.mp4");
+
+		WebContent.publishWithPermissions();
+
+		WebContentNavigator.openWebContentAdmin(siteURLKey = "Site Name");
+
+		WebContentNavigator.gotoPreviewEntryCP(webContentTitle = "WC WebContent Title");
+
+		WaitForVisible(locator1 = "IFrame#MODAL_BODY");
+
+		SelectFrame(locator1 = "IFrame#MODAL_BODY");
+
+		DMDocument.viewInternalVideoPreview(videoName = "Document_1.mp4");
+	}
+
+	@description = "This test ensures that a blog entry created with an internal video embedded in it can be exported and imported."
+	@priority = 3
+	@refactordone
+	test CanImportExportedBlogWithEmbeddedVideo {
+		property portal.release = "quarantine";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		BlogsNavigator.openBlogsAdmin(siteURLKey = "Site Name");
+
+		Blogs.addEntry(
+			embedVideo = "true",
+			entryContent = "Blogs Entry Content",
+			entryTitle = "Blogs Entry Title",
+			navTab = "Documents and Media",
+			videoName = "Document_1.mp4",
+			videoShortcutTitle = "DM Video Title In Site");
+
+		HeadlessExportImport.exportPortlet(
+			larFileName = "Blog_portlet.lar",
+			portletId = "com_liferay_blogs_web_portlet_BlogsAdminPortlet",
+			siteName = "Site Name");
+
+		JSONGroup.deleteGroupByName(groupName = "Site Name");
+
+		HeadlessSite.addSite(siteName = "Site Name");
+
+		HeadlessExportImport.importPortlet(
+			larFileName = "Blog_portlet.lar",
+			portletId = "com_liferay_blogs_web_portlet_BlogsAdminPortlet",
+			siteName = "Site Name");
+
+		BlogsNavigator.openBlogsAdmin(siteURLKey = "Site Name");
+
+		BlogsNavigator.gotoEntryCP(entryTitle = "Blogs Entry Title");
+
+		BlogsEntry.viewEntryCP(
+			entryContent = "Blogs Entry Content",
+			entryTitle = "Blogs Entry Title");
+
+		var fileVersionId = JSONDocument.getFileEntryVersionId(
+			dmDocumentTitle = "DM Video Title In Site",
+			dmDocumentVersion = "1.0",
+			groupName = "Site Name");
+
+		SelectFrame.selectFrameNoLoading(locator1 = "IFrame#EMBEDDED_VIDEO_IFRAME");
+
+		var embeddedVideoURL = selenium.getEval("return window.location.href;");
+
+		SelectFrame.selectFrameTop();
+
+		if (!(contains(${embeddedVideoURL}, "fileVersionId=${fileVersionId}"))) {
+			fail("The embedded video does not point to the imported video file version ${fileVersionId}: ${embeddedVideoURL}");
+		}
+	}
+
+	@description = "This test ensures that a kb article created with an internal video embedded in it can be exported and imported."
+	@priority = 3
+	@refactordone
+	test CanImportExportedKBWithEmbeddedVideo {
+		property portal.acceptance = "false";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		JSONDepot.addDepot(
+			depotDescription = "This is the description of a depot",
+			depotName = "Test Depot Name");
+
+		JSONDocument.addFileWithUploadedFile(
+			dmDocumentDescription = "DM Document Description",
+			dmDocumentTitle = "DM Video Title In Depot",
+			groupName = "Test Depot Name",
+			mimeType = "video/mp4",
+			sourceFileName = "Document_1.mp4");
+
+		JSONDepot.connectSite(
+			depotName = "Test Depot Name",
+			groupName = "Site Name");
+
+		KBAdmin.openKBAdmin(siteURLKey = "Site Name");
+
+		KBArticle.addCP(
+			depotName = "Test Depot Name",
+			embedVideo = "true",
+			kbArticleContent = "Knowledge Base Video Content",
+			kbArticleTitle = "Knowledge Base Article Title",
+			navTab = "Documents and Media",
+			videoName = "Document_1.mp4",
+			videoShortcutTitle = "DM Video Title In Depot",
+			viewInternalVideoPreview = "true");
+
+		HeadlessExportImport.exportPortlet(
+			larFileName = "KB_portlet.lar",
+			portletId = "com_liferay_knowledge_base_web_portlet_AdminPortlet",
+			siteName = "Site Name");
+
+		JSONGroup.deleteGroupByName(groupName = "Site Name");
+
+		HeadlessSite.addSite(siteName = "Site Name");
+
+		HeadlessExportImport.importPortlet(
+			larFileName = "KB_portlet.lar",
+			portletId = "com_liferay_knowledge_base_web_portlet_AdminPortlet",
+			siteName = "Site Name");
+
+		KBAdmin.openKBAdmin(siteURLKey = "Site Name");
+
+		KBArticle.viewCP(
+			embedVideo = "true",
+			internalVideo = "true",
+			kbArticleContent = "Knowledge Base Video Content",
+			kbArticleTitle = "Knowledge Base Article Title",
+			videoName = "Document_1.mp4");
+	}
+
+	@description = "This ensures that a depot internal video cannot be viewed from the disconnected site."
+	@priority = 3
+	@refactordone
+	test CanViewFromDisconnectedSite {
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		JSONDepot.addDepot(
+			depotDescription = "This is the description of a depot",
+			depotName = "Test Depot Name");
+
+		JSONDepot.connectSite(
+			depotName = "Test Depot Name",
+			groupName = "Site Name");
+
+		JSONDocument.addFileWithUploadedFile(
+			dmDocumentDescription = "DM Document Description",
+			dmDocumentTitle = "DM Video Title In Depot",
+			groupName = "Test Depot Name",
+			mimeType = "video/mp4",
+			sourceFileName = "Document_1.mp4");
+
+		BlogsNavigator.openBlogsAdmin(siteURLKey = "site-name");
+
+		BlogsNavigator.gotoAddEntry();
+
+		BlogsEntry.addTitle(entryTitle = "Blogs Entry Title");
+
+		ItemSelector.gotoItemSelectorViaAlloyEditor(video = "true");
+
+		ItemSelector.configureFilterViaSelectFile(
+			filterBy = "Everywhere",
+			navTab = "Documents and Media");
+
+		AssertElementPresent(
+			key_card = "DM Video Title In Depot",
+			locator1 = "Card#CARD_TITLE");
+
+		JSONDepot.disconnectSite(groupName = "Site Name");
+
+		BlogsNavigator.openBlogsAdmin(siteURLKey = "site-name");
+
+		BlogsNavigator.gotoAddEntry();
+
+		BlogsEntry.addTitle(entryTitle = "Blogs Entry Title");
+
+		ItemSelector.gotoItemSelectorViaAlloyEditor(video = "true");
+
+		ItemSelector.configureFilterViaSelectFile(
+			filterBy = "Everywhere",
+			navTab = "Documents and Media");
+
+		AssertElementNotPresent(
+			key_card = "DM Video Title In Depot",
+			locator1 = "Card#CARD_TITLE");
+	}
+
+	@description = "This test ensures that the video preview generated for a document remains intact after FFmpeg is disabled."
+	@priority = 4
+	test PreviewRemainsAfterDisablingFFmpeg {
+		property portal.acceptance = "quarantine";
+		property portal.release = "quarantine";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		DMNavigator.openToEntryInAdmin(
+			dmDocumentTitle = "DM Video Title In Site",
+			groupName = "Site Name",
+			siteURLKey = "site-name");
+
+		DMDocument.viewVideoPreviewGeneratingInfo();
+
+		DMDocument.viewInternalVideoPreview(videoName = "Document_1.mp4");
+
+		DMNavigator.openToConfigInSystemSettings(portlet = "FFMPEG Video Converter");
+
+		FormFields.disableCheckbox(fieldName = "enabled");
+
+		PortletEntry.update();
+
+		FormFields.viewCheckboxNotChecked(fieldName = "enabled");
+
+		DMNavigator.openToEntryInAdmin(
+			dmDocumentTitle = "DM Video Title In Site",
+			groupName = "Site Name",
+			siteURLKey = "site-name");
+
+		DMDocument.viewInternalVideoPreview(videoName = "Document_1.mp4");
+	}
+
+}
